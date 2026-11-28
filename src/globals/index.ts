@@ -576,7 +576,7 @@ export const ShopSettings: GlobalConfig = {
               name: 'deliveryEstimate',
               label: 'Rok isporuke',
               type: 'text',
-              defaultValue: '1 do 5 radnih dana',
+              defaultValue: '2 do 5 radnih dana',
             },
             {
               name: 'countries',

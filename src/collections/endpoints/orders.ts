@@ -1,4 +1,13 @@
 import { isStaff } from '@/access'
+import {
+  bexConfigured,
+  cancelShipment,
+  createShipment,
+  labelPdf,
+  orderStatusFor,
+  shipmentHistory,
+  shipmentRequest,
+} from '@/lib/bex'
 import { COMPANY } from '@/lib/company'
 import { toCsv } from '@/lib/csv'
 import { esc } from '@/lib/email/send'
@@ -23,6 +32,43 @@ async function orderById(req: PayloadRequest): Promise<Order | null> {
   return req.payload
     .findByID({ collection: 'orders', id, depth: 0, overrideAccess: true })
     .catch(() => null)
+}
+
+/** BEX broj pošiljke čuva se u polju "Broj pošiljke" (trackingNumber). */
+const bexId = (order: Order) => {
+  const n = Number(String(order.trackingNumber ?? '').replace(/\D/g, ''))
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+const errorJson = (e: unknown, status = 502) =>
+  Response.json({ message: e instanceof Error ? e.message : String(e) }, { status })
+
+const staffEmail = (req: PayloadRequest) =>
+  (req.user as { email?: string } | null)?.email ?? 'sistem'
+
+const appendNote = (order: Order, line: string) =>
+  [order.internalNote, line].filter(Boolean).join('\n')
+
+/** Osvežava status porudžbine prema BEX statusu (Poslata, Isporučena). */
+async function syncOrder(req: PayloadRequest, order: Order) {
+  const id = bexId(order)
+  if (!id) return { order: order.name, changedTo: null, events: [], prediction: '' }
+  const history = await shipmentHistory(id)
+  const last = history.events[history.events.length - 1]
+  const next = orderStatusFor(history.events, order.status ?? 'nova')
+  if (next)
+    await req.payload.update({
+      collection: 'orders',
+      id: order.id,
+      overrideAccess: true,
+      data: { status: next, statusNote: `BEX: ${last?.name || 'promena statusa'}` } as never,
+    })
+  return {
+    order: order.name,
+    changedTo: next,
+    events: history.events,
+    prediction: history.prediction,
+  }
 }
 
 /** Jedna adresnica (nalepnica 100x150 mm): pošiljalac, primalac, otkupnina, referenca. */
@@ -164,6 +210,167 @@ export const orderEndpoints: Endpoint[] = [
       return new Response(labelDocument([shipmentFromOrder(order)]), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
       })
+    },
+  },
+  {
+    // BEX blok na porudžbini: pregled adrese iz BEX adresara pre najave ili broj pošiljke posle
+    path: '/:id/bex',
+    method: 'get',
+    handler: async (req) => {
+      if (!isStaff({ req })) return forbidden()
+      const order = await orderById(req)
+      if (!order) return Response.json({ message: 'Porudžbina nije pronađena.' }, { status: 404 })
+      const headers = { 'cache-control': 'no-store' }
+      if (!bexConfigured()) return Response.json({ configured: false }, { headers })
+      const shipmentId = bexId(order)
+      if (shipmentId) return Response.json({ configured: true, shipmentId }, { headers })
+      try {
+        const { address, warnings, cod } = await shipmentRequest(order)
+        return Response.json(
+          { configured: true, shipmentId: null, address, warnings, cod },
+          { headers },
+        )
+      } catch (e) {
+        return errorJson(e)
+      }
+    },
+  },
+  {
+    path: '/:id/bex/create',
+    method: 'post',
+    handler: async (req) => {
+      if (!isStaff({ req })) return forbidden()
+      const order = await orderById(req)
+      if (!order) return Response.json({ message: 'Porudžbina nije pronađena.' }, { status: 404 })
+      if (bexId(order))
+        return Response.json({ message: 'Pošiljka je već najavljena.' }, { status: 409 })
+      if (order.status === 'otkazana')
+        return Response.json({ message: 'Porudžbina je otkazana.' }, { status: 409 })
+      try {
+        const shipmentId = await createShipment(order)
+        await req.payload.update({
+          collection: 'orders',
+          id: order.id,
+          overrideAccess: true,
+          context: { skipEmails: true },
+          data: {
+            trackingNumber: String(shipmentId),
+            ...(order.status === 'nova'
+              ? { status: 'potvrdjena', statusNote: 'BEX pošiljka najavljena' }
+              : {}),
+            internalNote: appendNote(
+              order,
+              `BEX pošiljka ${shipmentId} najavljena (${staffEmail(req)}).`,
+            ),
+          } as never,
+        })
+        return Response.json({ shipmentId })
+      } catch (e) {
+        return errorJson(e)
+      }
+    },
+  },
+  {
+    path: '/:id/bex/cancel',
+    method: 'post',
+    handler: async (req) => {
+      if (!isStaff({ req })) return forbidden()
+      const order = await orderById(req)
+      const shipmentId = order ? bexId(order) : null
+      if (!order || !shipmentId)
+        return Response.json({ message: 'Porudžbina nema BEX pošiljku.' }, { status: 404 })
+      try {
+        await cancelShipment(shipmentId)
+        await req.payload.update({
+          collection: 'orders',
+          id: order.id,
+          overrideAccess: true,
+          context: { skipEmails: true },
+          data: {
+            trackingNumber: '',
+            internalNote: appendNote(
+              order,
+              `BEX pošiljka ${shipmentId} stornirana (${staffEmail(req)}).`,
+            ),
+          } as never,
+        })
+        return Response.json({ ok: true })
+      } catch (e) {
+        return errorJson(e)
+      }
+    },
+  },
+  {
+    path: '/:id/bex/label',
+    method: 'get',
+    handler: async (req) => {
+      if (!isStaff({ req })) return forbidden()
+      const order = await orderById(req)
+      const shipmentId = order ? bexId(order) : null
+      if (!order || !shipmentId)
+        return new Response('Porudžbina nema BEX pošiljku.', { status: 404 })
+      try {
+        const size = req.searchParams.get('format') === 'a4' ? 4 : 6
+        const pdf = await labelPdf(shipmentId, size)
+        return new Response(pdf as BodyInit, {
+          headers: {
+            'content-type': 'application/pdf',
+            'content-disposition': `inline; filename="bex-${shipmentId}.pdf"`,
+            'cache-control': 'no-store',
+          },
+        })
+      } catch (e) {
+        return new Response(e instanceof Error ? e.message : 'Greška', { status: 502 })
+      }
+    },
+  },
+  {
+    path: '/:id/bex/status',
+    method: 'post',
+    handler: async (req) => {
+      if (!isStaff({ req })) return forbidden()
+      const order = await orderById(req)
+      if (!order) return Response.json({ message: 'Porudžbina nije pronađena.' }, { status: 404 })
+      try {
+        return Response.json(await syncOrder(req, order))
+      } catch (e) {
+        return errorJson(e)
+      }
+    },
+  },
+  {
+    // Automatsko osvežavanje statusa (Netlify zakazana funkcija ili osoblje): potvrđene i
+    // poslate porudžbine sa BEX brojem.
+    path: '/bex-sync',
+    method: 'post',
+    handler: async (req) => {
+      const secret = process.env.REVALIDATE_SECRET
+      const auth = req.headers.get('authorization')
+      if (!isStaff({ req }) && !(secret && auth === `Bearer ${secret}`)) return forbidden()
+      if (!bexConfigured()) return Response.json({ message: 'BEX nije podešen.' }, { status: 503 })
+      const { docs } = await req.payload.find({
+        collection: 'orders',
+        where: {
+          and: [
+            { status: { in: ['potvrdjena', 'poslata'] } },
+            { trackingNumber: { exists: true } },
+            { trackingNumber: { not_equals: '' } },
+          ],
+        },
+        depth: 0,
+        limit: 200,
+        overrideAccess: true,
+      })
+      const results = []
+      for (const order of docs) {
+        try {
+          const r = await syncOrder(req, order)
+          results.push({ order: r.order, changedTo: r.changedTo })
+        } catch (e) {
+          results.push({ order: order.name, error: e instanceof Error ? e.message : String(e) })
+        }
+      }
+      return Response.json({ checked: docs.length, results })
     },
   },
 ]

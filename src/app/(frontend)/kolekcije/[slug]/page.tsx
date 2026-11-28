@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { Newsletter } from '@/components/home-happy/HappyHome'
 import { Header } from '@/components/layout/Header'
-import { CollectionText } from '@/components/collection/CollectionText'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { HappyCatalog, HappyCatalogFromUrl } from '@/components/shop-happy/HappyCatalog'
 import { HappyCollectionHero, HappyFaq } from '@/components/shop-happy/HappyCollectionHero'
@@ -137,8 +136,6 @@ export default async function CollectionPage({ params }: Props) {
             <HappyCatalogFromUrl {...catalog} />
           </Suspense>
         </section>
-        {/* SEO tekst kolekcije iz CMS-a (opis), ispod proizvoda */}
-        <CollectionText content={collection.description} />
         <HappyFaq items={faq} />
         <Newsletter data={home.newsletter} />
       </main>

@@ -133,7 +133,7 @@ const delivery = `Važi od ${VALID_FROM}
 Isporučujemo na celoj teritoriji Republike Srbije, kurirskom službom BEX, na adresu koju unesete pri poručivanju.
 
 ## Rok isporuke
-Pošiljka stiže u roku od 1 do 5 radnih dana od porudžbine. Porudžbine primljene vikendom i praznikom obrađujemo prvog sledećeg radnog dana.
+Pošiljka stiže u roku od 2 do 5 radnih dana od porudžbine. Porudžbine primljene vikendom i praznikom obrađujemo prvog sledećeg radnog dana.
 
 ## Cena dostave
 Dostava je besplatna za sve porudžbine. Cena dostave se prikazuje u korpi i u pregledu porudžbine, pre nego što porudžbinu pošaljete.

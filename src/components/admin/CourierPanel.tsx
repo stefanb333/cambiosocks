@@ -2,6 +2,7 @@
 
 import { Button, useDocumentInfo } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
+import { BexPanel } from './BexPanel'
 
 type Data = { text: string; shipment: { cod: number; reference: string } }
 
@@ -67,6 +68,7 @@ export function CourierPanel() {
           Odštampaj adresnicu
         </Button>
       </div>
+      <BexPanel id={id} />
     </div>
   )
 }

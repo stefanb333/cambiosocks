@@ -1190,3 +1190,38 @@ a {
     gap: 8px;
   }
 }
+
+/* BEX deo bloka za kurira */
+.cambio-bex {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--theme-elevation-100);
+
+  h4 {
+    margin: 0 0 10px;
+  }
+  p {
+    margin: 0 0 10px;
+  }
+  &__list,
+  &__warn {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    line-height: 1.6;
+  }
+  &__warn {
+    color: var(--theme-warning-700, #8a5a00);
+  }
+  &__error {
+    color: var(--theme-error-500, #c00);
+  }
+  &__muted {
+    color: var(--theme-elevation-500);
+    font-size: 12px;
+  }
+  &__status ol {
+    margin: 12px 0;
+    padding-left: 18px;
+    line-height: 1.6;
+  }
+}
