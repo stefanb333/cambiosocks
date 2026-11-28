@@ -1,0 +1,91 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import type { ListingProduct } from '@/lib/catalog/listing-shared'
+import { mediaSrc } from '@/lib/media'
+import { formatPrice } from '@/lib/money'
+
+/**
+ * Varijanta kartice proizvoda za početnu (Happy Socks mreža): bela kartica u mreži sa linijama
+ * od 1px, slika 4:5, krugovi boja 24px, naziv, cena (stara precrtana + popust), "Na stanju"
+ * i zeleno dugme korpe koje se na desktopu pojavljuje na hover.
+ * Podaci su isti kao za ListingCard (katalog iz CMS-a); ListingCard ostaje nepromenjen.
+ */
+export function HappyProductCard({ product }: { product: ListingProduct }) {
+  const href = `/proizvodi/${product.slug}`
+  const src = mediaSrc(product.image?.url)
+  const sale =
+    product.compareAtPrice && product.compareAtPrice > product.minPrice
+      ? product.compareAtPrice
+      : null
+  const percent = sale ? Math.round((1 - product.minPrice / sale) * 100) : 0
+
+  return (
+    <article className="hh-pcard">
+      <div className="hh-media">
+        {src ? (
+          <Image
+            src={src}
+            alt={product.image?.alt ?? product.title}
+            fill
+            sizes="(min-width: 960px) 25vw, 50vw"
+            style={{
+              objectPosition:
+                product.image?.focalX != null
+                  ? `${product.image.focalX}% ${product.image.focalY}%`
+                  : undefined,
+            }}
+          />
+        ) : null}
+      </div>
+      <div className="hh-pcard__details">
+        <div>
+          <div
+            className="hh-pcard__colors"
+            aria-label={
+              product.colors.length
+                ? `Boje: ${product.colors.map((c) => c.name).join(', ')}`
+                : undefined
+            }
+          >
+            {product.colors.slice(0, 5).map((c) => (
+              <span
+                key={c.name}
+                className="hh-swatch"
+                style={{ background: c.hex }}
+                title={c.name}
+              />
+            ))}
+          </div>
+          <Link href={href} className="hh-pcard__title">
+            {product.title}
+          </Link>
+          <p className="hh-price">
+            {sale ? (
+              <>
+                <span className="visually-hidden">Stara cena</span>
+                <s>{formatPrice(sale)}</s>
+                <span className="hh-chip">-{percent}%</span>
+                <span className="visually-hidden">Cena sa popustom</span>
+                <span className="hh-price__final--sale">{formatPrice(product.minPrice)}</span>
+              </>
+            ) : (
+              <span>{formatPrice(product.minPrice)}</span>
+            )}
+          </p>
+        </div>
+        <div className="hh-pcard__bottom">
+          <span className={`hh-badge ${product.available ? '' : 'hh-badge--out'}`}>
+            {product.available ? 'Na stanju' : 'Rasprodato'}
+          </span>
+          <Link
+            href={href}
+            className="hh-cart"
+            aria-label={`Izaberi veličinu i dodaj u korpu: ${product.title}`}
+          >
+            <img src="/figma/nav-cart-dark.svg" alt="" width={18} height={18} loading="lazy" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
+}

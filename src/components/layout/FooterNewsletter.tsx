@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react'
 import { subscribe, type NewsletterState } from '@/app/(frontend)/actions/newsletter'
+import { HappyButton } from '@/components/home-happy/HappyButton'
 
 const initial: NewsletterState = { status: 'idle', message: '' }
 
@@ -17,7 +18,7 @@ export function FooterNewsletter({
 
   return (
     <form action={action} className="relative" noValidate>
-      <div className="flex items-center justify-between gap-2 overflow-hidden rounded-[999px] border border-neutral-700 py-[7px] pr-[7px] pl-[18px] focus-within:border-neutral-400">
+      <div className="flex items-center justify-between gap-2 overflow-hidden rounded-[4px] border-2 border-neutral-700 py-1 pr-1 pl-4 focus-within:border-neutral-400">
         <label htmlFor="footer-email" className="visually-hidden">
           E-mail adresa
         </label>
@@ -41,22 +42,9 @@ export function FooterNewsletter({
           aria-hidden
           className="hidden"
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="group press flex min-h-11 shrink-0 items-center gap-3 overflow-hidden rounded-[999px] bg-yellow px-[18px] py-3 font-display text-[12px] leading-[normal] font-bold tracking-[0.6px] text-black uppercase disabled:opacity-70 lg:min-h-0"
-        >
+        <HappyButton type="submit" disabled={pending} tone="yellow" className="shrink-0">
           {buttonLabel}
-          <img
-            loading="lazy"
-            src="/figma/arrow-up-right.svg"
-            alt=""
-            width={16}
-            height={16}
-            aria-hidden
-            className="icon-nudge-up"
-          />
-        </button>
+        </HappyButton>
       </div>
       <p
         id="footer-email-status"

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PricedCart } from '@/lib/pricing/cart'
 import { useCart } from './CartProvider'
+import { STATIC_PREVIEW, staticPriceCart } from './static-pricing'
 
 /**
  * Serverski obračun korpe (/api/cart/validate) kad god se promeni sadržaj ili kupon.
@@ -23,13 +24,19 @@ export function useCartPricing(enabled = true) {
     const timer = setTimeout(async () => {
       setLoading(true)
       try {
-        const res = await fetch('/api/cart/validate', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ lines: cart.lines, discountCode: cart.discountCode || null }),
-        })
-        if (!res.ok) throw new Error()
-        const priced = (await res.json()) as PricedCart
+        let priced: PricedCart
+        if (STATIC_PREVIEW) {
+          // Statični pregled (Netlify out folder): obračun iz /preview-cart.json, bez servera.
+          priced = await staticPriceCart(cart.lines, cart.discountCode)
+        } else {
+          const res = await fetch('/api/cart/validate', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ lines: cart.lines, discountCode: cart.discountCode || null }),
+          })
+          if (!res.ok) throw new Error()
+          priced = (await res.json()) as PricedCart
+        }
         if (id !== seq.current) return
         setData(priced)
         setError(null)

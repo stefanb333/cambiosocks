@@ -87,7 +87,7 @@
   --container: 1280px;
   --gutter: clamp(16px, calc(16px + 64 * var(--vw-ratio)), 80px); /* 16 -> 80 */
   --gutter-footer: clamp(16px, calc(16px + 48 * var(--vw-ratio)), 64px); /* footer px 64 */
-  --header-h: 56px;
+  --header-h: 78px; /* plutajuća navigacija: 15 + 48 + 15 */
   --tap: 44px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -99,7 +99,7 @@
 
 @media (min-width: 1024px) {
   :root {
-    --header-h: 96px;
+    --header-h: 68px; /* 15 + 53 */
   }
 }
 
@@ -317,6 +317,161 @@
     flex-shrink: 0;
   }
 
+  /* Navigacija (Happy Socks raspored): talasasto podvlačenje na hover, kao na originalu */
+  .hs-nav-link:hover,
+  .hs-nav-link.is-open {
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+
+  .hs-menu-link {
+    display: block;
+    padding: 5px 12px;
+    border-radius: 2px;
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--color-black);
+  }
+
+  /* Kao na originalu (.ListItemLink:hover): samo sivi tekst */
+  .hs-menu-link {
+    transition: color 0.15s ease;
+  }
+  .hs-menu-link:hover,
+  .hs-menu-link:focus-visible {
+    color: var(--color-neutral-700);
+  }
+
+  /* Mobilni meni (Happy Socks raspored): siva ploča ispod trake, stavke 49px, podmeni, talasasta ivica */
+  .hs-mmenu {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.12));
+  }
+
+  .hs-mmenu__scroll {
+    max-height: calc(100dvh - 150px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-neutral-100);
+  }
+
+  .hs-mmenu__search {
+    padding-top: 36px;
+  }
+
+  .hs-mmenu__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 49px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgb(0 0 0 / 0.15);
+    color: var(--color-black);
+    font-size: 17px;
+    line-height: 20px;
+    text-align: left;
+  }
+
+  .hs-mmenu__back {
+    display: flex;
+    align-items: center;
+    width: 48px;
+    height: 56px;
+    margin-top: 28px;
+    padding-left: 16px;
+  }
+
+  .hs-mmenu__title {
+    padding: 8px 16px 16px;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 700;
+  }
+
+  .hs-mmenu__sublink {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 16px;
+    border-bottom: 1px solid rgb(0 0 0 / 0.15);
+    color: var(--color-black);
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .hs-mmenu__sublink.is-muted {
+    color: var(--color-text-secondary);
+  }
+
+  .hs-mmenu__item:active,
+  .hs-mmenu__sublink:active {
+    background: var(--color-primary);
+    color: var(--color-white);
+  }
+
+  @media (hover: hover) {
+    .hs-mmenu__item:hover,
+    .hs-mmenu__sublink:hover {
+      background: var(--color-primary);
+      color: var(--color-white);
+    }
+  }
+
+  .hs-mmenu__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px 16px 24px;
+  }
+
+  .hs-mmenu__caption {
+    color: rgb(0 0 0 / 0.6);
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .hs-mmenu__socials {
+    display: flex;
+    gap: 8px;
+    margin-left: -12px;
+  }
+
+  .hs-mmenu__socials a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+  }
+
+  .hs-mmenu__edge {
+    height: 12px;
+    /* poslednji deo menija je plavi newsletter */
+    background: var(--color-primary);
+    --scallop-b:
+      radial-gradient(11.89px at 50% calc(100% - 16.8px), #000 99%, #0000 101%) calc(50% - 16px)
+        100% / 32px 100%,
+      radial-gradient(11.89px at 50% calc(100% + 8.8px), #0000 99%, #000 101%) 50%
+        calc(100% - 8px) / 32px 100% repeat-x;
+    mask: var(--scallop-b);
+    -webkit-mask: var(--scallop-b);
+  }
+
+  /* Nazubljena gornja ivica (ista maska kao trake na početnoj) */
+  .edge-teeth {
+    --teeth:
+      radial-gradient(5.12px at 50% 7.2px, #000 99%, #0000 101%) calc(50% - 8px) 0 / 16px 100%,
+      radial-gradient(5.12px at 50% -3.2px, #0000 99%, #000 101%) 50% 4px / 16px 100% repeat-x;
+    mask: var(--teeth);
+    -webkit-mask: var(--teeth);
+    margin-top: -12px;
+    position: relative;
+  }
+
   .visually-hidden {
     position: absolute;
     width: 1px;
@@ -339,4 +494,555 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Predlozi pretrage u navbaru (kao na originalu: zelena traka 40px, redovi 45px, sličica 40px, linija #e4e4e4) */
+.hs-search {
+  position: relative;
+}
+.hs-sugg {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: min(70vh, 940px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-white);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.08);
+}
+.hs-search--mobile .hs-sugg {
+  position: static;
+  margin-top: 8px;
+  max-height: 50vh;
+  box-shadow: none;
+  border: 1px solid #e4e4e4;
+}
+.hs-sugg__all {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-bottom: 1px solid #e4e4e4;
+  background: var(--color-success);
+  color: var(--color-white);
+  font-size: 16px;
+}
+.hs-sugg__all:hover {
+  background: color-mix(in srgb, var(--color-success) 85%, black);
+}
+.hs-sugg__item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 45px;
+  padding: 2px;
+  border-bottom: 1px solid #e4e4e4;
+  color: var(--color-neutral-1000);
+  font-size: 16px;
+  line-height: 20px;
+}
+.hs-sugg__item.is-active,
+.hs-sugg__item:hover {
+  background: var(--color-neutral-100);
+}
+.hs-sugg__img {
+  width: 40px;
+  height: 40px;
+}
+.hs-sugg__img img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.hs-sugg__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hs-sugg__none {
+  padding: 12px;
+  font-size: 14px;
+  color: var(--color-neutral-700);
+}
+
+/* Plutajući brzi linkovi (QuickLinks), mere sa originala: desktop kolona pilula iznad dugmeta 48px,
+   16px od desne i donje ivice; telefon: vodoravni red pri dnu. */
+.hs-ql {
+  --ql-shadow: 0 4px 8px rgb(0 0 0 / 0.04), 0 0 1px rgb(0 0 0 / 0.16);
+  position: fixed;
+  right: 16px;
+  bottom: max(16px, var(--safe-bottom));
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.hs-ql > * {
+  pointer-events: auto;
+}
+.hs-ql__panel {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+.hs-ql__close {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-black);
+  box-shadow: var(--ql-shadow);
+  animation: hs-ql-in 0.3s cubic-bezier(0.05, 0.38, 0.49, 1) both;
+}
+.hs-ql__close::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.hs-ql__close {
+  position: relative;
+}
+.hs-ql__list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.hs-ql__list > li {
+  animation: hs-ql-in 0.3s cubic-bezier(0.05, 0.38, 0.49, 1) both;
+}
+.hs-ql__pill {
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 48px;
+  background: var(--color-white);
+  color: #0d0d0d;
+  box-shadow: var(--ql-shadow);
+  font-family: var(--font-body);
+  font-size: 14.4px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.24s,
+    box-shadow 0.24s;
+}
+@media (hover: hover) {
+  .hs-ql__pill:hover {
+    background: #f0f0f0;
+    box-shadow:
+      inset 0 0 0 2px #c9c9c9,
+      var(--ql-shadow);
+  }
+  .hs-ql__fab:hover {
+    background: #e4e4e4;
+  }
+}
+.hs-ql__pill:focus-visible,
+.hs-ql__fab:focus-visible,
+.hs-ql__close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.hs-ql__thumb {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-neutral-100);
+}
+.hs-ql__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hs-ql__fab {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  color: var(--color-black);
+  box-shadow: var(--ql-shadow);
+  transition: background-color 0.25s;
+}
+
+@keyframes hs-ql-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Telefon: jedan vodoravni red (X | pilule koje se prevlače | dugme) */
+@media (max-width: 767px) {
+  .hs-ql {
+    left: 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .hs-ql__panel {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+  }
+  .hs-ql__close {
+    flex: 0 0 28px;
+  }
+  .hs-ql__list {
+    min-width: 0;
+    flex: 1;
+    flex-direction: row;
+    gap: 0;
+    overflow-x: auto;
+    border-radius: 48px 0 0 48px;
+    background: var(--color-white);
+    box-shadow: var(--ql-shadow);
+    scrollbar-width: none;
+    margin-right: -14px;
+    padding-right: 14px;
+  }
+  .hs-ql__list::-webkit-scrollbar {
+    display: none;
+  }
+  .hs-ql__list > li + li {
+    border-left: 1px solid #e4e4e4;
+  }
+  .hs-ql__pill {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .hs-ql.is-open .hs-ql__fab {
+    position: relative;
+    border-radius: 0 50% 50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-ql__list > li,
+  .hs-ql__close {
+    animation: none;
+  }
+  .hs-ql__pill,
+  .hs-ql__fab {
+    transition: none;
+  }
+}
+
+/* Dno menija / pre podnožja (SiteExtras), mere sa originala: siva ploča #d9d9d9 + newsletter sa talasastom ivicom */
+.hs-extras__gray {
+  background: #d9d9d9;
+  color: var(--color-black);
+}
+.hs-extras__in {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px 16px;
+}
+.hs-extras__caption {
+  margin: 0;
+  color: rgb(0 0 0 / 0.6);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 14px;
+}
+.hs-extras__country {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 24px;
+}
+.hs-extras__flag {
+  flex: 0 0 18px;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.15);
+}
+.hs-extras__socials {
+  display: flex;
+  margin: 0 0 0 -12px;
+  padding: 0;
+  list-style: none;
+}
+.hs-extras__socials a {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-black);
+  transition: opacity 0.15s;
+}
+.hs-extras__socials a:hover {
+  opacity: 0.6;
+}
+
+.hs-extras__news {
+  position: relative;
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.hs-extras__edge {
+  position: absolute;
+  top: -7px;
+  left: 0;
+  right: 0;
+  height: 15px;
+  background: var(--color-primary);
+  --wave:
+    radial-gradient(5.12px at 50% 7.2px, #000 99%, #0000 101%) calc(50% - 8px) 0 / 16px 100%,
+    radial-gradient(5.12px at 50% -3.2px, #0000 99%, #000 101%) 50% 4px / 16px 100% repeat-x;
+  mask: var(--wave);
+  -webkit-mask: var(--wave);
+}
+.hs-extras__news .hs-extras__in {
+  position: relative;
+  padding: 18px 20px 20px;
+}
+.hs-extras__news .hs-extras__caption {
+  color: rgb(255 255 255 / 0.75);
+  line-height: 19.68px;
+}
+.hs-extras__text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 24px;
+}
+.hs-extras__label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 14px;
+}
+.hs-extras__row {
+  display: flex;
+  align-items: flex-end;
+}
+.hs-extras__row input[type='email'] {
+  min-width: 0;
+  flex: 1;
+  height: 38px;
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-white);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-white);
+  font-size: 16px;
+  outline: none;
+}
+.hs-extras__row input[type='email']::placeholder {
+  color: rgb(255 255 255 / 0.75);
+}
+.hs-extras__row input[type='email']:focus-visible {
+  border-bottom-width: 2px;
+}
+.hs-extras__row button {
+  height: 38px;
+  padding: 7px 0 7px 16px;
+  border-bottom: 1px solid var(--color-white);
+  color: var(--color-white);
+  font-size: 14px;
+  line-height: 24px;
+  /* talasasto podvlačenje natpisa, kao na originalu */
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.hs-extras__row button:disabled {
+  opacity: 0.7;
+}
+.hs-extras__status {
+  min-height: 16px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 16px;
+}
+.hs-extras__legal {
+  margin: 0;
+  font-size: 12px;
+  line-height: 19.68px;
+}
+.hs-extras__legal a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.hs-extras a:focus-visible,
+.hs-extras button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Od 600px: dve kolone (kao na snimku originala na širem ekranu) */
+@media (min-width: 600px) {
+  .hs-extras__in {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 60px;
+  }
+  .hs-extras__gray .hs-extras__in {
+    padding: 24px 20px 28px;
+  }
+}
+
+/* Navbar i mobilni meni: semi bold font (zahtev) */
+.hs-nav-link,
+.hs-menu-link,
+.hs-mmenu__item,
+.hs-mmenu__sublink {
+  font-weight: 600;
+}
+
+/* Recka ivica ispod poslednje stavke menija (Kontakt) ka sivoj ploči, ista kao iznad newslettera */
+.hs-extras--menu .hs-extras__gray {
+  position: relative;
+}
+.hs-extras--menu .hs-extras__gray::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 0;
+  right: 0;
+  height: 15px;
+  background: var(--color-neutral-100);
+  --wave:
+    radial-gradient(5.12px at 50% 7.2px, #000 99%, #0000 101%) calc(50% - 8px) 0 / 16px 100%,
+    radial-gradient(5.12px at 50% -3.2px, #0000 99%, #000 101%) 50% 4px / 16px 100% repeat-x;
+  mask: var(--wave);
+  -webkit-mask: var(--wave);
+  transform: scaleY(-1);
+}
+.hs-extras--menu .hs-extras__gray .hs-extras__in {
+  padding-top: 28px;
+}
+
+/* Statični pregled: poruka kada se pokuša slanje forme */
+.hs-preview-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  max-width: min(520px, calc(100% - 32px));
+  padding: 12px 16px;
+  border-radius: 2px;
+  background: var(--color-black);
+  color: var(--color-white);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.hs-preview-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Automatsko popunjavanje emaila (pregledač): bez svetloplave pozadine i okvira, polje ostaje kao pre unosa */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: currentColor;
+  caret-color: currentColor;
+  transition:
+    background-color 600000s 0s,
+    color 600000s 0s;
+}
+input:autofill {
+  background-color: transparent;
+}
+
+/* Mobilni bar kao na originalu (360x48): logo 48, ikonica menija sa lupom 30, linkovi kolekcija 14px/500, korpa 48 */
+.hs-mbar {
+  display: flex;
+  height: 48px;
+  align-items: center;
+  background: var(--color-neutral-100);
+}
+.hs-mbar__logo {
+  display: flex;
+  height: 48px;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 6px 0 10px;
+}
+.hs-mbar__logo img {
+  width: 56px;
+  height: 26px;
+}
+.hs-mbar__menu {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.hs-mbar__menu::after {
+  content: '';
+  position: absolute;
+  width: 44px;
+  height: 44px;
+}
+.hs-mbar__links {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 0 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+.hs-mbar__links::-webkit-scrollbar {
+  display: none;
+}
+.hs-mbar__link {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-black);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+}
+.hs-mbar__link:hover {
+  text-decoration: underline wavy;
+  text-underline-offset: 5px;
+}
+.hs-mbar__cart {
+  display: flex;
+  flex: 0 0 auto;
 }

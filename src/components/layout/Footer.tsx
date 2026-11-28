@@ -17,11 +17,14 @@ export async function Footer() {
     return null
   }
 
-  const groups = footer.groups ?? []
+  const groups = (footer.groups ?? []).map((group) => ({
+    ...group,
+    links: (group.links ?? []).filter((link) => link.url !== '/blog#uskoro'),
+  }))
 
   return (
     <footer
-      className="bg-black text-white"
+      className="edge-teeth bg-black text-white"
       style={{ paddingBottom: 'max(32px, var(--safe-bottom))' }}
     >
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-[var(--gutter-footer)] pt-12 lg:gap-12 lg:pt-[72px]">

@@ -79,6 +79,32 @@ export const Header: GlobalConfig = {
       type: 'text',
       defaultValue: 'Pretraži proizvode',
     },
+    {
+      name: 'bannerText',
+      label: 'Tekst crne trake (vrh stranice)',
+      type: 'text',
+      admin: {
+        description:
+          'Ako je prazno, prikazuje se automatski: prag besplatne dostave ili rok dostave iz Podešavanja prodavnice.',
+      },
+    },
+    {
+      name: 'menuNewsletterText',
+      label: 'Newsletter u meniju: tekst',
+      type: 'textarea',
+      defaultValue:
+        'Prijavite se na Cambio novosti i uzmite 10% popusta* na prvu porudžbinu, uz najnovije kolekcije i ponude.',
+      admin: {
+        description: 'Plavi newsletter na dnu menija (telefon i padajući meni na računaru).',
+      },
+    },
+    {
+      name: 'menuNewsletterNote',
+      label: 'Newsletter u meniju: napomena',
+      type: 'text',
+      defaultValue: '*Popust se ne može kombinovati sa drugim ponudama.',
+      admin: { description: 'Ispod polja; dodaje se link na politiku privatnosti.' },
+    },
   ],
   hooks: { afterChange: [afterChangeRevalidate('global:header')] },
 }
@@ -175,7 +201,8 @@ export const HomePage: GlobalConfig = {
               type: 'upload',
               relationTo: 'media',
               admin: {
-                description: 'Obavezna za prikaz hero sekcije. Preporučeno najmanje 2880px širine.',
+                description:
+                  'Obavezna za prikaz hero sekcije. Dimenzije 2880 x 768 px (odnos 15:4, prikaz 1440 x 384).',
               },
             },
             {
@@ -183,6 +210,35 @@ export const HomePage: GlobalConfig = {
               label: 'Slika (telefon, uspravna)',
               type: 'upload',
               relationTo: 'media',
+              admin: { description: 'Dimenzije 1170 x 1560 px (odnos 3:4).' },
+            },
+            {
+              name: 'showText',
+              label: 'Prikaži traku sa tekstom ispod slike',
+              type: 'checkbox',
+              defaultValue: true,
+              admin: {
+                description:
+                  'Traka u boji ispod slike sa podnaslovom (bez podnaslova: naslov). Tekst nikad ne ide preko slike; naslov ostaje za pretraživače i čitače ekrana.',
+              },
+            },
+            {
+              name: 'bandColor',
+              label: 'Boja trake ispod slike',
+              type: 'text',
+              defaultValue: '#000000',
+              admin: {
+                description:
+                  'Heks boja, npr. #000000 (crna) ili #0462cd (Cambio plava). Tekst je beo.',
+              },
+            },
+            {
+              name: 'link',
+              label: 'Link cele slike',
+              type: 'text',
+              admin: {
+                description: 'Unutrašnja putanja (npr. /kolekcije/nova-godina) ili pun URL.',
+              },
             },
             linkFields('primaryCta', 'Glavno dugme'),
             linkFields('secondaryCta', 'Drugo dugme'),
@@ -238,6 +294,143 @@ export const HomePage: GlobalConfig = {
           ],
         },
         {
+          label: 'Dve slike',
+          name: 'showcase',
+          description:
+            'Dve slike ispod kategorija (kao na originalu): leva stoji, desne se smenjuju. Tekst je ispod svake slike.',
+          fields: [
+            { name: 'enabled', label: 'Prikaži sekciju', type: 'checkbox', defaultValue: true },
+            {
+              name: 'left',
+              label: 'Leva slika',
+              type: 'group',
+              fields: [
+                { name: 'image', label: 'Slika', type: 'upload', relationTo: 'media' },
+                { name: 'title', label: 'Naslov', type: 'text' },
+                { name: 'text', label: 'Tekst', type: 'textarea' },
+                {
+                  name: 'link',
+                  label: 'Link',
+                  type: 'text',
+                  admin: {
+                    description: 'Unutrašnja putanja (npr. /kolekcije/nova-godina) ili pun URL.',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'right',
+              label: 'Desne slike (smenjuju se)',
+              type: 'group',
+              fields: [
+                {
+                  name: 'slides',
+                  label: 'Slike',
+                  type: 'array',
+                  maxRows: 6,
+                  labels: { singular: 'Slika', plural: 'Slike' },
+                  fields: [
+                    {
+                      name: 'image',
+                      label: 'Slika',
+                      type: 'upload',
+                      relationTo: 'media',
+                      required: true,
+                    },
+                  ],
+                },
+                {
+                  name: 'interval',
+                  label: 'Smena na svakih (sekundi)',
+                  type: 'number',
+                  defaultValue: 5,
+                  min: 2,
+                  max: 20,
+                },
+                { name: 'title', label: 'Naslov', type: 'text' },
+                { name: 'text', label: 'Tekst', type: 'textarea' },
+                {
+                  name: 'link',
+                  label: 'Link',
+                  type: 'text',
+                  admin: {
+                    description: 'Unutrašnja putanja (npr. /kolekcije/nova-godina) ili pun URL.',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Kartice poklona',
+          name: 'giftCards',
+          description: 'Naslov i kartice sa slikom i tekstom ispod (ispod sekcije "Dve slike").',
+          fields: [
+            { name: 'enabled', label: 'Prikaži sekciju', type: 'checkbox', defaultValue: true },
+            { name: 'heading', label: 'Naslov', type: 'text' },
+            {
+              name: 'items',
+              label: 'Kartice',
+              type: 'array',
+              maxRows: 6,
+              labels: { singular: 'Kartica', plural: 'Kartice' },
+              fields: [
+                { name: 'image', label: 'Slika', type: 'upload', relationTo: 'media' },
+                { name: 'title', label: 'Naslov', type: 'text', required: true },
+                { name: 'text', label: 'Tekst', type: 'textarea' },
+                {
+                  name: 'link',
+                  label: 'Link',
+                  type: 'text',
+                  admin: {
+                    description: 'Unutrašnja putanja (npr. /kolekcije/nova-godina) ili pun URL.',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Traka sa panelom',
+          name: 'promoBand',
+          description:
+            'Slika levo i obojeni panel desno sa naslovom, tekstom i dugmetom (talasasta donja ivica).',
+          fields: [
+            { name: 'enabled', label: 'Prikaži sekciju', type: 'checkbox', defaultValue: true },
+            { name: 'image', label: 'Slika', type: 'upload', relationTo: 'media' },
+            { name: 'title', label: 'Naslov', type: 'text' },
+            { name: 'text', label: 'Tekst', type: 'textarea' },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'ctaLabel',
+                  label: 'Tekst dugmeta',
+                  type: 'text',
+                  defaultValue: 'Pogledaj kolekciju',
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'ctaLink',
+                  label: 'Link dugmeta',
+                  type: 'text',
+                  admin: { width: '50%', description: 'Npr. /kolekcije/nova-godina' },
+                },
+              ],
+            },
+            {
+              name: 'color',
+              label: 'Boja panela',
+              type: 'text',
+              defaultValue: '#1d5c3f',
+              admin: {
+                description:
+                  'Heks boja, npr. #1d5c3f (zelena), #0462cd (Cambio plava), #0f0f0f (crna).',
+              },
+            },
+          ],
+        },
+        {
           label: 'Izdvojeni proizvodi',
           name: 'featured',
           fields: [
@@ -266,13 +459,31 @@ export const HomePage: GlobalConfig = {
           ],
         },
         {
-          label: 'CTA baner',
+          label: 'Velika slika (posle izdvojenih)',
           name: 'ctaBanner',
+          description:
+            'Slika preko cele širine posle izdvojenih proizvoda, ispod nje traka u boji sa naslovom, tekstom i dugmetom (tekst ne ide preko slike).',
           fields: [
             { name: 'headingLine1', label: 'Naslov, prvi red', type: 'text' },
             { name: 'headingLine2', label: 'Naslov, drugi red', type: 'text' },
             { name: 'text', label: 'Tekst', type: 'textarea' },
-            { name: 'image', label: 'Pozadinska slika', type: 'upload', relationTo: 'media' },
+            {
+              name: 'image',
+              label: 'Slika',
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description:
+                  'Dimenzije 2880 x 960 px (odnos 3:1, prikaz 1440 x 480; na telefonu se seče na 3:4 po fokusu).',
+              },
+            },
+            {
+              name: 'bandColor',
+              label: 'Boja trake ispod slike',
+              type: 'text',
+              defaultValue: '#0462cd',
+              admin: { description: 'Heks boja; tekst je beo, dugme belo.' },
+            },
             {
               name: 'pillImage',
               label: 'Mala slika u naslovu',
@@ -408,6 +619,7 @@ export const ShopSettings: GlobalConfig = {
             { name: 'address', label: 'Adresa', type: 'text' },
             { name: 'hours', label: 'Radno vreme', type: 'text' },
             { name: 'instagram', label: 'Instagram URL', type: 'text' },
+            { name: 'tiktok', label: 'TikTok URL', type: 'text' },
             { name: 'facebook', label: 'Facebook URL', type: 'text' },
           ],
         },

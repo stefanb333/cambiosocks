@@ -1,14 +1,19 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArticleCard } from '@/components/blog/ArticleCard'
-import { ArticleCarousel } from '@/components/blog/ArticleCarousel'
+import type { Media } from '@/payload-types'
+import { Newsletter } from '@/components/home-happy/HappyHome'
 import { Header } from '@/components/layout/Header'
 import { WordReveal } from '@/components/motion/WordReveal'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { CmsImage } from '@/components/ui/CmsImage'
 import { formatDateSr, getPostBySlug, getPosts } from '@/lib/blog'
 import { absoluteUrl, articleSchema, breadcrumbSchema, jsonLdGraph } from '@/lib/seo'
-import type { Metadata } from 'next'
+import { getHomePage } from '@/lib/data'
+import '@/components/home-happy/happy-home.css'
+import '@/components/home-happy/happy-shop.css'
+import '@/components/pages-happy/happy-pages.css'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -34,12 +39,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-/** Članak (nema zaseban Figma frejm): tipografija i kartice iz blog stranice (84:1424). */
+/**
+ * Članak u rasporedu www.happysocks.com/gl/happynews/...: naslovna slika preko cele širine,
+ * veliki naslov verzalom, uža centrirana kolona teksta, zatim još članaka i newsletter.
+ */
 export default async function PostPage({ params }: Props) {
   const { slug } = await params
-  const [post, posts] = await Promise.all([getPostBySlug(slug), getPosts()])
+  const [post, posts, home] = await Promise.all([getPostBySlug(slug), getPosts(), getHomePage()])
   if (!post) notFound()
-  const more = posts.filter((p) => p.id !== post.id).slice(0, 6)
+  const more = posts.filter((p) => p.id !== post.id).slice(0, 3)
   const date = formatDateSr(post.publishedAt)
   const cover =
     typeof post.coverImage === 'object' && post.coverImage?.url ? post.coverImage.url : null
@@ -61,58 +69,72 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <>
-      <Header />
-      <main id="sadrzaj" className="bg-neutral-50">
+      <Header variant="overlay" />
+      <main id="sadrzaj" className="hh">
         <JsonLd data={jsonLd} />
-        <article className="mx-auto flex max-w-[1440px] flex-col items-center gap-10 px-[var(--gutter)] pt-12 pb-16 lg:gap-14 lg:pt-[88px]">
-          <header className="flex max-w-[820px] flex-col items-center gap-5 text-center">
-            {post.tags?.length ? (
-              <ul className="flex flex-wrap justify-center gap-2">
-                {post.tags.map((t) => (
-                  <li
-                    key={t}
-                    className="rounded-[99px] bg-yellow px-3.5 py-2 text-[12px] leading-4 text-black"
-                  >
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <WordReveal
-              as="h1"
-              trigger="load"
-              text={post.title}
-              className="font-display text-[clamp(32px,calc(32px+16*var(--vw-ratio)),48px)] leading-[1.15] font-bold tracking-[-1.2px] text-black"
+        <article>
+          <div className="hh-article__media">
+            <CmsImage
+              media={post.coverImage}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
             />
-            <p className="text-[14px] leading-5 text-neutral-700">
+          </div>
+          <header className="hh-article__head">
+            <p className="hh-article__crumb">
+              <Link href="/blog">Cambio Blog</Link>
+              {post.tags?.length ? ` / ${post.tags.join(', ')}` : ''}
+            </p>
+            <h1 className="hh-article__title">{post.title}</h1>
+            <p className="hh-article__meta">
               {date ? `Objavljeno ${date} · ` : ''}
               {post.readTime ?? 1} min čitanja
             </p>
           </header>
-          <div className="relative aspect-[16/9] w-full max-w-[1080px] overflow-hidden rounded-2xl">
-            <CmsImage
-              media={post.coverImage}
-              fill
-              priority
-              sizes="(min-width: 1080px) 1080px, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="rich w-full max-w-[760px] rounded-2xl bg-white p-6 shadow-[0_18px_50px_rgba(15,15,15,0.07)] sm:p-10 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-[22px] [&_h2]:leading-7 [&_h2]:font-bold [&_h2]:tracking-[-0.5px] [&_h2]:text-black [&_h2:first-child]:mt-0 [&_p]:text-[16px] [&_p]:leading-7 [&_p]:text-neutral-700">
+          <div className="hh-article__body">
             <RichText data={post.content} />
+            <p className="hh-article__back">
+              <Link href="/blog">← Svi članci</Link>
+            </p>
           </div>
         </article>
+
         {more.length ? (
-          <div className="mx-auto max-w-[1440px] px-[var(--gutter)] pb-20 lg:pb-[120px]">
-            <ArticleCarousel heading="Najnoviji članci">
+          <section aria-labelledby="hh-more" className="hh-soon-section">
+            <h2 id="hh-more" className="hh-h5 hh-promo__title hh-scallop">
+              Još sa bloga
+            </h2>
+            <ul
+              className="hh-promo__cards"
+              style={{ '--cols-m': 1, '--cols-d': more.length } as React.CSSProperties}
+            >
               {more.map((p) => (
-                <li key={p.id} className="flex">
-                  <ArticleCard post={p} />
+                <li key={p.id} className="hh-card">
+                  <Link href={`/blog/${p.slug}`}>
+                    <div className="hh-media" style={{ aspectRatio: '3 / 2' }}>
+                      <CmsImage
+                        media={p.coverImage as Media}
+                        alt=""
+                        fill
+                        sizes="(min-width: 960px) 33vw, 100vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="hh-card__text hh-scallop">
+                      <h3 className="hh-card__title">{p.title}</h3>
+                      {p.excerpt ? <p className="hh-card__desc">{p.excerpt}</p> : null}
+                    </div>
+                  </Link>
                 </li>
               ))}
-            </ArticleCarousel>
-          </div>
+            </ul>
+          </section>
         ) : null}
+
+        <Newsletter data={home.newsletter} />
       </main>
     </>
   )

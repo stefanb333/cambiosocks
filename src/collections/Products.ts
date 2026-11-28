@@ -49,6 +49,18 @@ export const Products: CollectionConfig = {
             },
             { name: 'description', label: 'Opis', type: 'richText' },
             {
+              name: 'features',
+              label: 'Oznake u opisu (sa ikonom)',
+              type: 'array',
+              maxRows: 6,
+              labels: { singular: 'Oznaka', plural: 'Oznake' },
+              admin: {
+                description:
+                  'Npr. "Ojačana peta i prsti". Prikazuju se ispod opisa na stranici proizvoda.',
+              },
+              fields: [{ name: 'text', label: 'Tekst', type: 'text', required: true }],
+            },
+            {
               name: 'material',
               label: 'Materijal i sastav',
               type: 'text',

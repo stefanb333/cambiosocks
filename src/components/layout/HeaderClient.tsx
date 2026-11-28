@@ -1,11 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useEffect, useId, useRef, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import { useCart } from '@/components/cart/CartProvider'
-import { Sheet } from '@/components/ui/Sheet'
-import { SearchBox } from './SearchBox'
+import { ExtrasTextContext, SiteExtras, type SocialLink } from './SiteExtras'
 
 export type NavItem = { label: string; url: string; children: { label: string; url: string }[] }
 
@@ -13,183 +12,124 @@ type Props = {
   variant: 'overlay' | 'solid'
   items: NavItem[]
   searchPlaceholder: string
+  /** Tekst crne trake iznad navigacije (npr. prag besplatne dostave); bez teksta nema trake. */
+  bannerText?: string | null
+  /** Newsletter u meniju (CMS > Zaglavlje) */
+  extrasText?: { text?: string | null; note?: string | null }
+  /** Društvene mreže za dno mobilnog menija (iz Podešavanja prodavnice). */
+  socials?: SocialLink[]
+  /** Proizvodi za predloge pretrage */
+  searchIndex?: SearchItem[]
 }
 
 /**
- * Desktop (>=1024px): 1:1 Figma navbar. Overlay (17:611): 1280px, beli tekst, logo 131x62,
- * pretraga sa providnom belom pozadinom. Solid (52:1066): pozadina #F5F5F5, visina 96px,
- * logo 94x44, bela pretraga.
- * Header je uvek vidljiv (D-065): solid je sticky, a overlay je fiksan i posle skrola postaje
- * puna traka 72px sa tamnim logom (kao solid), da navigacija i pretraga budu uvek pri ruci.
- * Mobilni (<1024px, izvedeno): kompaktan sticky header 56px, hamburger, logo, pretraga, korpa.
+ * Navigacija u rasporedu www.happysocks.com/gl/ (izmereno na 1440 i 390px), sa Cambio bojama:
+ * - crna traka 40px sa porukom (tekst 14px, 24px od leve ivice), skroluje se sa stranom;
+ * - plutajuća traka zalepljena za vrh (sticky), 15px od ivica (20px na desktopu), lebdi preko sadržaja:
+ *   desktop: svetla traka sa logom i stavkama (padding 4/15, razmak 14, stavke 35px), desno polje
+ *   za pretragu 48px i kutija korpe 48x48; mobilni: traka 48px sa logom, menijem, 3 stavke i korpom.
+ * - meni sa podstavkama se otvara na hover/klik kao panel ispod trake (Escape i klik van zatvaraju).
+ * "overlay" lebdi preko hero slike; "solid" ostavlja prostor visine navigacije ispod trake.
  */
-export function HeaderClient({ variant, items, searchPlaceholder }: Props) {
+export function HeaderClient({
+  variant,
+  items,
+  searchPlaceholder,
+  bannerText,
+  socials = [],
+  searchIndex = [],
+  extrasText = {},
+}: Props) {
   const overlay = variant === 'overlay'
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    const frame = requestAnimationFrame(onScroll)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', onScroll)
-    }
-  }, [])
-
-  // Zatvori meni i pretragu pri promeni stranice (ažuriranje tokom rendera, bez efekta).
+  // Zatvori meni pri promeni stranice (ažuriranje tokom rendera, bez efekta).
   const [lastPath, setLastPath] = useState(pathname)
   if (lastPath !== pathname) {
     setLastPath(pathname)
     setMenuOpen(false)
-    setSearchOpen(false)
   }
 
-  const light = overlay && !scrolled && !searchOpen // beli elementi preko slike (mobilni)
-  const overHero = overlay && !scrolled // desktop: providan header preko hero slike
-
   return (
-    <>
-      {/* ---------- Mobilni i tablet ---------- */}
-      <div
-        // Preko hero slike header je spušten 12px (da ne leži na ivici okvira); posle skrola je
-        // traka uz vrh. translate ne menja raspored, pa nema skoka sadržaja pri prelazu.
-        className={`sticky top-0 z-40 lg:hidden ${overlay ? '-mb-[calc(56px+var(--safe-top))]' : ''} transition-[background-color,box-shadow,translate] duration-200 ${
-          light
-            ? 'translate-y-3 bg-transparent'
-            : 'bg-neutral-100 shadow-[0_1px_0_rgba(0,0,0,0.06)]'
-        }`}
-        style={{ paddingTop: 'var(--safe-top)' }}
-      >
-        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-2">
-          <button
-            type="button"
-            className="flex size-11 items-center justify-center justify-self-start"
-            aria-label="Otvori meni"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
+    <SearchIndex.Provider value={searchIndex}>
+      <ExtrasTextContext.Provider value={extrasText}>
+        {bannerText ? (
+          <div
+            className="flex min-h-10 items-center bg-black px-6 text-[14px] leading-6 text-white"
+            style={{ paddingTop: 'var(--safe-top)' }}
           >
-            <MenuIcon color={light ? '#fff' : '#0f0f0f'} />
-          </button>
-          <Link href="/" aria-label="Cambio, početna" className="flex h-11 items-center">
-            <img
-              src={light ? '/figma/logo-white.svg' : '/figma/logo-dark.svg'}
-              alt=""
-              width={light ? 80 : 76}
-              height={light ? 38 : 36}
-              className={light ? 'h-[38px] w-[80px]' : 'h-9 w-[76px]'}
-            />
-          </Link>
-          <div className="flex items-center justify-self-end">
-            <button
-              type="button"
-              className="flex size-11 items-center justify-center"
-              aria-label={searchOpen ? 'Zatvori pretragu' : 'Pretraga'}
-              aria-expanded={searchOpen}
-              onClick={() => setSearchOpen((v) => !v)}
-            >
-              <img
-                src="/figma/nav-search-overlay.svg"
-                alt=""
-                width={20}
-                height={21}
-                className={light ? 'brightness-0 invert' : ''}
-              />
-            </button>
-            <CartLink light={light} size="mobile" />
-          </div>
-        </div>
-        {searchOpen ? (
-          <div className="drop-in bg-neutral-100 px-4 pb-3">
-            <SearchBox
-              placeholder={searchPlaceholder}
-              autoFocus
-              mobile
-              onDone={() => setSearchOpen(false)}
-            />
+            <p className="truncate">{bannerText}</p>
           </div>
         ) : null}
-      </div>
 
-      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} side="full" label="Glavni meni">
-        <MobileMenu items={items} onClose={() => setMenuOpen(false)} />
-      </Sheet>
+        {/* Nulta visina: traka lebdi preko sadržaja, a sticky je drži uz vrh pri skrolovanju. */}
+        <header className="sticky top-0 z-40 h-0">
+          <div className="px-[15px] pt-[15px] lg:px-5">
+            {/* ---------- Mobilni i tablet ---------- */}
+            {/* Mobilni: samo meni (levo), logo (sredina) i korpa (desno); meni se otvara kao panel ispod trake. */}
+            <MobileBar
+              open={menuOpen}
+              onToggle={() => setMenuOpen((v) => !v)}
+              onClose={() => setMenuOpen(false)}
+              items={items}
+              placeholder={searchPlaceholder}
+              socials={socials}
+            />
 
-      {/* ---------- Desktop ---------- */}
-      {overlay ? (
-        <header
-          className={`fixed inset-x-0 z-40 hidden justify-center transition-[top,background-color,box-shadow] duration-300 ease-[var(--ease-out-expo)] lg:flex ${
-            overHero
-              ? 'top-[calc(37px+var(--promo-h,0px))] bg-transparent'
-              : 'top-0 bg-neutral-100/95 shadow-[0_1px_0_rgba(0,0,0,0.06),0_8px_24px_rgba(15,15,15,0.06)] backdrop-blur-md'
-          }`}
-        >
-          <div
-            className={`flex w-[min(1280px,calc(100%-2*var(--gutter)))] items-center justify-center px-3.5 transition-[height] duration-300 ease-[var(--ease-out-expo)] ${overHero ? 'h-[74px]' : 'h-[72px]'}`}
-          >
-            <DesktopNav items={items} light={overHero} />
-            <Link href="/" aria-label="Cambio, početna" className="shrink-0">
-              <img
-                src={overHero ? '/figma/logo-white.svg' : '/figma/logo-dark.svg'}
-                alt=""
-                width={131}
-                height={62}
-                className={`transition-[width,height] duration-300 ease-[var(--ease-out-expo)] ${overHero ? 'h-[62px] w-[131px]' : 'h-11 w-[94px]'}`}
-              />
-            </Link>
-            <DesktopTools light={overHero} placeholder={searchPlaceholder} />
+            {/* ---------- Desktop ---------- */}
+            <div className="hidden items-center justify-between gap-6 lg:flex">
+              <DesktopNav items={items} socials={socials} />
+              <div className="flex items-center shadow-md">
+                <SearchForm placeholder={searchPlaceholder} />
+                <CartLink />
+              </div>
+            </div>
           </div>
         </header>
-      ) : (
-        <header
-          className={`sticky top-0 z-40 hidden h-24 items-center justify-center bg-neutral-100 px-6 transition-shadow duration-300 lg:flex ${
-            scrolled ? 'shadow-[0_1px_0_rgba(0,0,0,0.06),0_8px_24px_rgba(15,15,15,0.06)]' : ''
-          }`}
-        >
-          <DesktopNav items={items} />
-          <Link href="/" aria-label="Cambio, početna" className="shrink-0">
-            <img
-              src="/figma/logo-dark.svg"
-              alt=""
-              width={94}
-              height={44}
-              className="h-11 w-[94px]"
-            />
-          </Link>
-          <DesktopTools placeholder={searchPlaceholder} />
-        </header>
-      )}
-    </>
+
+        {/* Ispod trake na stranicama bez hero slike ostaje prostor visine navigacije. */}
+        {overlay ? null : <div aria-hidden className="h-[var(--header-h)]" />}
+      </ExtrasTextContext.Provider>
+    </SearchIndex.Provider>
   )
 }
 
-function DesktopNav({ items, light = false }: { items: NavItem[]; light?: boolean }) {
+function DesktopNav({ items, socials }: { items: NavItem[]; socials: SocialLink[] }) {
   return (
-    <nav
-      aria-label="Glavna navigacija"
-      className="flex min-w-px flex-1 items-center gap-5 xl:gap-9"
-    >
-      {items.map((item) =>
-        item.children.length ? (
-          <Dropdown key={item.label} item={item} light={light} />
-        ) : (
-          <Link
-            key={item.label}
-            href={item.url}
-            className={`nav-pill text-center text-[16px] leading-6 whitespace-nowrap ${light ? 'text-white' : 'text-black'}`}
-          >
-            {item.label}
+    <nav aria-label="Glavna navigacija" className="relative">
+      <ul className="flex items-center gap-[14px] rounded-[2px] bg-neutral-100 px-[15px] py-1 shadow-md">
+        <li>
+          <Link href="/" aria-label="Cambio, početna" className="flex h-[45px] items-center px-3">
+            <img
+              src="/figma/logo-dark.svg"
+              alt=""
+              width={64}
+              height={30}
+              className="h-[30px] w-[64px]"
+            />
           </Link>
-        ),
-      )}
+        </li>
+        {items.map((item) => (
+          <li key={item.label}>
+            {item.children.length ? (
+              <Dropdown item={item} socials={socials} />
+            ) : (
+              <Link
+                href={item.url}
+                className="hs-nav-link flex h-[35px] items-center rounded-[4px] px-3 text-[16px] whitespace-nowrap text-black"
+              >
+                {item.label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
     </nav>
   )
 }
 
-function Dropdown({ item, light }: { item: NavItem; light: boolean }) {
+function Dropdown({ item, socials }: { item: NavItem; socials: SocialLink[] }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const ref = useRef<HTMLDivElement>(null)
@@ -210,173 +150,459 @@ function Dropdown({ item, light }: { item: NavItem; light: boolean }) {
     }
   }, [open])
 
+  // Zatvaranje sa malim zakašnjenjem: između dugmeta i panela je razmak (panel stoji ispod cele trake),
+  // pa bi se meni inače zatvorio dok miš prelazi na njega.
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const hoverOpened = useRef(false)
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+    closeTimer.current = null
+  }
+  useEffect(() => cancelClose, [])
+
+  // Samo jedan meni otvoren: kad se otvori drugi, ovaj se zatvara odmah (bez zakašnjenja).
+  useEffect(() => {
+    const onOther = (e: Event) => {
+      if ((e as CustomEvent<string>).detail === id) return
+      cancelClose()
+      hoverOpened.current = false
+      setOpen(false)
+    }
+    window.addEventListener('hs-dropdown-open', onOther)
+    return () => window.removeEventListener('hs-dropdown-open', onOther)
+  }, [id])
+  useEffect(() => {
+    if (open) window.dispatchEvent(new CustomEvent('hs-dropdown-open', { detail: id }))
+  }, [open, id])
+
   return (
     <div
       ref={ref}
-      className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => {
+        cancelClose()
+        hoverOpened.current = true
+        setOpen(true)
+      }}
+      onMouseLeave={() => {
+        cancelClose()
+        // Dok se kuca u polje u panelu (newsletter), panel ostaje otvoren.
+        const typing =
+          document.activeElement instanceof HTMLInputElement &&
+          ref.current?.contains(document.activeElement)
+        if (typing) return
+        closeTimer.current = setTimeout(() => {
+          hoverOpened.current = false
+          setOpen(false)
+        }, 250)
+      }}
     >
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
-        className={`nav-pill flex items-center gap-1.5 text-center text-[16px] leading-6 whitespace-nowrap ${light ? 'text-white' : 'text-black'}`}
+        // Mišem je meni već otvoren na hover, pa klik ne sme da ga zatvori; tastaturom/dodirom se prebacuje.
+        onClick={() => setOpen((v) => (hoverOpened.current ? true : !v))}
+        className={`hs-nav-link flex h-[35px] items-center gap-1.5 rounded-[4px] px-3 text-[16px] whitespace-nowrap text-black ${open ? 'is-open' : ''}`}
       >
         {item.label}
-        <span className="flex h-[5px] w-[10px] items-center justify-center" aria-hidden>
-          <img
-            src={light ? '/figma/nav-chevron-white.svg' : '/figma/nav-chevron-dark.svg'}
-            alt=""
-            width={5}
-            height={10}
-            className={`h-[10px] w-[5px] transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
-          />
-        </span>
       </button>
-      {/* invisible (ne hidden): zatvoren meni nije dostupan ni fokusu ni čitaču, a ulazak i izlazak se animiraju */}
+      {/* Panel kao na originalu: ispod trake, ista podloga, bez razmaka */}
+      {/* before: nevidljiv "most" preko razmaka od 9px između trake i panela, da hover ne pukne */}
       <div
         id={id}
-        className={`absolute top-full left-0 z-40 min-w-[220px] origin-top-left pt-3 transition-[opacity,translate,scale,visibility] duration-300 ease-[var(--ease-out-expo)] ${
-          open
-            ? 'visible translate-y-0 scale-100 opacity-100'
-            : 'invisible -translate-y-1.5 scale-[0.98] opacity-0'
-        }`}
+        hidden={!open}
+        className="absolute top-full left-0 z-40 min-w-full before:absolute before:inset-x-0 before:bottom-full before:h-3 before:content-['']"
       >
-        <ul className="rounded-[16px] bg-white p-2 shadow-xl">
-          <li>
-            <Link
-              href={item.url}
-              className="block rounded-[8px] px-3 py-2 text-[15px] transition-colors duration-200 hover:bg-yellow focus-visible:bg-yellow"
-              onClick={() => setOpen(false)}
-            >
-              Sve čarape
-            </Link>
-          </li>
-          {item.children.map((child) => (
-            <li key={child.url}>
-              <Link
-                href={child.url}
-                className="block rounded-[8px] px-3 py-2 text-[15px] transition-colors duration-200 hover:bg-yellow focus-visible:bg-yellow"
-                onClick={() => setOpen(false)}
-              >
-                {child.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {/* Širina 640px kao na originalu; ispod linkova destinacija dostave, mreže i newsletter (plavo) */}
+        <div className="w-[640px] max-w-[calc(100vw-40px)] overflow-hidden rounded-b-[2px] bg-neutral-100 shadow-md">
+          <div className="px-4 pt-6 pb-10">
+            <p className="px-3 pb-2 text-[12px] leading-5 text-neutral-700">{item.label}</p>
+            <ul className="flex flex-col">
+              <li>
+                <Link href={item.url} className="hs-menu-link" onClick={() => setOpen(false)}>
+                  Sve čarape
+                </Link>
+              </li>
+              {item.children.map((child) => (
+                <li key={child.url}>
+                  <Link href={child.url} className="hs-menu-link" onClick={() => setOpen(false)}>
+                    {child.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <SiteExtras socials={socials} variant="menu" />
+        </div>
       </div>
     </div>
   )
 }
 
-function DesktopTools({ light = false, placeholder }: { light?: boolean; placeholder: string }) {
+/** Lagani indeks proizvoda za predloge pretrage (pravi se na serveru u Header.tsx). */
+export type SearchItem = { t: string; s: string; i: string | null; h: string }
+const SearchIndex = createContext<SearchItem[]>([])
+
+/** Isto pravilo kao normalizeSearch na serveru: mala slova, bez kvačica, razmaci umesto znakova. */
+function norm(v: string) {
+  return v
+    .toLowerCase()
+    .replace(/[čć]/g, 'c')
+    .replace(/š/g, 's')
+    .replace(/ž/g, 'z')
+    .replace(/đ/g, 'dj')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+/**
+ * Pretraga kao na originalu: dok se kuca, ispod polja se otvara lista predloga (zelena traka
+ * "Prikaži sve rezultate" 40px, pa redovi 45px sa sličicom 40px i nazivom 16px, linija #e4e4e4).
+ * Strelice biraju predlog, Enter otvara izabrani (ili stranicu pretrage), Escape zatvara.
+ */
+function SearchForm({
+  placeholder,
+  mobile = false,
+  autoFocus = false,
+  onDone,
+}: {
+  placeholder: string
+  mobile?: boolean
+  autoFocus?: boolean
+  onDone?: () => void
+}) {
+  const router = useRouter()
+  const index = useContext(SearchIndex)
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const listId = useId()
+
+  const words = norm(q).split(' ').filter(Boolean)
+  const results =
+    q.trim().length >= 2 && words.length
+      ? index.filter((p) => words.every((w) => p.h.includes(w))).slice(0, 8)
+      : []
+  const show = open && q.trim().length >= 2
+
+  useEffect(() => {
+    if (!show) return
+    const close = (e: MouseEvent) => {
+      if (!boxRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [show])
+
+  const go = (href: string) => {
+    setOpen(false)
+    setActive(-1)
+    onDone?.()
+    router.push(href)
+  }
+  const allHref = `/pretraga?q=${encodeURIComponent(q.trim())}`
+
   return (
-    <div className="flex min-w-px flex-1 items-center justify-end gap-4 xl:gap-[23px]">
-      <SearchBox placeholder={placeholder} light={light} />
-      {/* Bez ikonice naloga iz Figme: prodavnica nema naloge kupaca (D-026, odluka klijenta). */}
-      <CartLink light={light} size="desktop" />
+    <div ref={boxRef} className={`hs-search ${mobile ? 'hs-search--mobile' : ''}`}>
+      <form
+        role="search"
+        action="/pretraga"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (show && active >= 0 && results[active]) return go(`/proizvodi/${results[active].s}`)
+          if (!q.trim()) return
+          go(allHref)
+        }}
+        className={
+          mobile
+            ? 'flex h-12 items-center gap-[5px] rounded-l-[4px] border-2 border-black bg-white px-4'
+            : 'flex h-12 w-[min(335px,28vw)] items-center gap-[5px] rounded-l-[4px] bg-white/60 px-4 backdrop-blur-sm transition-[width] duration-500 ease-out focus-within:w-[min(420px,34vw)]'
+        }
+      >
+        <label className="visually-hidden" htmlFor={mobile ? 'search-mobile' : 'search-desktop'}>
+          Pretraga proizvoda
+        </label>
+        <input
+          id={mobile ? 'search-mobile' : 'search-desktop'}
+          name="q"
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          autoFocus={autoFocus}
+          placeholder={placeholder}
+          value={q}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={show}
+          aria-controls={listId}
+          aria-activedescendant={show && active >= 0 ? `${listId}-${active}` : undefined}
+          onChange={(e) => {
+            setQ(e.target.value)
+            setOpen(true)
+            setActive(-1)
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(e) => {
+            if (!show) return
+            if (e.key === 'ArrowDown') {
+              e.preventDefault()
+              setActive((a) => Math.min(results.length - 1, a + 1))
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault()
+              setActive((a) => Math.max(-1, a - 1))
+            } else if (e.key === 'Escape') {
+              e.stopPropagation()
+              setOpen(false)
+              setActive(-1)
+            }
+          }}
+          className="h-full min-w-0 flex-1 bg-transparent text-[16px] leading-4 text-black outline-none placeholder:text-neutral-700"
+        />
+        <img
+          src="/figma/nav-search.svg"
+          alt=""
+          width={17}
+          height={17.68}
+          className="h-[17.68px] w-[17px] shrink-0 opacity-70"
+        />
+      </form>
+      {show ? (
+        <div className="hs-sugg">
+          <Link
+            href={allHref}
+            className="hs-sugg__all"
+            onClick={(e) => {
+              e.preventDefault()
+              go(allHref)
+            }}
+          >
+            Prikaži sve rezultate
+          </Link>
+          <ul id={listId} role="listbox" aria-label="Predlozi pretrage">
+            {results.length ? (
+              results.map((p, i) => (
+                <li key={p.s} id={`${listId}-${i}`} role="option" aria-selected={i === active}>
+                  <Link
+                    href={`/proizvodi/${p.s}`}
+                    className={`hs-sugg__item ${i === active ? 'is-active' : ''}`}
+                    tabIndex={-1}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      go(`/proizvodi/${p.s}`)
+                    }}
+                  >
+                    <span className="hs-sugg__img">
+                      {p.i ? (
+                        <img src={p.i} alt="" width={40} height={40} decoding="async" />
+                      ) : null}
+                    </span>
+                    <span className="hs-sugg__name">{p.t}</span>
+                  </Link>
+                </li>
+              ))
+            ) : (
+              <li role="option" aria-selected={false} aria-disabled className="hs-sugg__none">
+                Nema proizvoda za &bdquo;{q.trim()}&ldquo;
+              </li>
+            )}
+          </ul>
+        </div>
+      ) : null}
     </div>
   )
 }
 
-function CartLink({ light, size }: { light: boolean; size: 'mobile' | 'desktop' }) {
-  const { count, open } = useCart()
+function CartLink() {
+  const { count } = useCart()
+  // Kao na originalu: ikona korpe vodi na stranicu korpe (nema bočne korpe).
   return (
     <Link
       href="/korpa"
+      // Korpa se otvara kao sloj preko stranice: stranica iza ostaje na istom mestu.
+      scroll={false}
       aria-label={count ? `Korpa, ${count} ${count === 1 ? 'artikal' : 'artikla'}` : 'Korpa'}
-      onClick={(e) => {
-        // Korpa se otvara kao drawer; /korpa ostaje kao zasebna stranica (bez JS-a ili novi tab).
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-        e.preventDefault()
-        open()
-      }}
-      className={`group relative ${size === 'mobile' ? 'flex size-11 items-center justify-center' : 'hit flex items-center'}`}
+      className="group flex h-12 items-stretch rounded-r-[2px]"
     >
+      <span className="flex w-12 items-center justify-center rounded-r-[2px] bg-neutral-100 transition-colors group-hover:bg-yellow">
+        <img
+          src="/figma/nav-cart-dark.svg"
+          alt=""
+          width={33}
+          height={28}
+          className="icon-pop h-[20px] w-[24px]"
+        />
+      </span>
       {count ? (
         // key={count}: svaka promena broja ponovo pokreće animaciju "iskakanja"
         <span
           key={count}
-          className="badge-pop absolute -top-1 -right-1.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-yellow px-1 text-[11px] leading-none font-bold text-black"
+          className="badge-pop flex w-12 items-center justify-center rounded-r-[2px] bg-yellow text-[14px] font-bold text-black"
         >
           {count > 99 ? '99+' : count}
         </span>
       ) : null}
-      <img
-        src={light ? '/figma/nav-cart-white.svg' : '/figma/nav-cart-dark.svg'}
-        alt=""
-        width={33}
-        height={28}
-        className={`icon-pop ${size === 'mobile' ? 'h-[22px] w-[26px]' : 'h-7 w-[33px]'}`}
-      />
     </Link>
   )
 }
 
-function MobileMenu({ items, onClose }: { items: NavItem[]; onClose: () => void }) {
+/**
+ * Mobilni meni kao na originalu: siva ploča nastavlja traku (ista širina, 15px od ivica), polje za
+ * pretragu sa crnim okvirom, stavke 49px sa strelicom i linijom rgba(0,0,0,.15), podmeni sa strelicom
+ * nazad i podebljanim naslovom, sivi deo sa društvenim mrežama i talasasta donja ivica.
+ * Escape i klik van zatvaraju; dugme menija postaje X.
+ */
+function MobileBar({
+  open,
+  onToggle,
+  onClose,
+  items,
+  placeholder,
+  socials,
+}: {
+  open: boolean
+  onToggle: () => void
+  onClose: () => void
+  items: NavItem[]
+  placeholder: string
+  socials: SocialLink[]
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const panelId = useId()
+  const [sub, setSub] = useState<NavItem | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (
+        e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)
+      )
+        onClose()
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [open, onClose])
+
+  // Podmeni se zatvara zajedno sa menijem (ažuriranje tokom rendera, bez efekta).
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (!open) setSub(null)
+  }
+
   return (
-    <div
-      className="flex min-h-full flex-col"
-      style={{ paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}
-    >
-      <div className="flex h-14 items-center justify-between px-2">
-        <span className="w-11" />
-        <img
-          src="/figma/logo-dark.svg"
-          alt="Cambio"
-          width={76}
-          height={36}
-          className="h-9 w-[76px]"
-        />
+    <div ref={ref} className="relative lg:hidden">
+      {/* Kao na originalu: logo, ikonica menija sa lupom (otvara meni sa pretragom), linkovi kolekcija, korpa */}
+      <div className={`hs-mbar ${open ? 'rounded-t-[2px]' : 'rounded-[2px] shadow-md'}`}>
+        <Link href="/" aria-label="Cambio, početna" className="hs-mbar__logo">
+          <img src="/figma/logo-dark.svg" alt="" width={56} height={26} />
+        </Link>
         <button
           type="button"
-          className="flex size-11 items-center justify-center"
-          aria-label="Zatvori meni"
-          onClick={onClose}
+          className="hs-mbar__menu"
+          aria-label={open ? 'Zatvori meni' : 'Otvori meni i pretragu'}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={onToggle}
         >
-          <CloseIcon />
+          {open ? <CloseIcon /> : <MenuSearchIcon />}
         </button>
-      </div>
-      <nav aria-label="Mobilna navigacija" className="flex-1 px-4 pt-6">
-        <ul className="menu-stagger flex flex-col gap-2">
-          {items.map((item, i) => (
-            <li key={item.label} style={{ '--i': i } as React.CSSProperties}>
-              <Link
-                href={item.url}
-                onClick={onClose}
-                className="flex min-h-14 items-center font-display text-[28px] leading-[34px] font-bold tracking-[-1.5px] text-black"
-              >
-                {item.label}
+        <nav className="hs-mbar__links" aria-label="Kolekcije">
+          {items
+            .filter((i) => i.url.startsWith('/kolekcije'))
+            .map((i) => (
+              <Link key={i.label} href={i.url} className="hs-mbar__link" onClick={onClose}>
+                {i.label}
               </Link>
-              {item.children.length ? (
-                <ul className="mb-2 flex flex-col">
-                  {item.children.map((child) => (
-                    <li key={child.url}>
-                      <Link
-                        href={child.url}
-                        onClick={onClose}
-                        className="flex min-h-12 items-center pl-4 text-[18px] leading-7 text-neutral-700"
-                      >
-                        {child.label}
-                      </Link>
+            ))}
+        </nav>
+        <div className="hs-mbar__cart">
+          <CartLink />
+        </div>
+      </div>
+
+      <div id={panelId} hidden={!open} className="hs-mmenu">
+        <div className="hs-mmenu__scroll">
+          {sub ? (
+            <nav aria-label={sub.label}>
+              <button
+                type="button"
+                className="hs-mmenu__back"
+                onClick={() => setSub(null)}
+                aria-label="Nazad"
+              >
+                <Chevron dir="left" />
+              </button>
+              <p className="hs-mmenu__title">{sub.label}</p>
+              <ul>
+                <li>
+                  <Link href={sub.url} className="hs-mmenu__sublink is-muted" onClick={onClose}>
+                    Sve čarape
+                  </Link>
+                </li>
+                {sub.children.map((c) => (
+                  <li key={c.url}>
+                    <Link href={c.url} className="hs-mmenu__sublink" onClick={onClose}>
+                      {c.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : (
+            <>
+              <div className="hs-mmenu__search">
+                <SearchForm placeholder={placeholder} mobile onDone={onClose} />
+              </div>
+              <nav aria-label="Mobilna navigacija">
+                <ul>
+                  {items.map((item) => (
+                    <li key={item.label}>
+                      {item.children.length ? (
+                        <button
+                          type="button"
+                          className="hs-mmenu__item"
+                          onClick={() => setSub(item)}
+                        >
+                          {item.label}
+                          <Chevron dir="right" />
+                        </button>
+                      ) : (
+                        <Link href={item.url} className="hs-mmenu__item" onClick={onClose}>
+                          {item.label}
+                          <Chevron dir="right" />
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </nav>
+              </nav>
+              {/* Dno menija kao na originalu: destinacija dostave, mreže i newsletter */}
+              <SiteExtras socials={socials} variant="menu" />
+            </>
+          )}
+        </div>
+        <div className="hs-mmenu__edge" aria-hidden />
+      </div>
     </div>
   )
 }
 
-function MenuIcon({ color }: { color: string }) {
+function Chevron({ dir }: { dir: 'left' | 'right' }) {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M3 6h18M3 12h18M3 18h18" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    <svg width="10" height="15" viewBox="0 0 10 15" fill="none" aria-hidden className="shrink-0">
+      <path
+        d={dir === 'right' ? 'M2 1.5 8 7.5l-6 6' : 'M8 1.5 2 7.5l6 6'}
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
     </svg>
   )
 }
@@ -385,6 +611,17 @@ function CloseIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path d="M6 6l12 12M18 6L6 18" stroke="#0f0f0f" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** Ikonica menija sa lupom (dve linije i lupa), kao na originalu */
+function MenuSearchIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M2.5 8.5h7M2.5 14.5h7" stroke="#0f0f0f" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="16" cy="11" r="4.6" stroke="#0f0f0f" strokeWidth="1.6" />
+      <path d="m19.4 14.4 3 3" stroke="#0f0f0f" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   )
 }

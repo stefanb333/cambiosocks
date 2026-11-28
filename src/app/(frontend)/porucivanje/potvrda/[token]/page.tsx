@@ -1,11 +1,14 @@
-import Link from 'next/link'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Header } from '@/components/layout/Header'
+import { HappyButton } from '@/components/home-happy/HappyButton'
+import { CheckoutSteps } from '@/components/pages-happy/CheckoutSteps'
+import '@/components/home-happy/happy-home.css'
+import '@/components/pages-happy/happy-pages.css'
 import { getShopInfo } from '@/lib/data'
 import { formatPrice } from '@/lib/money'
 import { getPayload } from '@/lib/payload'
 import type { Order } from '@/payload-types'
-import type { Metadata } from 'next'
 
 type Props = { params: Promise<{ token: string }> }
 
@@ -44,6 +47,7 @@ export default async function ConfirmationPage({ params }: Props) {
     <>
       <Header />
       <main id="sadrzaj" className="bg-paper">
+        <CheckoutSteps current="potvrda" />
         <div className="mx-auto flex max-w-[720px] flex-col gap-8 px-[var(--gutter)] py-12 lg:py-20">
           <div className="flex flex-col gap-4">
             <span
@@ -67,16 +71,16 @@ export default async function ConfirmationPage({ params }: Props) {
               Porudžbina <strong className="text-black">{order.name}</strong> je primljena. Potvrda
               je poslata na <strong className="text-black">{order.email}</strong>. Javljamo se kada
               pošiljka krene; očekivani rok isporuke je{' '}
-              {shop.deliveryEstimate || '1 do 5 radnih dana'}.
+              {shop.deliveryEstimate || '2 do 5 radnih dana'}.
             </p>
           </div>
 
-          <section className="flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-[0_18px_50px_rgba(15,15,15,0.07)] sm:p-8">
+          <section className="flex flex-col gap-5 rounded-none border-2 border-black bg-white p-6 sm:p-8">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-[20px] leading-7 font-bold text-black">
                 Porudžbina {order.name}
               </h2>
-              <span className="rounded-[99px] bg-neutral-100 px-3 py-1.5 text-[12px] font-semibold text-black">
+              <span className="rounded-none bg-yellow px-3 py-1.5 text-[12px] font-semibold uppercase text-black">
                 {STATUS[order.status] ?? order.status}
               </span>
             </div>
@@ -84,7 +88,7 @@ export default async function ConfirmationPage({ params }: Props) {
               {(order.lineItems ?? []).map((item, i) => (
                 <li key={item.id ?? i} className="flex items-center justify-between gap-4 py-3">
                   <span className="flex flex-col">
-                    <span className="font-display text-[15px] font-bold tracking-[-0.5px] text-primary capitalize">
+                    <span className="font-display text-[15px] font-bold tracking-[-0.5px] text-black capitalize">
                       {item.title}
                     </span>
                     <span className="text-[13px] text-neutral-700">
@@ -98,7 +102,7 @@ export default async function ConfirmationPage({ params }: Props) {
               ))}
             </ul>
             <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 border-t border-neutral-400 pt-4 text-[14px] text-neutral-700">
-              <dt>Ukupno Proizvodi</dt>
+              <dt>Proizvodi</dt>
               <dd className="text-right">{formatPrice(order.subtotal ?? 0)}</dd>
               {order.discountTotal ? (
                 <>
@@ -106,7 +110,7 @@ export default async function ConfirmationPage({ params }: Props) {
                   <dd className="text-right">-{formatPrice(order.discountTotal)}</dd>
                 </>
               ) : null}
-              <dt>Troškovi Dostave</dt>
+              <dt>Dostava</dt>
               <dd className="text-right">{formatPrice(order.shippingTotal ?? 0)}</dd>
               <dt className="pt-2 text-[16px] font-semibold text-black">Za plaćanje pouzećem</dt>
               <dd className="pt-2 text-right text-[16px] font-semibold text-black">
@@ -116,7 +120,7 @@ export default async function ConfirmationPage({ params }: Props) {
           </section>
 
           {a ? (
-            <section className="flex flex-col gap-2 rounded-2xl bg-white p-6 shadow-[0_18px_50px_rgba(15,15,15,0.07)] sm:p-8">
+            <section className="flex flex-col gap-2 rounded-none border-2 border-black bg-white p-6 sm:p-8">
               <h2 className="font-display text-[20px] leading-7 font-bold text-black">
                 Adresa za dostavu
               </h2>
@@ -140,19 +144,17 @@ export default async function ConfirmationPage({ params }: Props) {
           ) : null}
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/kolekcije/sve"
-              className="flex h-12 lg:h-[42px] items-center justify-center rounded-[99px] bg-primary px-6 text-[14px] font-medium text-white"
-            >
+            <HappyButton href="/kolekcije/sve" tone="black">
               Nastavi kupovinu
-            </Link>
+            </HappyButton>
             {shop.phone ? (
-              <a
+              <HappyButton
                 href={`tel:${shop.phone.replace(/[^\d+]/g, '')}`}
-                className="flex h-12 lg:h-[42px] items-center justify-center rounded-[99px] bg-neutral-100 px-6 text-[14px] font-medium text-neutral-700"
+                tone="white"
+                className="hh-btn--outline"
               >
                 Pitanja? Pozovite {shop.phone}
-              </a>
+              </HappyButton>
             ) : null}
           </div>
         </div>

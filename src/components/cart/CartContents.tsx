@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { HappyButton } from '@/components/home-happy/HappyButton'
 import { useState } from 'react'
 import { formatPrice } from '@/lib/money'
 import { useCart } from './CartProvider'
@@ -126,7 +127,7 @@ export function CartContents({
                       <Link
                         href={`/proizvodi/${line.slug}`}
                         onClick={onClose}
-                        className="hit self-start font-display text-[15px] leading-[16px] font-bold tracking-[-0.87px] text-primary capitalize lg:text-[14px] lg:leading-[14.7px]"
+                        className="hit self-start font-display text-[15px] leading-[16px] font-bold tracking-[-0.87px] text-black capitalize lg:text-[14px] lg:leading-[14.7px]"
                       >
                         {line.title}
                       </Link>
@@ -212,7 +213,7 @@ export function CartContents({
             style={{ paddingBottom: 'max(20px, var(--safe-bottom))' }}
           >
             <form
-              className="relative flex h-12 w-full items-center rounded-xl bg-neutral-200 lg:h-9"
+              className="relative flex h-12 w-full items-center gap-1 rounded-[2px] border-2 border-black bg-white p-1"
               onSubmit={(e) => {
                 e.preventDefault()
                 cart.setDiscountCode(code)
@@ -233,7 +234,7 @@ export function CartContents({
               />
               <button
                 type="submit"
-                className="hit mr-1 flex h-10 w-[92px] shrink-0 items-center justify-center rounded-[10px] bg-primary text-[14px] font-medium tracking-[-0.3px] text-white lg:h-[30px] lg:w-[76px] lg:text-[12px]"
+                className="hit flex h-full shrink-0 items-center justify-center rounded-[2px] bg-black px-4 text-[13px] font-normal tracking-[0.033em] text-white uppercase transition-colors duration-200 hover:bg-neutral-700"
               >
                 Primeni
               </button>
@@ -252,7 +253,7 @@ export function CartContents({
             ) : null}
 
             <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-[13px] leading-4 tracking-[0.2px] text-neutral-700 lg:px-[3px] lg:text-[12px]">
-              <dt>Ukupno Proizvodi</dt>
+              <dt>Proizvodi</dt>
               <dd className="text-right">{rsd(data?.subtotal ?? 0)}</dd>
               <dt>Troškovi Dostave</dt>
               <dd className="text-right">
@@ -354,7 +355,7 @@ function Stepper({
   const atMax = max !== null && quantity >= max
   return (
     <div
-      className="flex h-11 items-center rounded-lg border border-neutral-400 bg-neutral-100 font-display font-bold lg:rounded-md tracking-[-0.3px] text-neutral-700 lg:h-7 lg:w-[76px] lg:justify-between lg:gap-0 lg:border lg:border-neutral-400 lg:bg-neutral-100 lg:text-neutral-700 lg:shadow-[0_0_0.55px_rgba(0,0,0,0.08)]"
+      className="flex h-11 items-center rounded-[2px] border border-black bg-white font-display font-bold tracking-[-0.3px] text-neutral-700 lg:h-7 lg:w-[76px] lg:justify-between lg:gap-0 lg:text-black"
       role="group"
       aria-label={`Količina: ${label}`}
     >

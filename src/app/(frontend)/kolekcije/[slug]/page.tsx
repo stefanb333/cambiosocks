@@ -1,16 +1,15 @@
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
-import {
-  CollectionCatalog,
-  CollectionCatalogFromUrl,
-} from '@/components/collection/CollectionCatalog'
-import { CollectionHero } from '@/components/collection/CollectionHero'
-import { CollectionText } from '@/components/collection/CollectionText'
-import { CtaBanner } from '@/components/home/CtaBanner'
+import { Newsletter } from '@/components/home-happy/HappyHome'
 import { Header } from '@/components/layout/Header'
-import { Marquee } from '@/components/motion/Marquee'
+import { CollectionText } from '@/components/collection/CollectionText'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { BRAND_FACTS } from '@/lib/brand'
+import { HappyCatalog, HappyCatalogFromUrl } from '@/components/shop-happy/HappyCatalog'
+import { HappyCollectionHero, HappyFaq } from '@/components/shop-happy/HappyCollectionHero'
+import { getFaqItems } from '@/components/shop-happy/data'
+import { mediaSrc } from '@/lib/media'
+import '@/components/home-happy/happy-home.css'
+import '@/components/home-happy/happy-shop.css'
 import {
   getAllCollectionSlugs,
   getAllListingProducts,
@@ -52,38 +51,57 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-/** Figma "product collection" (54:774). Statična stranica (ISR), filteri iz adrese se primenjuju u pregledaču. */
+/**
+ * Stranica kolekcije u rasporedu www.happysocks.com/gl/ (listing): hero kolekcije, traka sa
+ * filterom, sortiranjem i prikazom, mreža proizvoda, "Učitaj još", česta pitanja i newsletter.
+ * Statična stranica (ISR); filteri iz adrese se primenjuju u pregledaču, kao i ranije.
+ */
 export default async function CollectionPage({ params }: Props) {
   const { slug } = await params
-  const [collection, all, home] = await Promise.all([
+  const [collection, all, home, faq] = await Promise.all([
     getCollectionBySlug(slug),
     getAllListingProducts(),
     getHomePage(),
+    getFaqItems(4),
   ])
   if (!collection) notFound()
 
   // searchText služi samo za pretragu na serveru; ne šalje se pregledaču.
   const products = productsInCollection(all, collection).map((p) => ({ ...p, searchText: '' }))
 
-  const pills = (collection.quickLinks ?? [])
+  const links = (collection.quickLinks ?? [])
     .filter((c) => typeof c === 'object')
     .map((c) => {
       const col = c as { slug?: string | null; title: string }
       return {
-        label: col.slug === 'sve' ? 'Sve' : col.title,
+        label: col.slug === 'sve' ? 'Svi proizvodi' : col.title,
         href: `/kolekcije/${col.slug}`,
         active: col.slug === collection.slug,
       }
     })
 
+  // Promo kartica u mreži (kao na originalu): CTA baner sa početne, slika za kolekciju.
+  const cta = home.ctaBanner
+  const promoImage = (cta?.collectionImage ?? cta?.image) as Media | null
+  const promo =
+    promoImage?.url && cta?.cta?.url
+      ? {
+          src: mediaSrc(promoImage.url)!,
+          alt: promoImage.alt ?? '',
+          text: cta.text ?? null,
+          label: cta.cta.label || 'Pogledaj kolekciju',
+          href: cta.cta.url,
+        }
+      : null
+
   const catalog = {
     slug: collection.slug ?? slug,
-    heading: collection.listHeading || 'Najnovije u kolekciji',
-    pills,
-    defaultSort: ((collection.defaultSort as SortKey) || 'featured') as SortKey,
     products,
+    defaultSort: ((collection.defaultSort as SortKey) || 'featured') as SortKey,
+    links,
+    promo,
   }
-  const cta = home.ctaBanner
+
   const jsonLd = jsonLdGraph(
     collectionSchema({
       slug: catalog.slug,
@@ -103,36 +121,26 @@ export default async function CollectionPage({ params }: Props) {
 
   return (
     <>
-      <Header />
-      <main id="sadrzaj">
+      <Header variant="overlay" />
+      <main id="sadrzaj" className="hh">
         <JsonLd data={jsonLd} />
-        <CollectionHero
-          heading={collection.heroHeading || collection.title}
+        <HappyCollectionHero
+          crumb={
+            collection.slug === 'sve' ? null : { label: 'Svi proizvodi', href: '/kolekcije/sve' }
+          }
+          title={collection.title}
           text={collection.heroText}
           image={collection.image as Media | null}
         />
-
-        <section className="bg-white pt-8 pb-14 lg:pt-[72px] lg:pb-[59px]" aria-label="Proizvodi">
-          <Suspense fallback={<CollectionCatalog {...catalog} />}>
-            <CollectionCatalogFromUrl {...catalog} />
+        <section aria-label="Proizvodi">
+          <Suspense fallback={<HappyCatalog {...catalog} />}>
+            <HappyCatalogFromUrl {...catalog} />
           </Suspense>
         </section>
-
+        {/* SEO tekst kolekcije iz CMS-a (opis), ispod proizvoda */}
         <CollectionText content={collection.description} />
-
-        <div className="overflow-clip bg-white py-6 lg:py-10">
-          <Marquee items={BRAND_FACTS} tilt={-1.5} />
-        </div>
-
-        <CtaBanner
-          variant="collection"
-          headingLine1={cta?.headingLine1}
-          headingLine2={cta?.headingLine2}
-          text={cta?.text}
-          image={(cta?.collectionImage ?? cta?.image) as Media | null}
-          pillImage={cta?.pillImage as Media | null}
-          cta={cta?.cta}
-        />
+        <HappyFaq items={faq} />
+        <Newsletter data={home.newsletter} />
       </main>
     </>
   )

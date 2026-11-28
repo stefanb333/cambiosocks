@@ -47,6 +47,7 @@ export const getShopInfo = unstable_cache(
       hours: s.hours ?? '',
       instagram: s.instagram ?? '',
       facebook: s.facebook ?? '',
+      tiktok: s.tiktok ?? '',
       defaultCare: s.defaultCare ?? '',
       shippingInfo: s.shippingInfo ?? '',
     }
