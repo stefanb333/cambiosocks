@@ -317,7 +317,7 @@ function ProductGrid({
 
 /* ------------------------------------------------ Slika preko cele širine */
 
-function ImageBlock({
+export function ImageBlock({
   image,
   title,
   text,
