@@ -1,3 +1,4 @@
+import { norm } from '@/lib/bex-labels'
 import { COMPANY } from '@/lib/company'
 import { shipmentFromOrder } from '@/lib/orders/shipment'
 import type { Order } from '@/payload-types'
@@ -14,6 +15,8 @@ import type { Order } from '@/payload-types'
 
 const SHIP_API = 'https://api.bex.rs:62503/ship/api/Ship'
 const INTEGRATIONS = 'https://integrations.bexexpress.rs/api'
+
+export { norm }
 
 export const bexConfigured = () => Boolean(process.env.BEX_API_TOKEN && process.env.BEX_CLIENT_ID)
 
@@ -53,39 +56,37 @@ async function bex<T>(url: string, init: RequestInit = {}): Promise<T> {
 
 // ---------- Adresar ----------
 
-type Settlement = { id: number; name: string; zip: string; municipalityId: number }
-type Street = { id: number; name: string; oldName: string; settlementId: number }
+export type Settlement = { id: number; name: string; zip: string; municipalityId: number }
+export type Street = { id: number; name: string; oldName: string; settlementId: number }
 
 const DAY = 24 * 60 * 60 * 1000
 let settlementsCache: { at: number; data: Settlement[] } | null = null
 const streetsCache = new Map<number, { at: number; data: Street[] }>()
 
-async function settlements(): Promise<Settlement[]> {
+export async function settlements(): Promise<Settlement[]> {
   if (settlementsCache && Date.now() - settlementsCache.at < DAY) return settlementsCache.data
   const data = await bex<Settlement[]>(`${INTEGRATIONS}/Addresses/Settlements?municipalityId=0`)
   settlementsCache = { at: Date.now(), data }
   return data
 }
 
-async function streets(settlementId: number): Promise<Street[]> {
+let municipalitiesCache: { at: number; data: { id: number; name: string }[] } | null = null
+
+export async function municipalities(): Promise<{ id: number; name: string }[]> {
+  if (municipalitiesCache && Date.now() - municipalitiesCache.at < DAY)
+    return municipalitiesCache.data
+  const data = await bex<{ id: number; name: string }[]>(`${INTEGRATIONS}/Addresses/Municipalities`)
+  municipalitiesCache = { at: Date.now(), data }
+  return data
+}
+
+export async function streets(settlementId: number): Promise<Street[]> {
   const hit = streetsCache.get(settlementId)
   if (hit && Date.now() - hit.at < DAY) return hit.data
   const data = await bex<Street[]>(`${INTEGRATIONS}/Addresses/Streets?settlementId=${settlementId}`)
   streetsCache.set(settlementId, { at: Date.now(), data })
   return data
 }
-
-/** Velika slova, bez dijakritika i interpunkcije: "Pante Gajića" -> "PANTE GAJICA". */
-export const norm = (s: string) =>
-  s
-    .toUpperCase()
-    .replace(/Đ/g, 'DJ')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/\bULICA\b|\bUL\.?(?=\s)/g, ' ')
-    .replace(/[^A-Z0-9 ]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
 
 /** "Pante Gajića 22a" -> ulica, broj i dodatak broja (ulaz, slovo). "bb" -> broj 0. */
 export function splitStreet(address1: string) {
@@ -172,6 +173,15 @@ export async function resolveAddress(a: {
   if (!candidates.length) {
     const byZip = all.filter((s) => s.zip === zip)
     if (byZip.length === 1) candidates.push(byZip[0])
+  }
+  // Kupac je izabrao deo grada ("Beograd – Zemun"): ako ulica nije tu, traži se i u ostalim
+  // delovima istog grada (BEOGRAD-*), pa izabrani deo ostaje prvi.
+  for (const c of [...candidates]) {
+    const dash = c.name.indexOf('-')
+    if (dash < 1) continue
+    const prefix = c.name.slice(0, dash + 1)
+    for (const s of all)
+      if (s.name.startsWith(prefix) && !candidates.includes(s)) candidates.push(s)
   }
 
   const key = norm(street)
