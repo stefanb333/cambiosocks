@@ -17,6 +17,8 @@ const CASES = [
   { address1: 'Kneza Miloša 10', postalCode: '11000', city: 'Beograd' },
   { address1: 'Knez Mihailova 5', postalCode: '11000', city: 'Beograd' },
   { address1: 'Glavna 12', postalCode: '11080', city: 'Zemun' },
+  { address1: 'Knez Mihailova 5', postalCode: '11070', city: 'Beograd – Zemun' },
+  { address1: 'Obrenovićeva 20', postalCode: '18106', city: 'Niš – Medijana' },
   { address1: 'Kralja Petra I 10', postalCode: '34000', city: 'Kragujevac' },
   { address1: 'Nemanjina bb', postalCode: '18000', city: 'Niš' },
   { address1: 'Nepoznata 3', postalCode: '99999', city: 'Nigde' },

@@ -13,6 +13,7 @@ import { useCartPricing } from '@/components/cart/useCartPricing'
 import { HappyButton } from '@/components/home-happy/HappyButton'
 import { CheckoutSteps } from '@/components/pages-happy/CheckoutSteps'
 import { formatPrice } from '@/lib/money'
+import { BexAddressFields } from './BexAddressFields'
 import { CloseIcon, FreeShippingBar } from './HappyCart'
 
 const initial: CheckoutState = { status: 'idle', message: '' }
@@ -32,8 +33,8 @@ const validators: Partial<Record<CheckoutField, (v: string) => string | null>> =
 
 /**
  * Poručivanje u rasporedu www.happysocks.com/gl/checkout/address: X, koraci, traka do besplatne
- * dostave, siva napomena, polja u mreži od 4 kolone (država, ime | prezime, adresa, 2. red adrese,
- * poštanski broj 1/4 | grad 3/4), kontakt (telefon, email), saglasnost, način dostave i plaćanja
+ * dostave, siva napomena, polja u mreži od 4 kolone (država, ime | prezime, mesto 3/4 | poštanski
+ * broj 1/4 sa predlozima iz BEX adresara, ulica i broj, 2. red adrese), kontakt (telefon, email), saglasnost, način dostave i plaćanja
  * sa linijama, pa siva traka pri dnu sa ukupnim iznosom i dugmetom.
  * Logika slanja (placeOrder, validacija, prazna korpa, preusmerenje) je ista kao u CheckoutForm;
  * ime i prezime se šalju zajedno kao polje "name".
@@ -210,43 +211,10 @@ export function HappyCheckoutForm({
                   aria-invalid={Boolean(errors.name)}
                 />
               </div>
-              <div className="hh-co__f">
-                <label htmlFor="co-adresa" className="hh-co__req">
-                  Adresa (ne zaboravite kućni broj!)
-                </label>
-                <input
-                  id="co-adresa"
-                  name="address1"
-                  autoComplete="address-line1"
-                  placeholder="Ulica i kućni broj…"
-                  {...aria('address1')}
-                />
-                {err('address1')}
-              </div>
+              <BexAddressFields field={aria} err={err} />
               <div className="hh-co__f">
                 <label htmlFor="co-adresa2">Drugi red adrese (stan, sprat, ulaz, firma)</label>
                 <input id="co-adresa2" name="address2" autoComplete="address-line2" />
-              </div>
-              <div className="hh-co__f hh-co__f--q">
-                <label htmlFor="co-pb" className="hh-co__req">
-                  Poštanski broj
-                </label>
-                <input
-                  id="co-pb"
-                  name="postalCode"
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  maxLength={5}
-                  {...aria('postalCode')}
-                />
-                {err('postalCode')}
-              </div>
-              <div className="hh-co__f hh-co__f--3q">
-                <label htmlFor="co-grad" className="hh-co__req">
-                  Grad
-                </label>
-                <input id="co-grad" name="city" autoComplete="address-level2" {...aria('city')} />
-                {err('city')}
               </div>
             </div>
           </fieldset>
