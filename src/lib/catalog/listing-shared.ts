@@ -39,7 +39,30 @@ export type Filters = {
   colors: string[]
   category: string[]
   pattern: string[]
+  /** Dužina čarape (izvedeno iz naziva i tipa proizvoda, vidi sockLength) */
+  length: string[]
   price: [number, number] | null
+}
+
+/** Dužine čarape za filter (redosled kao u zahtevu). */
+export const LENGTH_OPTIONS = [
+  { value: '3-4', label: '3/4' },
+  { value: 'nazuvice', label: 'Nazuvice' },
+  { value: 'regularne', label: 'Regularne' },
+  { value: 'sport', label: 'Sport' },
+] as const
+
+/**
+ * Dužina čarape. U CMS-u ne postoji polje za dužinu (a nova polja se ne dodaju), pa se izvodi iz naziva,
+ * tagova i tipa proizvoda: "nazuvice/stopalice" -> nazuvice, "3/4" ili "dokolenice" -> 3/4,
+ * "sport" ili tip sport -> sport, sve ostalo -> regularne.
+ */
+export function sockLength(p: Pick<ListingProduct, 'title' | 'tags' | 'productType'>): string {
+  const t = `${p.title} ${p.tags.join(' ')}`.toLowerCase()
+  if (/nazuvic|stopalic|sneaker|no.?show/.test(t)) return 'nazuvice'
+  if (/3\/4|tri\s*četvrt|dokolen|visoke/.test(t)) return '3-4'
+  if (/sport/.test(t) || p.productType === 'sport') return 'sport'
+  return 'regularne'
 }
 
 export const SORTS = {
@@ -72,6 +95,7 @@ export function parseFilters(params: Params): {
       colors: list(params.boja),
       category: list(params.kategorija),
       pattern: list(params.dezen),
+      length: list(params.duzina),
       price:
         price && price.length === 2 && price.every(Number.isFinite) ? [price[0], price[1]] : null,
     },
@@ -87,6 +111,7 @@ export function applyFilters(products: ListingProduct[], f: Filters): ListingPro
       (!f.colors.length || p.colors.some((c) => f.colors.includes(c.name))) &&
       (!f.category.length || p.category.some((c) => f.category.includes(c))) &&
       (!f.pattern.length || p.pattern.some((c) => f.pattern.includes(c))) &&
+      (!f.length?.length || f.length.includes(sockLength(p))) &&
       (!f.price || (p.minPrice >= f.price[0] && p.minPrice <= f.price[1])),
   )
 }
@@ -128,6 +153,8 @@ export function facetOptions(products: ListingProduct[]) {
       value: o.value,
       label: o.label,
     })),
+    // Sve četiri dužine su uvek prikazane (kao na originalu); bez proizvoda su onemogućene u panelu.
+    length: LENGTH_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
     price: prices.length
       ? ([Math.min(...prices), Math.max(...prices)] as [number, number])
       : ([0, 0] as [number, number]),
@@ -150,6 +177,15 @@ export function facetIndex(products: ListingProduct[]) {
     c: p.colors.map((c) => c.name),
     k: p.category,
     d: p.pattern,
+    l: sockLength(p),
     p: p.minPrice,
   }))
+}
+
+/** "1 proizvod", "2 proizvoda", "5 proizvoda" (11-14 proizvoda) */
+export function pluralProizvod(n: number) {
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return `${n} proizvod`
+  return `${n} proizvoda`
 }

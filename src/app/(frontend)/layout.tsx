@@ -2,6 +2,7 @@ import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { CartProvider } from '@/components/cart/CartProvider'
 import { Footer } from '@/components/layout/Footer'
+import { PreviewGuard } from '@/components/layout/PreviewGuard'
 import { MotionProvider, motionBootScript } from '@/components/motion/MotionProvider'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { RowImageLoader } from '@/components/ui/RowImageLoader'
@@ -12,6 +13,8 @@ import type { ReactNode } from 'react'
 import 'lenis/dist/lenis.css'
 import './globals.css'
 import './motion.css'
+// HS dugmad (HappyButton) se koriste i u korpi, poručivanju i footeru, pa su stilovi globalni.
+import '@/components/home-happy/happy-home.css'
 
 // Inter za naslove, Plus Jakarta Sans za tekst. latin-ext pokriva č, ć, š, ž, đ.
 const inter = Inter({
@@ -32,12 +35,12 @@ const jakarta = Plus_Jakarta_Sans({
 })
 
 const description =
-  'Pamučne muške, ženske i sportske čarape iz naše fabrike u Novom Pazaru, od 1995. Poručite online: dostava za 1 do 5 radnih dana, plaćanje pouzećem.'
+  'Udobne muške, ženske, sportske i termo čarape u desetinama boja i dezena. Dostava širom Srbije za 2 do 5 radnih dana, plaćanje pouzećem.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Cambio čarape | Muške, ženske i sportske čarape iz Novog Pazara',
+    default: 'Cambio čarape | Muške, ženske i sportske čarape',
     template: '%s | Cambio čarape',
   },
   description,
@@ -70,7 +73,13 @@ export const viewport: Viewport = {
   themeColor: '#0462cd',
 }
 
-export default async function FrontendLayout({ children }: { children: ReactNode }) {
+export default async function FrontendLayout({
+  children,
+  modal,
+}: {
+  children: ReactNode
+  modal?: ReactNode
+}) {
   const shop = await getShopInfo()
   // Profili na mrežama (Podešavanja prodavnice) povezuju sajt sa brendom u Google Knowledge Graph-u.
   const sameAs = [shop.instagram, shop.facebook].filter((u) => u.startsWith('http'))
@@ -96,10 +105,14 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         <CartProvider>
           {children}
           <Footer />
+          {/* Korpa otvorena klikom: sloj preko stranice (@modal/(.)korpa) */}
+          {modal}
           <CartDrawer />
         </CartProvider>
         <MotionProvider />
         <RowImageLoader />
+        {/* Samo statični pregled (out folder): forme bez servera su isključene */}
+        {process.env.NEXT_PUBLIC_STATIC_PREVIEW === '1' ? <PreviewGuard /> : null}
       </body>
     </html>
   )

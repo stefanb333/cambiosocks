@@ -185,6 +185,15 @@ export interface Product {
     [k: string]: unknown;
   } | null;
   /**
+   * Npr. "Ojačana peta i prsti". Prikazuju se ispod opisa na stranici proizvoda.
+   */
+  features?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Npr. "80% pamuk, 17% poliamid, 3% elastin".
    */
   material?: string | null;
@@ -1039,6 +1048,12 @@ export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   shortDescription?: T;
   description?: T;
+  features?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   material?: T;
   care?: T;
   gallery?:
@@ -1633,6 +1648,18 @@ export interface Header {
       }[]
     | null;
   searchPlaceholder?: string | null;
+  /**
+   * Ako je prazno, prikazuje se automatski: prag besplatne dostave ili rok dostave iz Podešavanja prodavnice.
+   */
+  bannerText?: string | null;
+  /**
+   * Plavi newsletter na dnu menija (telefon i padajući meni na računaru).
+   */
+  menuNewsletterText?: string | null;
+  /**
+   * Ispod polja; dodaje se link na politiku privatnosti.
+   */
+  menuNewsletterNote?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1702,10 +1729,25 @@ export interface HomePage {
     heading: string;
     subheading?: string | null;
     /**
-     * Obavezna za prikaz hero sekcije. Preporučeno najmanje 2880px širine.
+     * Obavezna za prikaz hero sekcije. Dimenzije 2880 x 768 px (odnos 15:4, prikaz 1440 x 384).
      */
     image?: (number | null) | Media;
+    /**
+     * Dimenzije 1170 x 1560 px (odnos 3:4).
+     */
     mobileImage?: (number | null) | Media;
+    /**
+     * Traka u boji ispod slike sa podnaslovom (bez podnaslova: naslov). Tekst nikad ne ide preko slike; naslov ostaje za pretraživače i čitače ekrana.
+     */
+    showText?: boolean | null;
+    /**
+     * Heks boja, npr. #000000 (crna) ili #0462cd (Cambio plava). Tekst je beo.
+     */
+    bandColor?: string | null;
+    /**
+     * Unutrašnja putanja (npr. /kolekcije/nova-godina) ili pun URL.
+     */
+    link?: string | null;
     primaryCta: {
       label: string;
       /**
@@ -1747,6 +1789,64 @@ export interface HomePage {
         }[]
       | null;
   };
+  showcase?: {
+    enabled?: boolean | null;
+    left?: {
+      image?: (number | null) | Media;
+      title?: string | null;
+      text?: string | null;
+      /**
+       * Unutrašnja putanja (npr. /kolekcije/nova-godina) ili pun URL.
+       */
+      link?: string | null;
+    };
+    right?: {
+      slides?:
+        | {
+            image: number | Media;
+            id?: string | null;
+          }[]
+        | null;
+      interval?: number | null;
+      title?: string | null;
+      text?: string | null;
+      /**
+       * Unutrašnja putanja (npr. /kolekcije/nova-godina) ili pun URL.
+       */
+      link?: string | null;
+    };
+  };
+  giftCards?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    items?:
+      | {
+          image?: (number | null) | Media;
+          title: string;
+          text?: string | null;
+          /**
+           * Unutrašnja putanja (npr. /kolekcije/nova-godina) ili pun URL.
+           */
+          link?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  promoBand?: {
+    enabled?: boolean | null;
+    image?: (number | null) | Media;
+    title?: string | null;
+    text?: string | null;
+    ctaLabel?: string | null;
+    /**
+     * Npr. /kolekcije/nova-godina
+     */
+    ctaLink?: string | null;
+    /**
+     * Heks boja, npr. #1d5c3f (zelena), #0462cd (Cambio plava), #0f0f0f (crna).
+     */
+    color?: string | null;
+  };
   featured?: {
     heading?: string | null;
     note?: string | null;
@@ -1758,7 +1858,14 @@ export interface HomePage {
     headingLine1?: string | null;
     headingLine2?: string | null;
     text?: string | null;
+    /**
+     * Dimenzije 2880 x 960 px (odnos 3:1, prikaz 1440 x 480; na telefonu se seče na 3:4 po fokusu).
+     */
     image?: (number | null) | Media;
+    /**
+     * Heks boja; tekst je beo, dugme belo.
+     */
+    bandColor?: string | null;
     pillImage?: (number | null) | Media;
     /**
      * Isti baner se prikazuje ispod proizvoda u kolekciji, sa ovom slikom.
@@ -1822,6 +1929,7 @@ export interface ShopSetting {
   address?: string | null;
   hours?: string | null;
   instagram?: string | null;
+  tiktok?: string | null;
   facebook?: string | null;
   defaultCare?: string | null;
   shippingInfo?: string | null;
@@ -1850,6 +1958,9 @@ export interface HeaderSelect<T extends boolean = true> {
         id?: T;
       };
   searchPlaceholder?: T;
+  bannerText?: T;
+  menuNewsletterText?: T;
+  menuNewsletterNote?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1916,6 +2027,9 @@ export interface HomePageSelect<T extends boolean = true> {
         subheading?: T;
         image?: T;
         mobileImage?: T;
+        showText?: T;
+        bandColor?: T;
+        link?: T;
         primaryCta?:
           | T
           | {
@@ -1956,6 +2070,59 @@ export interface HomePageSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  showcase?:
+    | T
+    | {
+        enabled?: T;
+        left?:
+          | T
+          | {
+              image?: T;
+              title?: T;
+              text?: T;
+              link?: T;
+            };
+        right?:
+          | T
+          | {
+              slides?:
+                | T
+                | {
+                    image?: T;
+                    id?: T;
+                  };
+              interval?: T;
+              title?: T;
+              text?: T;
+              link?: T;
+            };
+      };
+  giftCards?:
+    | T
+    | {
+        enabled?: T;
+        heading?: T;
+        items?:
+          | T
+          | {
+              image?: T;
+              title?: T;
+              text?: T;
+              link?: T;
+              id?: T;
+            };
+      };
+  promoBand?:
+    | T
+    | {
+        enabled?: T;
+        image?: T;
+        title?: T;
+        text?: T;
+        ctaLabel?: T;
+        ctaLink?: T;
+        color?: T;
+      };
   featured?:
     | T
     | {
@@ -1972,6 +2139,7 @@ export interface HomePageSelect<T extends boolean = true> {
         headingLine2?: T;
         text?: T;
         image?: T;
+        bandColor?: T;
         pillImage?: T;
         collectionImage?: T;
         cta?:
@@ -2025,6 +2193,7 @@ export interface ShopSettingsSelect<T extends boolean = true> {
   address?: T;
   hours?: T;
   instagram?: T;
+  tiktok?: T;
   facebook?: T;
   defaultCare?: T;
   shippingInfo?: T;

@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { HappyButton } from '@/components/home-happy/HappyButton'
 import { useRouter } from 'next/navigation'
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import {
@@ -30,7 +31,7 @@ const validators: Partial<Record<CheckoutField, (v: string) => string | null>> =
 }
 
 const inputClass =
-  'h-[52px] w-full rounded-lg border border-[#d9d9d4] bg-paper px-4 text-[16px] text-black outline-none placeholder:text-[#676767] focus:border-primary aria-invalid:border-danger'
+  'h-11 w-full rounded-none border-2 border-black bg-white px-3 text-[16px] leading-5 text-black outline-none placeholder:text-[#757575] focus-visible:shadow-[inset_0_0_0_1px_#000] aria-invalid:border-danger lg:text-[14px]!'
 
 /**
  * Checkout (nema Figma frejm, D-036): polja i dugmad iz kontakt forme i korpe.
@@ -153,7 +154,7 @@ export function CheckoutForm({
       </ul>
       <div className="h-px w-full bg-neutral-400" />
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-[13px] leading-4 text-neutral-700">
-        <dt>Ukupno Proizvodi</dt>
+        <dt>Proizvodi</dt>
         <dd className="text-right">{formatPrice(data?.subtotal ?? 0)}</dd>
         {data?.discount ? (
           <>
@@ -175,7 +176,7 @@ export function CheckoutForm({
         <span>Ukupno</span>
         <span>{formatPrice(total)}</span>
       </div>
-      <Link href="/korpa" className="text-[13px] text-primary underline underline-offset-2">
+      <Link href="/korpa" className="text-[13px] text-black underline underline-offset-2">
         Izmeni korpu ili kupon
       </Link>
     </div>
@@ -190,7 +191,7 @@ export function CheckoutForm({
           onClick={() => setSummaryOpen((v) => !v)}
           aria-expanded={summaryOpen}
           aria-controls="pregled-porudzbine"
-          className="flex min-h-14 w-full items-center justify-between px-4 text-[14px] font-medium text-primary"
+          className="flex min-h-14 w-full items-center justify-between px-4 text-[14px] font-medium text-black"
         >
           <span className="flex items-center gap-2">
             {summaryOpen ? 'Sakrij porudžbinu' : 'Prikaži porudžbinu'}
@@ -243,7 +244,7 @@ export function CheckoutForm({
           </legend>
           <div className="flex flex-col gap-2.5">
             <label htmlFor="co-email" className="text-[14px] leading-5 font-semibold text-black">
-              Email adresa
+              E-mail adresa
             </label>
             <input
               id="co-email"
@@ -369,7 +370,7 @@ export function CheckoutForm({
             Država: <strong>Srbija</strong> · Rok isporuke: {deliveryEstimate}
           </p>
           <details className="group">
-            <summary className="min-h-11 cursor-pointer list-none py-3 text-[14px] text-primary underline underline-offset-2 [&::-webkit-details-marker]:hidden">
+            <summary className="min-h-11 cursor-pointer list-none py-3 text-[14px] text-black underline underline-offset-2 [&::-webkit-details-marker]:hidden">
               + Napomena za porudžbinu (opciono)
             </summary>
             <textarea
@@ -412,11 +413,11 @@ export function CheckoutForm({
             />
             <span className="text-[14px] leading-5 text-neutral-700">
               Prihvatam{' '}
-              <Link href="/uslovi-koriscenja" target="_blank" className="text-primary underline">
+              <Link href="/uslovi-koriscenja" target="_blank" className="text-black underline">
                 uslove kupovine
               </Link>{' '}
               i{' '}
-              <Link href="/privatnost" target="_blank" className="text-primary underline">
+              <Link href="/privatnost" target="_blank" className="text-black underline">
                 politiku privatnosti
               </Link>
               .

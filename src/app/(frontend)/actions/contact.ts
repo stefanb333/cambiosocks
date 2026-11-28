@@ -54,7 +54,7 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
       payload.logger.error(`Kontakt email nije poslat: ${result.error}`)
       return {
         status: 'error',
-        message: 'Poruka trenutno ne može da se pošalje. Pišite nam direktno na email.',
+        message: 'Poruka trenutno ne može da se pošalje. Pišite nam direktno na e-mail.',
       }
     }
   }

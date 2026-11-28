@@ -1,0 +1,1076 @@
+/*
+ * Početna u Happy Socks rasporedu (www.happysocks.com/gl/, izmereno na 390, 768 i 1440px).
+ * Sve je pod .hh omotom, pa ne utiče na header, footer ni na ostale stranice.
+ *
+ * Tokeni: koriste se postojeći (--font-display, --font-body, --color-black, --color-white,
+ * --color-neutral-1000, --radius-pill). Lokalni --hh-* tokeni postoje samo tamo gde postojeći
+ * ne daju istu vrednost (tabela u docs/HAPPY-HOME.md).
+ * Prelom kao na originalu: 960px. Ispod je mobilni raspored, od 960px desktop.
+ */
+
+/* Promenljive dugmeta (HappyButton) i van .hh omotača: korpa, poručivanje i footer su na svim stranicama */
+:root {
+  --hh-red: var(--color-primary-dark);
+  --hh-red-dark: var(--color-primary);
+  --hh-orange: var(--color-primary);
+  --hh-yellow-2: var(--color-yellow);
+  --hh-hover: var(--color-neutral-400);
+  --hh-radius: 2px;
+  --hh-btn: 400 14px / 23.94px var(--font-body);
+}
+
+.hh {
+  /* Boje: samo postojeći Cambio tokeni (globals.css). Uloge su iste kao na originalu. */
+  --hh-yellow: var(--color-yellow); /* traka sa ocenom */
+  --hh-yellow-2: var(--color-yellow); /* traka sa zupcima */
+  --hh-orange: var(--color-primary); /* baner traka, dugme ispod 2. mreže */
+  --hh-red: var(--color-primary-dark); /* media blok, dugme ispod 3. mreže */
+  --hh-red-dark: var(--color-primary); /* dugme ispod 1. mreže */
+  --hh-blue: var(--color-primary); /* newsletter */
+  --hh-sale: var(--color-danger); /* cena sa popustom, oznaka popusta */
+  --hh-green: var(--color-success); /* "na stanju", dugme korpe */
+  --hh-line: var(--color-neutral-200); /* linije mreže proizvoda */
+  --hh-swatch-line: var(--color-neutral-400);
+  --hh-hover: var(--color-neutral-400); /* hover dugmadi */
+  --hh-ink: var(--color-black);
+  --hh-radius: 2px;
+
+  /* Tipografija sa originala (HappyFont) preslikana na Cambio fontove */
+  --hh-h5: 900 24px / 30px var(--font-display); /* naslov sekcije, mobilni */
+  --hh-subtitle1: 700 16px / 26.08px var(--font-body);
+  --hh-body1: 400 16px / 26.08px var(--font-body);
+  --hh-body2: 400 14px / 17px var(--font-body);
+  --hh-btn: 400 14px / 23.94px var(--font-body);
+
+  /* Talasasta ivica (scallop) i zupci (teeth): iste maske kao na originalu */
+  --hh-scallop:
+    radial-gradient(11.89px at 50% 16.8px, #000 99%, #0000 101%) calc(50% - 16px) 0 / 32px 100%,
+    radial-gradient(11.89px at 50% -8.8px, #0000 99%, #000 101%) 50% 8px / 32px 100% repeat-x;
+  --hh-teeth:
+    radial-gradient(5.12px at 50% 7.2px, #000 99%, #0000 101%) calc(50% - 8px) 0 / 16px 100%,
+    radial-gradient(5.12px at 50% -3.2px, #0000 99%, #000 101%) 50% 4px / 16px 100% repeat-x;
+
+  display: block;
+  background: var(--color-white);
+  color: var(--hh-ink);
+  font: var(--hh-body1);
+  /* Plus Jakarta Sans je ~7% uži od HappyFont-a: +0.033em daje istu širinu reda (izmereno) */
+  letter-spacing: 0.033em;
+}
+
+@media (min-width: 960px) {
+  .hh {
+    --hh-h5: 900 32px / 36.16px var(--font-display);
+  }
+}
+
+.hh *,
+.hh *::before,
+.hh *::after {
+  box-sizing: border-box;
+}
+
+.hh :where(h1, h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+.hh :where(ul) {
+  list-style: none;
+}
+
+.hh a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hh :focus-visible {
+  outline: 2px solid var(--color-neutral-1000);
+  outline-offset: 2px;
+}
+
+/* Naslov sekcije: Inter Black umesto HappyFont 900 (ista širina reda na 24 i 32px, razlika < 1px) */
+.hh-h5 {
+  font: var(--hh-h5);
+  letter-spacing: 0;
+}
+
+.hh-scallop {
+  mask: var(--hh-scallop);
+  -webkit-mask: var(--hh-scallop);
+  margin-top: -12px;
+}
+
+.hh-teeth {
+  mask: var(--hh-teeth);
+  -webkit-mask: var(--hh-teeth);
+  margin-top: -12px;
+}
+
+/* --- Slika sa fiksnim odnosom (bez pomeranja sadržaja pri učitavanju) --- */
+.hh-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-neutral-100);
+}
+
+.hh-media > img,
+.hh-media > picture > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- Dugme (button rounded, 48px, tačka + strelica) --- */
+.hh-btn {
+  --bg: var(--color-neutral-1000);
+  --fg: var(--color-white);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: var(--hh-radius);
+  background: var(--bg);
+  color: var(--fg) !important;
+  font: var(--hh-btn);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.hh-btn:hover {
+  background: var(--hh-hover);
+}
+
+.hh-btn__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.hh-btn__icon svg {
+  width: 10px;
+  height: 10px;
+}
+
+.hh-btn--white {
+  --bg: var(--color-white);
+  --fg: var(--color-neutral-1000);
+}
+.hh-btn--white-red {
+  --bg: var(--color-white);
+  --fg: var(--hh-red);
+}
+.hh-btn--red-dark {
+  --bg: var(--hh-red-dark);
+}
+.hh-btn--orange {
+  --bg: var(--hh-orange);
+}
+.hh-btn--red {
+  --bg: var(--hh-red);
+}
+.hh-btn--yellow {
+  --bg: var(--color-yellow);
+  --fg: var(--color-neutral-1000);
+}
+.hh-btn--blue {
+  --bg: var(--color-primary);
+}
+.hh-btn--block {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+.hh-btn--block .hh-btn__label {
+  flex: 1;
+  text-align: center;
+}
+.hh-btn:disabled,
+.hh-btn[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.hh-btn:disabled:hover {
+  background: var(--bg);
+}
+.hh-btn--black-yellow {
+  --fg: var(--hh-yellow-2);
+  text-transform: none;
+}
+
+/* --- Hero kao na originalu: slika 390x520 (3:4) / 1440x384 (15:4), ispod crna traka sa tekstom
+   (padding 32/16/40, od 960px 32/24/40; tekst 16/26 centriran, beo). Tekst nikad ne ide preko slike. --- */
+.hh-hero {
+  position: relative;
+  display: block;
+}
+
+.hh-hero .hh-media {
+  aspect-ratio: 3 / 4;
+}
+
+.hh-hero__band {
+  padding: 32px 16px 40px;
+  background: var(--hero-band, var(--color-black));
+  color: var(--color-white);
+  text-align: center;
+}
+.hh-hero__band p {
+  max-width: 550px;
+  margin-inline: auto;
+  text-wrap: balance;
+  font: var(--hh-body1);
+  font-weight: 600;
+}
+
+@media (min-width: 960px) {
+  .hh-hero .hh-media {
+    aspect-ratio: 1440 / 384;
+  }
+  .hh-hero__band {
+    padding: 32px 24px 40px;
+  }
+}
+
+/* --- Promo blok (mreža kartica sa razmakom 2px) --- */
+.hh-promo__title {
+  padding: 32px 32px 32px 16px;
+  background: var(--color-white);
+}
+
+.hh-promo__title.hh-scallop {
+  margin-top: -16px;
+}
+
+.hh-promo__cards {
+  display: grid;
+  grid-template-columns: repeat(var(--cols-m, 2), minmax(0, 1fr));
+  gap: 2px;
+}
+
+.hh-promo__cards--image-only {
+  padding-bottom: 16px;
+}
+
+@media (min-width: 960px) {
+  .hh-promo__cards {
+    grid-template-columns: repeat(var(--cols-d, 4), minmax(0, 1fr));
+  }
+  .hh-promo__cards--image-only {
+    padding-bottom: 28px;
+  }
+}
+
+.hh-card {
+  position: relative;
+  border: 2px solid transparent;
+  background: var(--color-white);
+}
+
+.hh-card:has(:focus-visible) {
+  border-color: var(--color-neutral-1000);
+  border-radius: var(--hh-radius);
+}
+
+.hh-card > a {
+  display: grid;
+  outline: none;
+}
+
+.hh-card--span-m {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 960px) {
+  .hh-card--span-m {
+    grid-column: auto;
+  }
+}
+
+.hh-card__text {
+  position: relative;
+  padding: 20px 16px 16px;
+  background: var(--color-white);
+}
+
+.hh-card__text.hh-scallop {
+  margin-top: -16px;
+}
+
+@media (min-width: 960px) {
+  .hh-card__text {
+    padding: 28px 48px 28px 24px;
+  }
+}
+
+.hh-card__title {
+  font: var(--hh-subtitle1);
+}
+
+.hh-card__desc {
+  margin-top: 0;
+  font: var(--hh-body2);
+}
+
+.hh-card a:hover .hh-card__title {
+  text-decoration: underline;
+}
+
+/* Kartica kategorije kao na originalu: 355x236 (3:2), telefon 2 kolone. Natpis ZA NJU / ZA NJEGA / SPORT je deo slike. */
+.hh-tile .hh-media {
+  aspect-ratio: 3 / 2;
+}
+
+/* Kao na originalu: kartice kategorija nemaju hover efekat na slici. */
+
+/* --- Tekst blok (traka) --- */
+.hh-text {
+  padding: 32px 16px 40px;
+  text-align: center;
+}
+
+@media (min-width: 960px) {
+  .hh-text {
+    padding: 32px 24px 40px;
+  }
+}
+
+.hh-text__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hh-text--yellow {
+  background: var(--hh-yellow);
+  color: var(--color-neutral-1000);
+}
+.hh-text--yellow-2 {
+  background: var(--hh-yellow-2);
+  color: var(--color-neutral-1000);
+}
+.hh-text--black {
+  background: var(--color-neutral-1000);
+  color: var(--color-white);
+}
+
+.hh-text__title {
+  max-width: 880px;
+  margin-bottom: 16px;
+  text-wrap: balance;
+}
+
+.hh-text__body {
+  font: var(--hh-body1);
+}
+
+.hh-text--rating,
+.hh-text--blog {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 960px) {
+  .hh-text--rating {
+    min-height: 237px; /* Figma 227:1283 */
+  }
+  .hh-text--blog {
+    min-height: 243px; /* Figma 227:1336 */
+  }
+}
+
+.hh-text__excerpt {
+  max-width: 640px;
+}
+
+/* Blog traka: šira od ostalih traka (naslov i tekst u jednom-dva reda) */
+.hh-text--blog .hh-text__title {
+  max-width: 1200px;
+}
+
+.hh-text--blog .hh-text__excerpt {
+  max-width: 960px;
+}
+
+@media (min-width: 960px) {
+  .hh-text--blog {
+    padding-inline: 48px;
+  }
+}
+
+.hh-text__body a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.hh-text .hh-btn {
+  margin-top: 40px;
+}
+
+/* --- Mreža proizvoda (linije 1px) --- */
+.hh-grid__title {
+  padding: 16px;
+}
+
+@media (min-width: 960px) {
+  .hh-grid__title {
+    padding: 24px;
+  }
+}
+
+.hh-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border-block: 1px solid var(--hh-line);
+  background: var(--hh-line);
+}
+
+@media (min-width: 960px) {
+  .hh-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.hh-grid__cell {
+  display: flex;
+  background: var(--color-white);
+}
+
+.hh-grid__cell > .hh-pcard {
+  flex: 1;
+}
+
+.hh-grid-end {
+  /* Mreža bez dugmeta: isti razmak do sledeće trake kao kad ispod stoji dugme */
+  padding-bottom: 48px;
+}
+
+.hh-grid__more {
+  margin: 48px 24px;
+}
+
+.hh-pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+}
+
+.hh-pcard .hh-media {
+  width: calc(100% - 4px);
+  margin: 2px;
+  aspect-ratio: 4 / 5;
+  background: var(--color-white);
+}
+
+.hh-pcard__details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 16px 16px;
+}
+
+.hh-pcard__colors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 25px;
+  margin: 10px 0 20px;
+}
+
+.hh-swatch {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--hh-swatch-line);
+  border-radius: 50%;
+}
+
+.hh-pcard__title {
+  display: block;
+  width: fit-content;
+  margin: 8px 0;
+  font: var(--hh-body1);
+  font-weight: 600;
+}
+
+.hh-pcard__title:hover {
+  text-decoration: underline;
+}
+
+.hh-pcard__title::after {
+  /* cela kartica je klikabilna, a dugme korpe ostaje iznad */
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.hh-price {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: 4px;
+  font: var(--hh-body1);
+  font-weight: 700;
+}
+
+@media (min-width: 425px) {
+  .hh-price {
+    column-gap: 16px;
+  }
+}
+
+.hh-price__final--sale {
+  grid-column: 1;
+  color: var(--hh-sale);
+}
+
+.hh-chip {
+  padding: 6px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--hh-sale);
+  color: var(--color-white);
+  font: 400 10px / 12px var(--font-body);
+}
+
+.hh-pcard__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.hh-badge {
+  font: 400 13px / 16px var(--font-body);
+  letter-spacing: 0.7px; /* 0.3px na originalu + korekcija širine fonta */
+  text-transform: uppercase;
+  color: var(--hh-green);
+}
+
+.hh-badge--out {
+  color: var(--color-text-secondary);
+}
+
+.hh-cart {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--color-yellow); /* korpa: žuta (zahtev klijenta) */
+  transition:
+    opacity 0.2s ease-in-out,
+    transform 0.2s ease-in-out;
+}
+
+.hh-cart:hover {
+  transform: scale(1.08);
+}
+
+.hh-cart img {
+  width: 18px;
+  height: 18px;
+}
+
+@media (min-width: 1025px) {
+  .hh-cart {
+    opacity: 0;
+  }
+  .hh-pcard:hover .hh-cart,
+  .hh-cart:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* --- Slika preko cele širine + traka u boji ispod, kao na originalu (Hello Kitty blok):
+   slika 390x520 (3:4) / 1440x480 (3:1); traka padding 32/16/40 (od 960px 32/24/40), tekst levo
+   beo 16/26 (max 690px), razmak 24, dugme belo 48px. --- */
+.hh-image .hh-media {
+  aspect-ratio: 3 / 4;
+}
+
+@media (min-width: 960px) {
+  .hh-image .hh-media {
+    aspect-ratio: 1440 / 480;
+  }
+}
+
+.hh-image__band {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 32px 16px 40px;
+  background: var(--image-band, var(--color-primary));
+  color: var(--color-white);
+}
+
+.hh-image__title {
+  max-width: 690px;
+  font: 900 24px / 30px var(--font-display);
+}
+.hh-image__title + .hh-image__text {
+  margin-top: -8px;
+}
+
+.hh-image__text {
+  max-width: 690px;
+  font: var(--hh-body1);
+  font-weight: 600;
+}
+
+@media (min-width: 960px) {
+  .hh-image__band {
+    padding: 32px 24px 40px;
+  }
+  .hh-image__title {
+    font-size: 32px;
+    line-height: 36px;
+  }
+}
+
+/* --- CTA kolekcija traka (Figma 227:1312, 1440x173) --- */
+.hh-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 120px;
+  padding: 24px 16px;
+  background: var(--color-primary);
+  color: var(--color-white) !important;
+  text-align: center;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.hh-band:hover {
+  background: var(--color-primary-dark);
+}
+
+.hh-band__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--hh-btn);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 960px) {
+  .hh-band {
+    min-height: 173px;
+  }
+}
+
+/* --- Newsletter --- */
+.hh-news {
+  display: flex;
+  align-items: center;
+  background: var(--hh-blue);
+  color: var(--color-white);
+}
+
+.hh-news__inner {
+  width: 100%;
+  max-width: 545px;
+  margin-inline: auto;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+@media (min-width: 960px) {
+  .hh-news {
+    min-height: 350px; /* Figma 227:1338 */
+  }
+}
+
+.hh-news__title {
+  font: 900 40px / 1.08 var(--font-display);
+  letter-spacing: 0;
+}
+
+@media (min-width: 960px) {
+  .hh-news__title {
+    font-size: 48px;
+  }
+}
+
+.hh-news__sub {
+  margin-top: 20px;
+  font: 600 16px / 26.08px var(--font-body);
+}
+
+.hh-news__form {
+  position: relative;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.hh-news__label {
+  display: block;
+  font: 700 12px / 1.64 var(--font-body);
+}
+
+.hh-news__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.hh-news__input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-white);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-white);
+  font: 600 16px / 1 var(--font-body);
+  outline: none;
+}
+
+.hh-news__input::placeholder {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.hh-news__input:focus-visible {
+  border-bottom-width: 2px;
+}
+
+.hh-news__submit {
+  position: relative;
+  height: 40px;
+  padding: 0 4px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--color-white);
+  font: 700 16px / 1 var(--font-body);
+  /* talasasta linija ispod dugmeta, kao na originalu */
+  background-image: radial-gradient(
+    circle at 50% 0,
+    transparent 3px,
+    var(--color-white) 3.5px,
+    var(--color-white) 4.5px,
+    transparent 5px
+  );
+  background-size: 10px 6px;
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+}
+
+.hh-news__submit:disabled {
+  opacity: 0.7;
+}
+
+.hh-news__note {
+  margin-top: 20px;
+  font: 600 12px / 1.6 var(--font-body);
+}
+
+.hh-news__status {
+  min-height: 16px;
+  margin-top: 8px;
+  font: 600 13px / 16px var(--font-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh *,
+  .hh *::before,
+  .hh *::after {
+    transition: none !important;
+  }
+}
+
+/* Sekundarno dugme: belo sa crnim okvirom (korpa, potvrda) */
+.hh-btn--outline {
+  box-shadow: inset 0 0 0 2px var(--color-neutral-1000);
+}
+
+/* --- HS hover efekti (pravila izvučena sa originala) ---
+ * .circle:hover -> prsten 2px belo + 1px sivo; .circle:hover:not(.checked) -> scale(1.2) (filter);
+ * label:hover -> okvir crn; NumberField dugmad:hover -> siva pozadina; .ListItemLink:hover -> sivi tekst. */
+.hh-swatch,
+.hh-pdp__swatch {
+  transition: box-shadow 0.15s ease;
+}
+@media (hover: hover) {
+  .hh-swatch:hover,
+  .hh-pdp__swatch:not(:disabled):hover {
+    box-shadow:
+      0 0 0 2px var(--color-white),
+      0 0 0 3px #949494;
+  }
+  .hh-chip-btn:hover {
+    border-color: var(--color-black);
+  }
+  .hh-chip-btn[aria-checked='false']:hover .hh-chip-btn__dot {
+    transform: scale(1.2);
+  }
+  .hh-pdp__select select:hover {
+    border-color: var(--color-black);
+  }
+  .hh-co__qty button:not(:disabled):hover {
+    background: #d6d6d6;
+  }
+}
+.hh-chip-btn__dot {
+  transition: transform 0.15s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hh-swatch,
+  .hh-pdp__swatch,
+  .hh-chip-btn__dot {
+    transition: none;
+  }
+  .hh-chip-btn[aria-checked='false']:hover .hh-chip-btn__dot {
+    transform: none;
+  }
+}
+
+/* Semi bold (zahtev): naziv, cena i dostupnost na karticama proizvoda */
+.hh-pcard__title,
+.hh-price,
+.hh-badge {
+  font-weight: 600;
+}
+
+/* ---------- Novogodišnje sekcije početne (po snimcima originala) ---------- */
+/* Natpis ispod slike: naslov 16/26 bold, tekst 14/22 (kao promo kartice na originalu) */
+.hh-ny-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 16px 24px;
+  color: var(--color-black);
+  background: var(--color-white);
+}
+.hh-ny-cap__title {
+  font: 700 16px / 26px var(--font-body);
+}
+.hh-ny-cap__text {
+  font: 400 14px / 22px var(--font-body);
+}
+a.hh-ny-cap:hover .hh-ny-cap__title,
+a:hover > .hh-ny-cap .hh-ny-cap__title {
+  text-decoration: underline;
+}
+
+/* Hero: dve slike (3:2), razmak 4px, natpis ispod */
+.hh-ny-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  background: var(--color-white);
+}
+.hh-ny-hero__item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.hh-ny-hero__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  background: var(--color-neutral-200);
+}
+.hh-ny-hero__media img,
+.hh-ny-rot__link img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hh-ny-rot__link {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.hh-ny-rot__link img {
+  opacity: 0;
+  transition: opacity 0.6s ease-in-out;
+}
+.hh-ny-rot__link img.is-on {
+  opacity: 1;
+}
+.hh-ny-rot__pause {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--color-black);
+}
+.hh-ny-rot__pause:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+@media (min-width: 960px) {
+  .hh-ny-hero {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hh-ny-cap {
+    padding: 24px 24px 28px;
+  }
+}
+
+/* Traka kao na originalu (Advent blok): slika levo 720x579 (telefon 390x293, 4:3), obojeni panel desno
+   720x591 sa sadržajem pri dnu (padding dole 56, telefon 28/16/40); naslov 32/36 (telefon 24/30),
+   tekst 16/26, belo dugme 48px; talasasta ivica gore i dole. */
+.hh-ny-band {
+  --wave-b:
+    radial-gradient(11.89px at 50% calc(100% - 16.8px), #000 99%, #0000 101%) calc(50% - 16px)
+      100% / 32px 100%,
+    radial-gradient(11.89px at 50% calc(100% + 8.8px), #0000 99%, #000 101%) 50% calc(100% - 8px) /
+      32px 100% repeat-x;
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-top: -12px;
+  mask: var(--hh-scallop);
+  -webkit-mask: var(--hh-scallop);
+}
+.hh-ny-band__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+.hh-ny-band__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hh-ny-band__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 28px 16px 40px;
+  background: var(--ny-band, var(--hh-red));
+  color: var(--color-white);
+  mask: var(--wave-b);
+  -webkit-mask: var(--wave-b);
+}
+.hh-ny-band__title {
+  margin: 0;
+  color: var(--color-white);
+}
+.hh-ny-band__text {
+  max-width: 538px;
+  margin: 0 0 24px;
+  font: var(--hh-body1);
+  font-weight: 600;
+}
+@media (min-width: 960px) {
+  .hh-ny-band {
+    grid-template-columns: 1fr 1fr;
+    min-height: 591px;
+  }
+  .hh-ny-band__media {
+    aspect-ratio: auto;
+    mask: var(--wave-b);
+    -webkit-mask: var(--wave-b);
+  }
+  .hh-ny-band__panel {
+    padding: 56px 24px 56px;
+  }
+  .hh-ny-band__title {
+    font-size: 32px;
+    line-height: 36px;
+  }
+}
+
+/* Naslov sekcije i tri kartice (3:2) sa natpisom ispod, razmak 4px */
+.hh-ny-cards {
+  background: var(--color-white);
+}
+.hh-ny-cards__title {
+  margin: 0;
+  padding: 24px 16px 20px;
+}
+.hh-ny-cards ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hh-ny-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+.hh-ny-card__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  background: var(--color-neutral-100);
+}
+.hh-ny-card__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 16px;
+}
+@media (min-width: 960px) {
+  .hh-ny-cards__title {
+    padding: 28px 8px 24px;
+  }
+  .hh-ny-cards ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hh-ny-card .hh-ny-cap {
+    padding: 16px 16px 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-ny-rot__link img {
+    transition: none;
+  }
+}
+
+/* Hero: cela slika kao link (kada je u CMS-u zadat "Link cele slike") */
+.hh-hero__link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.hh-hero__link:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+}

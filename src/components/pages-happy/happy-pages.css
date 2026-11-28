@@ -1,0 +1,819 @@
+/*
+ * Statične stranice u rasporedu www.happysocks.com/gl/ (izmereno na 1440 i 390px):
+ * /about-us (hero, tekstualne trake, redovi slika–tekst) i /faq/... (pomoć: traka, levi meni, harmonika).
+ * Pod .hh omotom; tokeni iz globals.css i happy-home.css. Prelom 960px.
+ */
+
+/* ------------------------------------------------------------------ O nama: hero */
+.hh-phero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 532px;
+  overflow: hidden;
+  background: var(--color-primary);
+  color: var(--color-white);
+  text-align: center;
+}
+
+.hh-phero > img {
+  object-fit: cover;
+}
+
+.hh-phero__shade {
+  position: absolute;
+  inset: 0;
+  background: var(--color-black);
+}
+
+.hh-phero__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 620px;
+  padding: 96px 16px 40px;
+}
+
+.hh-phero__title {
+  font: 900 32px / 1.08 var(--font-display);
+  text-transform: uppercase;
+}
+
+.hh-phero__text {
+  max-width: 550px;
+  font: var(--hh-body1);
+  font-weight: 600;
+}
+
+@media (min-width: 960px) {
+  .hh-phero {
+    min-height: 810px;
+  }
+  .hh-phero__title {
+    font-size: 48px;
+  }
+}
+
+/* ------------------------------------------------------------- Tekstualne trake */
+.hh-text--blue {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.hh-upper {
+  text-transform: uppercase;
+}
+
+.hh-text__narrow {
+  max-width: 550px;
+}
+
+.hh-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+  width: 100%;
+  max-width: 880px;
+  margin: 32px 0 8px;
+}
+
+@media (min-width: 960px) {
+  .hh-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.hh-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hh-stats__num {
+  font: 900 40px / 1 var(--font-display);
+}
+
+.hh-stats__num.is-hl {
+  color: var(--color-primary);
+}
+
+.hh-stats__label {
+  font: var(--hh-body2);
+  font-weight: 600;
+}
+
+.hh-stats__cta {
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.hh-text--blue .hh-btn,
+.hh-stats-band .hh-btn {
+  margin-top: 24px;
+}
+
+/* ------------------------------------------------------------ Redovi slika–tekst */
+.hh-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.hh-row__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--color-neutral-100);
+}
+
+.hh-row__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28px 16px 40px;
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+.hh-row__content--blue {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.hh-row__title {
+  max-width: 672px;
+  text-transform: uppercase;
+}
+
+.hh-row__lead {
+  max-width: 540px;
+  margin-top: 16px;
+  font: 700 16px / 26.08px var(--font-body);
+}
+
+.hh-row__text {
+  max-width: 540px;
+  margin-top: 16px;
+  font: var(--hh-body1);
+}
+
+.hh-row__note {
+  margin-top: 16px;
+  font: var(--hh-body2);
+  font-weight: 600;
+}
+
+@media (min-width: 960px) {
+  .hh-row {
+    flex-direction: row;
+    min-height: 545px;
+  }
+  .hh-row--reverse {
+    flex-direction: row-reverse;
+  }
+  .hh-row__media {
+    width: 50%;
+    aspect-ratio: auto;
+  }
+  .hh-row__content {
+    width: 50%;
+    padding: 280px 24px 56px;
+  }
+}
+
+.hh-strip {
+  padding-block: 2px;
+}
+
+/* ------------------------------------------------------------------- Pomoć */
+.hh-help-hero {
+  padding: 120px 16px 40px;
+  background: var(--color-yellow);
+  color: var(--color-neutral-1000);
+}
+
+.hh-help-hero__title {
+  max-width: 620px;
+  margin-bottom: 16px;
+  /* Inter je širi od HappyFont-a: 40px drži naslov u 2 reda kao na originalu (48px) */
+  font: 900 40px / 1.08 var(--font-display);
+}
+
+@media (min-width: 960px) {
+  .hh-help-hero {
+    padding: 120px 24px 40px;
+  }
+  .hh-help-hero__title {
+    font-size: 64px;
+    line-height: 65.92px;
+  }
+}
+
+.hh-help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+  max-width: 1056px;
+  padding: 24px 16px 96px;
+}
+
+@media (min-width: 960px) {
+  .hh-help {
+    grid-template-columns: 258px minmax(0, 774px);
+    gap: 24px;
+    margin-left: 24px;
+    padding: 24px 0 120px;
+  }
+}
+
+/* Telefon: meni pomoći kao horizontalna traka (pill), desktop: kolona linkova */
+.hh-help__nav ul {
+  display: flex;
+  gap: 8px;
+  padding: 4px 16px;
+  overflow-x: auto;
+  border-radius: 28px;
+  background: var(--color-neutral-200);
+  scrollbar-width: none;
+}
+
+.hh-help__nav ul::-webkit-scrollbar {
+  display: none;
+}
+
+.hh-help__nav a {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 16px;
+  font: 400 16px / 26.08px var(--font-body);
+  letter-spacing: 0.033em;
+  white-space: nowrap;
+}
+
+.hh-help__nav a:hover,
+.hh-help__nav a[aria-current='page'] {
+  text-decoration: underline wavy;
+  text-decoration-color: var(--color-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+@media (min-width: 960px) {
+  .hh-help__nav ul {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0;
+    background: transparent;
+  }
+  .hh-help__nav a {
+    height: 50px;
+    padding: 0;
+  }
+}
+
+.hh-help__intro {
+  margin-bottom: 16px;
+  font: var(--hh-body1);
+}
+
+.hh-help__muted {
+  color: var(--color-text-secondary);
+}
+
+/* Harmonika (kao /faq/company-contacts): naslov 16/26 padding 8/0, linija #D9D9D9, plus */
+.hh-acc details {
+  border-bottom: 1px solid var(--color-sand-300);
+}
+
+.hh-acc summary {
+  position: relative;
+  display: block;
+  padding: 8px 32px 8px 0;
+  cursor: pointer;
+  list-style: none;
+  font: 400 16px / 26.08px var(--font-body);
+  letter-spacing: 0.033em;
+}
+
+.hh-acc summary::-webkit-details-marker {
+  display: none;
+}
+
+.hh-acc summary::before,
+.hh-acc summary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 12px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2.5px;
+  background: var(--color-black);
+}
+
+.hh-acc summary::after {
+  transform: rotate(90deg);
+  transition: transform 0.2s ease-in-out;
+}
+
+.hh-acc details[open] summary::after {
+  transform: rotate(0deg);
+}
+
+.hh-acc__body {
+  padding: 4px 0 20px;
+  font: 400 14px / 24px var(--font-body);
+  letter-spacing: 0.033em;
+  white-space: pre-line;
+}
+
+.hh-help__support {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 48px;
+  padding: 24px;
+  background: var(--color-neutral-200);
+  font: var(--hh-body2);
+}
+
+.hh-help__support-title {
+  font: 700 16px / 26px var(--font-body);
+}
+
+.hh-help__support .hh-btn {
+  margin-top: 8px;
+}
+
+/* Kontakt: podaci kao redovi harmonike, pa forma */
+.hh-contact > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-sand-300);
+  font: 400 16px / 26.08px var(--font-body);
+  letter-spacing: 0.033em;
+}
+
+.hh-contact dd {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 960px) {
+  .hh-contact > div {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+}
+
+.hh-contact dt {
+  color: var(--color-text-secondary);
+}
+
+.hh-contact a:hover {
+  text-decoration: underline;
+}
+
+.hh-help__form {
+  margin-top: 40px;
+}
+
+/* Pravni tekstovi (Dostava, Uslovi, Privatnost) */
+.hh-prose {
+  font: 400 14px / 24px var(--font-body);
+  letter-spacing: 0.033em;
+}
+
+.hh-prose h2,
+.hh-prose h3 {
+  margin: 24px 0 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-sand-300);
+  font: 400 16px / 26.08px var(--font-body);
+}
+
+.hh-prose h2:first-child,
+.hh-prose h3:first-child {
+  margin-top: 0;
+}
+
+.hh-prose p,
+.hh-prose ul,
+.hh-prose ol {
+  margin: 0 0 12px;
+}
+
+.hh-prose ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+
+.hh-prose ol {
+  list-style: decimal;
+  padding-left: 20px;
+}
+
+.hh-prose a {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------- Blog */
+.hh-blog-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 120px 16px 40px;
+  background: var(--color-yellow);
+  color: var(--color-neutral-1000);
+  text-align: center;
+}
+
+.hh-blog-hero__title {
+  font: 900 48px / 1.08 var(--font-display);
+  text-transform: uppercase;
+}
+
+.hh-blog-hero__text {
+  max-width: 560px;
+  font: 800 16px / 26px var(--font-display);
+  text-transform: uppercase;
+}
+
+@media (min-width: 960px) {
+  .hh-blog-hero {
+    min-height: 300px;
+    padding: 120px 24px 40px;
+  }
+  .hh-blog-hero__title {
+    font-size: 64px;
+  }
+}
+
+.hh-row--post .hh-row__content {
+  justify-content: center;
+}
+
+@media (min-width: 960px) {
+  .hh-row--post {
+    min-height: 580px;
+  }
+  .hh-row--post .hh-row__content {
+    padding: 56px 24px;
+  }
+}
+
+.hh-row__title--case {
+  text-transform: none;
+}
+
+.hh-row__text--sm {
+  font: var(--hh-body2);
+  line-height: 24px;
+}
+
+.hh-row__meta {
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font: var(--hh-body2);
+}
+
+.hh-row__btn {
+  align-self: flex-start;
+  margin-top: 24px;
+}
+
+.hh-soon-section {
+  padding-bottom: 48px;
+}
+
+.hh-soon-section__sub {
+  margin: -16px 0 24px;
+  padding: 0 16px;
+  font: var(--hh-body1);
+}
+
+.hh-soon__btn {
+  margin-top: 16px;
+  text-transform: none;
+}
+
+.hh-soon {
+  padding: 24px;
+}
+
+.hh-soon__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hh-soon__text {
+  margin-top: 8px;
+  font: var(--hh-body2);
+}
+
+.hh-soon__form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.hh-soon__input {
+  height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--color-black);
+  border-radius: 4px;
+  font: 400 16px / 1 var(--font-body);
+}
+
+.hh-soon__submit {
+  height: 44px;
+  margin-top: 8px;
+}
+
+.hh-soon__ok {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--color-yellow);
+  font: var(--hh-body1);
+}
+
+.hh-soon__err {
+  color: var(--color-danger);
+  font: var(--hh-body2);
+}
+
+/* Članak */
+.hh-article__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--color-neutral-100);
+}
+
+@media (min-width: 960px) {
+  .hh-article__media {
+    aspect-ratio: 1440 / 760;
+  }
+}
+
+.hh-article__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 16px 16px;
+  text-align: center;
+}
+
+.hh-article__crumb {
+  color: rgb(0 0 0 / 0.6);
+  font: 400 14px / 24px var(--font-body);
+}
+
+.hh-article__crumb a:hover {
+  text-decoration: underline;
+}
+
+.hh-article__title {
+  font: 900 36px / 1.05 var(--font-display);
+  text-transform: uppercase;
+}
+
+@media (min-width: 960px) {
+  .hh-article__title {
+    font-size: 72px;
+  }
+}
+
+.hh-article__meta {
+  color: var(--color-text-secondary);
+  font: var(--hh-body2);
+}
+
+.hh-article__body {
+  max-width: 770px;
+  margin: 0 auto;
+  padding: 32px 16px 80px;
+  font: 400 15px / 1.6 var(--font-body);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.hh-article__body h2,
+.hh-article__body h3 {
+  margin: 32px 0 12px;
+  font: 900 24px / 1.25 var(--font-display);
+}
+
+.hh-article__body p,
+.hh-article__body ul,
+.hh-article__body ol {
+  margin: 0 0 16px;
+}
+
+.hh-article__body strong {
+  font-weight: 700;
+}
+
+.hh-article__body a {
+  text-decoration: underline;
+}
+
+.hh-article__back {
+  margin-top: 40px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------- Pretraga */
+.hh-search {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 16px 8px;
+}
+
+@media (min-width: 960px) {
+  .hh-search {
+    padding: 24px 24px 8px;
+  }
+}
+
+.hh-search__form {
+  display: flex;
+  max-width: 560px;
+}
+
+.hh-search__form input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--color-black);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  background: var(--color-white);
+  font: 400 16px / 1 var(--font-body);
+}
+
+.hh-search__form .hh-btn {
+  border-radius: 0 var(--hh-radius) var(--hh-radius) 0;
+  text-transform: none;
+}
+
+.hh-search__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 16px 96px;
+}
+
+@media (min-width: 960px) {
+  .hh-search__empty {
+    padding: 24px 24px 120px;
+  }
+}
+
+.hh-search__empty ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.hh-search__empty a {
+  font: 400 16px / 26px var(--font-body);
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+/* ------------------------------------------------------------------- 404 */
+.hh-404 {
+  padding: 32px 16px 64px;
+}
+
+@media (min-width: 960px) {
+  .hh-404 {
+    padding: 40px 24px 80px;
+  }
+}
+
+.hh-404__title {
+  font: 900 48px / 1.08 var(--font-display);
+}
+
+@media (min-width: 960px) {
+  .hh-404__title {
+    font-size: 64px;
+  }
+}
+
+.hh-404__text {
+  margin-top: 12px;
+  font: var(--hh-body1);
+}
+
+.hh .hh-404__link {
+  display: inline-block;
+  margin-top: 24px;
+  font: 400 16px / 26px var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------- Koraci kupovine */
+.hh-steps ol {
+  display: flex;
+  justify-content: center;
+  gap: 64px;
+  padding: 24px 16px 32px;
+}
+
+@media (min-width: 960px) {
+  .hh-steps ol {
+    gap: 104px;
+  }
+}
+
+.hh-steps a,
+.hh-steps span {
+  font: 400 15px / 24px var(--font-body);
+  letter-spacing: 0.033em;
+}
+
+.hh-steps [aria-current='step'] {
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.hh-steps .is-next {
+  color: var(--color-text-secondary);
+}
+
+.hh-steps a:hover {
+  text-decoration: underline;
+}
+
+.hh.hh-steps {
+  background: transparent;
+}
+
+.hh-row__btn {
+  text-transform: none;
+}
+
+/* O nama: šira žuta traka sa statistikom i više vazduha između delova (zahtev) */
+.hh .hh-stats-band {
+  padding-top: 56px;
+  padding-bottom: 64px;
+}
+.hh .hh-stats-band .hh-text__title {
+  margin: 0 0 24px;
+}
+.hh .hh-stats-band .hh-text__narrow {
+  max-width: 760px;
+}
+.hh .hh-stats-band .hh-stats {
+  max-width: 1240px;
+  margin: 48px 0 16px;
+  gap: 32px 24px;
+}
+.hh .hh-stats-band .hh-stats__cta {
+  margin-top: 32px;
+}
+.hh .hh-stats-band .hh-btn {
+  margin-top: 28px;
+}
+@media (min-width: 960px) {
+  .hh .hh-stats-band {
+    padding-top: 72px;
+    padding-bottom: 80px;
+  }
+  .hh .hh-stats-band .hh-stats__num {
+    font-size: 56px;
+  }
+  .hh .hh-stats-band .hh-stats__label {
+    margin-top: 6px;
+  }
+}
+
+/* O nama: razmak između naslova i teksta u redovima priče */
+.hh .hh-row__title + .hh-row__lead,
+.hh .hh-row__title + .hh-row__text {
+  margin-top: 28px;
+}
+.hh .hh-row__lead + .hh-row__text {
+  margin-top: 20px;
+}
