@@ -64,9 +64,9 @@ export const ShopCollections: CollectionConfig = {
           ],
         },
         {
-          label: 'Slika ispod proizvoda',
+          label: 'Promo kartica',
           description:
-            'Velika slika sa trakom u boji ispod liste proizvoda (kao blok "Pogledaj sve čarape" na početnoj). Bez slike se ne prikazuje.',
+            'Crna kartica preko dve kolone u listi proizvoda (slika, tekst i dugme). Prazna polja uzimaju sliku, tekst i dugme sa početne (Početna -> CTA baner).',
           fields: [
             {
               name: 'banner',
@@ -80,11 +80,15 @@ export const ShopCollections: CollectionConfig = {
                   relationTo: 'media',
                   admin: {
                     description:
-                      'Desktop prikazuje 1440x480 (3:1), telefon 3:4 iz sredine slike. Najbolje 2880x960 ili šira slika sa motivom u sredini.',
+                      'Prikazuje se u formatu 3:2 (npr. 1536x1024), iz sredine slike. Prazno: slika sa početne.',
                   },
                 },
-                { name: 'title', label: 'Naslov u traci', type: 'text' },
-                { name: 'text', label: 'Tekst u traci', type: 'textarea' },
+                {
+                  name: 'text',
+                  label: 'Tekst',
+                  type: 'textarea',
+                  admin: { description: 'Prazno: tekst sa početne.' },
+                },
                 {
                   type: 'row',
                   fields: [
@@ -92,7 +96,7 @@ export const ShopCollections: CollectionConfig = {
                       name: 'ctaLabel',
                       label: 'Tekst dugmeta',
                       type: 'text',
-                      admin: { width: '50%' },
+                      admin: { width: '50%', description: 'Prazno: dugme sa početne.' },
                     },
                     {
                       name: 'ctaUrl',
@@ -101,13 +105,6 @@ export const ShopCollections: CollectionConfig = {
                       admin: { width: '50%', description: 'Npr. /kolekcije/sve' },
                     },
                   ],
-                },
-                {
-                  name: 'bandColor',
-                  label: 'Boja trake',
-                  type: 'text',
-                  defaultValue: '#000000',
-                  admin: { description: 'Heks boja, npr. #000000 (crna) ili #1d5c3f (zelena).' },
                 },
               ],
             },

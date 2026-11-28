@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
-import { ImageBlock, Newsletter } from '@/components/home-happy/HappyHome'
+import { Newsletter } from '@/components/home-happy/HappyHome'
 import { Header } from '@/components/layout/Header'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { HappyCatalog, HappyCatalogFromUrl } from '@/components/shop-happy/HappyCatalog'
@@ -79,17 +79,23 @@ export default async function CollectionPage({ params }: Props) {
       }
     })
 
-  // Promo kartica u mreži (kao na originalu): CTA baner sa početne, slika za kolekciju.
+  // Promo kartica u mreži (kao na originalu): tekst i dugme sa CTA banera početne, slika iz
+  // kolekcije (Kolekcija -> Promo kartica), a ako je nema, slika sa početne. Tekst i dugme
+  // kolekcije, ako su upisani, menjaju one sa početne.
   const cta = home.ctaBanner
-  const promoImage = (cta?.collectionImage ?? cta?.image) as Media | null
+  const own = collection.banner
+  const promoImage = (
+    (own?.image as Media | null)?.url ? own?.image : (cta?.collectionImage ?? cta?.image)
+  ) as Media | null
+  const promoHref = own?.ctaUrl || cta?.cta?.url
   const promo =
-    promoImage?.url && cta?.cta?.url
+    promoImage?.url && promoHref
       ? {
           src: mediaSrc(promoImage.url)!,
           alt: promoImage.alt ?? '',
-          text: cta.text ?? null,
-          label: cta.cta.label || 'Pogledaj kolekciju',
-          href: cta.cta.url,
+          text: own?.text || cta?.text || null,
+          label: own?.ctaLabel || cta?.cta?.label || 'Pogledaj kolekciju',
+          href: promoHref,
         }
       : null
 
@@ -136,19 +142,6 @@ export default async function CollectionPage({ params }: Props) {
             <HappyCatalogFromUrl {...catalog} />
           </Suspense>
         </section>
-        {/* Slika sa trakom u boji ispod proizvoda (Kolekcija -> Slika ispod proizvoda u adminu) */}
-        <ImageBlock
-          image={(collection.banner?.image as Media | null) ?? null}
-          title={collection.banner?.title}
-          text={collection.banner?.text}
-          cta={
-            collection.banner?.ctaLabel && collection.banner?.ctaUrl
-              ? { label: collection.banner.ctaLabel, url: collection.banner.ctaUrl }
-              : null
-          }
-          color={collection.banner?.bandColor}
-          wide
-        />
         <HappyFaq items={faq} />
         <Newsletter data={home.newsletter} />
       </main>
