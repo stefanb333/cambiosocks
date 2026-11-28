@@ -1,6 +1,5 @@
 /**
- * Jednokratno (kopija -happy): rok dostave je 2 do 5 radnih dana. Pronalazi stare rokove ("2 do 4", "2-4",
- * "1 do 2 radna dana") u svim tekstovima CMS-a i zamenjuje ih. Bez APPLY samo ispisuje gde ih ima.
+ * Jednokratno (kopija -happy): rok dostave je 2 do 5 radnih dana. Pronalazi stare rokove ("2 do 4", "2-4", "1 do 5") u svim tekstovima CMS-a i zamenjuje ih. Bez APPLY samo ispisuje gde ih ima.
  * Pokretanje: [APPLY=1] npm run payload -- run scripts/happy-delivery-days.ts
  */
 import config from '@payload-config'
@@ -9,9 +8,10 @@ import { getPayload } from 'payload'
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
 const APPLY = Boolean(process.env.APPLY)
-const RE = /2\s*(?:do|-|–)\s*4\s*radn(?:a|ih)\s*dana/gi
+const RE = /(?:2\s*(?:do|-|–)\s*4|1\s*(?:do|-|–)\s*5)(\s*radn(?:a|ih))?\s*dana/gi
 
-const fixText = (s: string) => s.replace(RE, '2 do 5 radnih dana')
+const fixText = (s: string) =>
+  s.replace(RE, (_m, radnih?: string) => (radnih ? '2 do 5 radnih dana' : '2 do 5 dana'))
 
 /** Rekurzivno menja stringove; vraća [novo, broj izmena] */
 function walk(o: unknown, where: string, hits: string[]): unknown {
