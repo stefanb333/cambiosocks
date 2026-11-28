@@ -428,20 +428,21 @@ export interface ShopCollection {
   listHeading?: string | null;
   banner?: {
     /**
-     * Desktop prikazuje 1440x480 (3:1), telefon 3:4 iz sredine slike. Najbolje 2880x960 ili šira slika sa motivom u sredini.
+     * Prikazuje se u formatu 3:2 (npr. 1536x1024), iz sredine slike. Prazno: slika sa početne.
      */
     image?: (number | null) | Media;
-    title?: string | null;
+    /**
+     * Prazno: tekst sa početne.
+     */
     text?: string | null;
+    /**
+     * Prazno: dugme sa početne.
+     */
     ctaLabel?: string | null;
     /**
      * Npr. /kolekcije/sve
      */
     ctaUrl?: string | null;
-    /**
-     * Heks boja, npr. #000000 (crna) ili #1d5c3f (zelena).
-     */
-    bandColor?: string | null;
   };
   type: 'manual' | 'automatic';
   /**
@@ -1164,11 +1165,9 @@ export interface ShopCollectionsSelect<T extends boolean = true> {
     | T
     | {
         image?: T;
-        title?: T;
         text?: T;
         ctaLabel?: T;
         ctaUrl?: T;
-        bandColor?: T;
       };
   type?: T;
   products?: T;

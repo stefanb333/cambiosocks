@@ -606,17 +606,10 @@
 .hh-image .hh-media {
   aspect-ratio: 3 / 4;
 }
-/* Kolekcije: ilustracije 2:1 se vide cele na desktopu, na telefonu 4:3 iz sredine */
-.hh-image.hh-image--wide .hh-media {
-  aspect-ratio: 4 / 3;
-}
 
 @media (min-width: 960px) {
   .hh-image .hh-media {
     aspect-ratio: 1440 / 480;
-  }
-  .hh-image.hh-image--wide .hh-media {
-    aspect-ratio: 2 / 1;
   }
 }
 
