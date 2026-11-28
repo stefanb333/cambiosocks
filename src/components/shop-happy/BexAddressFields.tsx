@@ -125,6 +125,11 @@ export function BexAddressFields({
 
   const onKeyDown = (which: 'city' | 'street') => (e: React.KeyboardEvent<HTMLInputElement>) => {
     const list = which === 'city' ? cityOptions : streetOptions
+    // Enter u polju za mesto ili ulicu nikad ne šalje porudžbinu (i dok predlozi još stižu)
+    if (e.key === 'Enter' && (!list.length || open !== which)) {
+      e.preventDefault()
+      return
+    }
     if (!list.length || open !== which) return
     if (e.key === 'ArrowDown') {
       e.preventDefault()
