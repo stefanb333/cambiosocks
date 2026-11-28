@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
-import { Newsletter } from '@/components/home-happy/HappyHome'
+import { ImageBlock, Newsletter } from '@/components/home-happy/HappyHome'
 import { Header } from '@/components/layout/Header'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { HappyCatalog, HappyCatalogFromUrl } from '@/components/shop-happy/HappyCatalog'
@@ -136,6 +136,18 @@ export default async function CollectionPage({ params }: Props) {
             <HappyCatalogFromUrl {...catalog} />
           </Suspense>
         </section>
+        {/* Slika sa trakom u boji ispod proizvoda (Kolekcija -> Slika ispod proizvoda u adminu) */}
+        <ImageBlock
+          image={(collection.banner?.image as Media | null) ?? null}
+          title={collection.banner?.title}
+          text={collection.banner?.text}
+          cta={
+            collection.banner?.ctaLabel && collection.banner?.ctaUrl
+              ? { label: collection.banner.ctaLabel, url: collection.banner.ctaUrl }
+              : null
+          }
+          color={collection.banner?.bandColor}
+        />
         <HappyFaq items={faq} />
         <Newsletter data={home.newsletter} />
       </main>

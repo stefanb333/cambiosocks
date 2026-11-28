@@ -218,11 +218,14 @@ function Dropdown({ item, socials }: { item: NavItem; socials: SocialLink[] }) {
           <div className="px-4 pt-6 pb-10">
             <p className="px-3 pb-2 text-[12px] leading-5 text-neutral-700">{item.label}</p>
             <ul className="flex flex-col">
-              <li>
-                <Link href={item.url} className="hs-menu-link" onClick={() => setOpen(false)}>
-                  Sve čarape
-                </Link>
-              </li>
+              {/* "Sve čarape" samo za grupe proizvoda (adresa grupe nije među podstavkama) */}
+              {item.children.some((c) => c.url === item.url) ? null : (
+                <li>
+                  <Link href={item.url} className="hs-menu-link" onClick={() => setOpen(false)}>
+                    Sve čarape
+                  </Link>
+                </li>
+              )}
               {item.children.map((child) => (
                 <li key={child.url}>
                   <Link href={child.url} className="hs-menu-link" onClick={() => setOpen(false)}>
@@ -542,11 +545,13 @@ function MobileBar({
               </button>
               <p className="hs-mmenu__title">{sub.label}</p>
               <ul>
-                <li>
-                  <Link href={sub.url} className="hs-mmenu__sublink is-muted" onClick={onClose}>
-                    Sve čarape
-                  </Link>
-                </li>
+                {sub.children.some((c) => c.url === sub.url) ? null : (
+                  <li>
+                    <Link href={sub.url} className="hs-mmenu__sublink is-muted" onClick={onClose}>
+                      Sve čarape
+                    </Link>
+                  </li>
+                )}
                 {sub.children.map((c) => (
                   <li key={c.url}>
                     <Link href={c.url} className="hs-mmenu__sublink" onClick={onClose}>

@@ -64,6 +64,56 @@ export const ShopCollections: CollectionConfig = {
           ],
         },
         {
+          label: 'Slika ispod proizvoda',
+          description:
+            'Velika slika sa trakom u boji ispod liste proizvoda (kao blok "Pogledaj sve čarape" na početnoj). Bez slike se ne prikazuje.',
+          fields: [
+            {
+              name: 'banner',
+              type: 'group',
+              label: false,
+              fields: [
+                {
+                  name: 'image',
+                  label: 'Slika',
+                  type: 'upload',
+                  relationTo: 'media',
+                  admin: {
+                    description:
+                      'Desktop prikazuje 1440x480 (3:1), telefon 3:4 iz sredine slike. Najbolje 2880x960 ili šira slika sa motivom u sredini.',
+                  },
+                },
+                { name: 'title', label: 'Naslov u traci', type: 'text' },
+                { name: 'text', label: 'Tekst u traci', type: 'textarea' },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'ctaLabel',
+                      label: 'Tekst dugmeta',
+                      type: 'text',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'ctaUrl',
+                      label: 'Link dugmeta',
+                      type: 'text',
+                      admin: { width: '50%', description: 'Npr. /kolekcije/sve' },
+                    },
+                  ],
+                },
+                {
+                  name: 'bandColor',
+                  label: 'Boja trake',
+                  type: 'text',
+                  defaultValue: '#000000',
+                  admin: { description: 'Heks boja, npr. #000000 (crna) ili #1d5c3f (zelena).' },
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: 'Proizvodi',
           fields: [
             {
