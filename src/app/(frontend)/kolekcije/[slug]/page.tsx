@@ -147,6 +147,7 @@ export default async function CollectionPage({ params }: Props) {
               : null
           }
           color={collection.banner?.bandColor}
+          wide
         />
         <HappyFaq items={faq} />
         <Newsletter data={home.newsletter} />

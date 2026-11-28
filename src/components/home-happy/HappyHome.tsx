@@ -323,17 +323,20 @@ export function ImageBlock({
   text,
   cta,
   color,
+  wide = false,
 }: {
   image: Media | null
   title?: string | null
   text?: string | null
   cta?: { label: string; url: string } | null
   color?: string | null
+  /** Slika 2:1 na desktopu i 4:3 na telefonu (kolekcije), umesto 3:1 i 3:4 */
+  wide?: boolean
 }) {
   if (!image?.url) return null
   const hasBand = Boolean(title || text || cta)
   return (
-    <section className="hh-image" aria-label={title || undefined}>
+    <section className={`hh-image${wide ? ' hh-image--wide' : ''}`} aria-label={title || undefined}>
       <div className="hh-media">
         <CmsImage media={image} alt={title ? '' : (image.alt ?? '')} fill sizes="100vw" />
         {cta ? <Link href={cta.url} className="hh-hero__link" tabIndex={-1} aria-hidden /> : null}
