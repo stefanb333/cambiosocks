@@ -258,7 +258,7 @@
 }
 
 .hh-promo__cards--image-only {
-  padding-top: 6px; /* sa okvirom kartice (2px) ukupno 8px, kao ispod crne trake na vrhu */
+  padding-top: 5px; /* sa okvirom kartice (2px) ukupno 7px, kao ispod crne trake na vrhu */
   padding-bottom: 16px;
 }
 
