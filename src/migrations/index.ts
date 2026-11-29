@@ -8,6 +8,7 @@ import * as migration_20261031_120000_facebook_instead_of_tiktok from './2026103
 import * as migration_20261128_140551_novi_izgled from './20261128_140551_novi_izgled';
 import * as migration_20261128_184248_collection_banner from './20261128_184248_collection_banner';
 import * as migration_20261128_190807_collection_promo from './20261128_190807_collection_promo';
+import * as migration_20261129_141059_product_color_group from './20261129_141059_product_color_group';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261128_190807_collection_promo.up,
     down: migration_20261128_190807_collection_promo.down,
-    name: '20261128_190807_collection_promo'
+    name: '20261128_190807_collection_promo',
+  },
+  {
+    up: migration_20261129_141059_product_color_group.up,
+    down: migration_20261129_141059_product_color_group.down,
+    name: '20261129_141059_product_color_group'
   },
 ];

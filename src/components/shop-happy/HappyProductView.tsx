@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useCart } from '@/components/cart/CartProvider'
-import type { GalleryImage, PdpOption, PdpVariant } from '@/lib/catalog/product'
+import type { ColorSibling, GalleryImage, PdpOption, PdpVariant } from '@/lib/catalog/product'
 import { formatPrice } from '@/lib/money'
 import { Stars, ocenaCount, recenzijaWord } from './Stars'
 
@@ -19,6 +19,9 @@ type Props = {
   gallery: GalleryImage[]
   options: PdpOption[]
   variants: PdpVariant[]
+  /** Isti model u drugim bojama kao posebni proizvodi (Grupa boja); sličice vode na te proizvode */
+  colorSiblings?: ColorSibling[]
+  currentSlug?: string
   /** Oznake iz tagova proizvoda (npr. termo, frotir), prikazuju se u opisu sa ikonom kao na originalu */
   features?: string[]
   /** Ocena (iz odobrenih recenzija ili polja rating/ratingCount); bez ocene nema reda sa zvezdicama */
@@ -85,16 +88,10 @@ export function HappyProductView(props: Props) {
         v.values.every((val, i) => i === optionIndex || !selection[i] || val === selection[i]),
     )
 
-  const imageIndexOf = (v: PdpVariant | null | undefined) =>
-    props.gallery.findIndex((g) => g.id === v?.imageId)
-
   const select = (optionIndex: number, value: string) => {
     const next = [...selection]
     next[optionIndex] = value
     setSelection(next)
-    const v = variants.find((x) => x.values.every((val, i) => val === next[i]))
-    const idx = imageIndexOf(v ?? variants.find((x) => x.values[optionIndex] === value))
-    if (idx >= 0) scrollToImage(idx)
   }
 
   const [status, setStatus] = useState('')
@@ -130,7 +127,19 @@ export function HappyProductView(props: Props) {
     els.forEach((el) => el.addEventListener('wheel', onWheel, { passive: true }))
     return () => els.forEach((el) => el.removeEventListener('wheel', onWheel))
   }, [])
+  // Galerija prikazuje samo slike izabrane boje (i zajedničke slike bez boje)
+  const colorValue = colorIdx >= 0 ? selection[colorIdx] : null
+  const shown = useMemo(() => {
+    const own = props.gallery.filter((g) => !g.color || g.color === colorValue)
+    return own.some((g) => g.color) ? own : props.gallery
+  }, [props.gallery, colorValue])
+
   const [active, setActive] = useState(0)
+  // Nova boja: galerija kreće od prve slike te boje
+  useEffect(() => {
+    const track = trackRef.current
+    if (track) track.scrollTo({ top: 0, left: 0 })
+  }, [colorValue])
   useEffect(() => {
     const track = trackRef.current
     if (!track) return
@@ -143,7 +152,7 @@ export function HappyProductView(props: Props) {
     )
     track.querySelectorAll('[data-index]').forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [props.gallery])
+  }, [shown])
   const scrollToImage = (i: number) => {
     const track = trackRef.current
     const el = track?.querySelector<HTMLElement>(`[data-index="${i}"]`)
@@ -163,14 +172,13 @@ export function HappyProductView(props: Props) {
     variant?.compareAtPrice ?? variants.find((v) => v.price === minPrice)?.compareAtPrice ?? null
   const percent = compareAt ? Math.round((1 - price / compareAt) * 100) : 0
   const inStock = variant ? variant.available : variants.some((v) => v.available)
-  const colorValue = colorIdx >= 0 ? selection[colorIdx] : null
 
   return (
     <article className="hh-pdp">
       <div className="hh-pdp__spacer" aria-hidden />
       <section className="hh-pdp__gallery" aria-label="Slike proizvoda">
         <ul className="hh-pdp__track" ref={trackRef} data-lenis-prevent>
-          {(props.gallery.length ? props.gallery : [null]).map((img, i) => (
+          {(shown.length ? shown : [null]).map((img, i) => (
             <li key={img?.id ?? 'empty'} className="hh-pdp__slide" data-index={i}>
               {img ? (
                 <Image
@@ -185,14 +193,14 @@ export function HappyProductView(props: Props) {
             </li>
           ))}
         </ul>
-        {props.gallery.length > 1 ? (
+        {shown.length > 1 ? (
           <div className="hh-pdp__dots-rail">
             <div className="hh-pdp__dots">
-              {props.gallery.map((img, i) => (
+              {shown.map((img, i) => (
                 <button
                   key={img.id}
                   type="button"
-                  aria-label={`Slika ${i + 1} od ${props.gallery.length}`}
+                  aria-label={`Slika ${i + 1} od ${shown.length}`}
                   aria-current={i === active ? 'true' : undefined}
                   onClick={() => scrollToImage(i)}
                 />
@@ -289,7 +297,9 @@ export function HappyProductView(props: Props) {
           >
             {options[colorIdx].values.map((v) => {
               const withImage = variants.find((x) => x.values[colorIdx] === v.value && x.imageId)
-              const img = props.gallery.find((g) => g.id === withImage?.imageId)
+              const img =
+                props.gallery.find((g) => g.id === withImage?.imageId) ??
+                props.gallery.find((g) => g.color === v.value)
               return (
                 <button
                   key={v.value}
@@ -315,6 +325,27 @@ export function HappyProductView(props: Props) {
               )
             })}
           </div>
+        ) : null}
+
+        {props.colorSiblings?.length ? (
+          <nav className="hh-pdp__cards" aria-label="Druge boje">
+            {props.colorSiblings.map((c) => {
+              const current = c.slug === props.currentSlug
+              return (
+                <Link
+                  key={c.slug}
+                  href={`/proizvodi/${c.slug}`}
+                  className="hh-pdp__card"
+                  aria-current={current ? 'page' : undefined}
+                >
+                  <span className="hh-pdp__card-img">
+                    {c.image ? <Image src={c.image.src} alt="" fill sizes="64px" /> : null}
+                  </span>
+                  <span className="hh-pdp__card-name">{c.label}</span>
+                </Link>
+              )
+            })}
+          </nav>
         ) : null}
 
         <div className="hh-pdp__acc">
