@@ -3,11 +3,12 @@ import Link from 'next/link'
 import type { ListingProduct } from '@/lib/catalog/listing-shared'
 import { mediaSrc } from '@/lib/media'
 import { formatPrice } from '@/lib/money'
+import { QuickAdd } from './QuickAdd'
 
 /**
  * Varijanta kartice proizvoda za početnu (Happy Socks mreža): bela kartica u mreži sa linijama
  * od 1px, slika 4:5, krugovi boja 24px, naziv, cena (stara precrtana + popust), "Na stanju"
- * i zeleno dugme korpe koje se na desktopu pojavljuje na hover.
+ * i okruglo dugme korpe (QuickAdd) koje se na desktopu pojavljuje na hover.
  * Podaci su isti kao za ListingCard (katalog iz CMS-a); ListingCard ostaje nepromenjen.
  */
 export function HappyProductCard({ product }: { product: ListingProduct }) {
@@ -77,13 +78,7 @@ export function HappyProductCard({ product }: { product: ListingProduct }) {
           <span className={`hh-badge ${product.available ? '' : 'hh-badge--out'}`}>
             {product.available ? 'Na stanju' : 'Rasprodato'}
           </span>
-          <Link
-            href={href}
-            className="hh-cart"
-            aria-label={`Izaberi veličinu i dodaj u korpu: ${product.title}`}
-          >
-            <img src="/figma/nav-cart-dark.svg" alt="" width={18} height={18} loading="lazy" />
-          </Link>
+          {product.available ? <QuickAdd slug={product.slug} title={product.title} /> : null}
         </div>
       </div>
     </article>

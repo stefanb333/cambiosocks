@@ -10,7 +10,7 @@ import { socialLinks } from './social-links'
 
 /**
  * Navigacija u Happy Socks rasporedu (HeaderClient). "overlay" lebdi preko hero slike,
- * "solid" ostavlja prostor ispod trake. Crna traka: prag besplatne dostave iz Podešavanja prodavnice.
+ * "solid" ostavlja prostor ispod trake. Crna traka: uslovi dostave iz Podešavanja prodavnice.
  */
 export async function Header({ variant = 'solid' }: { variant?: 'overlay' | 'solid' }) {
   const [header, collections, shop, products, quickLinks] = await Promise.all([
@@ -33,7 +33,7 @@ export async function Header({ variant = 'solid' }: { variant?: 'overlay' | 'sol
     : shop.freeShippingThreshold
       ? `Besplatna dostava za porudžbine preko ${formatPrice(shop.freeShippingThreshold)}`
       : shop.deliveryEstimate
-        ? `Dostava za ${shop.deliveryEstimate} · Plaćanje pouzećem`
+        ? `Dostava za ${shop.deliveryEstimate} · ${shop.shippingPrice === 0 ? 'Besplatna dostava na sve porudžbine' : 'Plaćanje pouzećem'}`
         : null
 
   const items: NavItem[] = (header.navItems ?? []).map((item) => ({
