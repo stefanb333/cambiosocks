@@ -8,12 +8,12 @@ import { ExtrasTextContext, SiteExtras, type SocialLink } from './SiteExtras'
 
 export type NavItem = { label: string; url: string; children: { label: string; url: string }[] }
 
-/** Stavka koja stoji samo u mobilnoj navigaciji (traka i meni), odmah posle prve kolekcije. */
-const GIFT_SET: NavItem = { label: 'Poklon set', url: '/kolekcije/nova-godina', children: [] }
+/** Stavka koja stoji samo u mobilnoj navigaciji (traka i meni), posle poslednje kolekcije (Odrasli). */
+const GIFT_SET: NavItem = { label: 'Poklon set', url: '/kolekcije/poklon-set', children: [] }
 
 function withGiftSet(items: NavItem[]): NavItem[] {
   if (items.some((i) => i.label.toLowerCase() === GIFT_SET.label.toLowerCase())) return items
-  const at = items.findIndex((i) => i.url.startsWith('/kolekcije')) + 1
+  const at = items.map((i) => i.url.startsWith('/kolekcije')).lastIndexOf(true) + 1
   return [...items.slice(0, at), GIFT_SET, ...items.slice(at)]
 }
 
@@ -33,7 +33,7 @@ type Props = {
 
 /**
  * Navigacija u rasporedu www.happysocks.com/gl/ (izmereno na 1440 i 390px), sa Cambio bojama:
- * - crna traka 40px sa porukom (tekst 14px) koja klizi zdesna nalevo, skroluje se sa stranom, ispod nje razmak 2px;
+ * - crna traka 40px sa porukom (tekst 14px) koja klizi zdesna nalevo, skroluje se sa stranom, ispod nje razmak 8px;
  * - plutajuća traka zalepljena za vrh (sticky), 15px od ivica (20px na desktopu), lebdi preko sadržaja:
  *   desktop: svetla traka sa logom i stavkama (padding 4/15, razmak 14, stavke 35px), desno polje
  *   za pretragu 48px i kutija korpe 48x48; mobilni: traka 48px sa logom, menijem, 3 stavke i korpom.
@@ -65,7 +65,7 @@ export function HeaderClient({
       <ExtrasTextContext.Provider value={extrasText}>
         {bannerText ? (
           <div
-            className="hs-marquee mb-[2px] min-h-10 bg-black py-2 text-[14px] leading-6 text-white"
+            className="hs-marquee mb-[8px] min-h-10 bg-black py-2 text-[14px] leading-6 text-white"
             style={{ paddingTop: 'calc(var(--safe-top) + 8px)' }}
           >
             <p>{bannerText}</p>
@@ -633,9 +633,9 @@ function CloseIcon() {
 function MenuSearchIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M2.5 8.5h7M2.5 14.5h7" stroke="#0f0f0f" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="16" cy="11" r="4.6" stroke="#0f0f0f" strokeWidth="1.6" />
-      <path d="m19.4 14.4 3 3" stroke="#0f0f0f" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M3 9.5h6M3 16.5h16" stroke="#0f0f0f" strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="15.5" cy="7.5" r="4" stroke="#0f0f0f" strokeWidth="1.2" />
+      <path d="m18.4 10.4 2.8 2.8" stroke="#0f0f0f" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   )
 }
