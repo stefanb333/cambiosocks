@@ -1033,7 +1033,7 @@ input:autofill {
   height: 48px;
   flex: 0 0 auto;
   align-items: center;
-  padding: 0 4px 0 10px;
+  padding: 0 8px;
 }
 .hs-mbar__logo img {
   width: auto;
@@ -1060,7 +1060,7 @@ input:autofill {
   flex: 1;
   align-items: center;
   gap: 12px;
-  padding: 0 3px;
+  padding: 0 3px 0 8px;
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
@@ -1100,8 +1100,15 @@ input:autofill {
   border-radius: 999px;
   font-size: 11px;
 }
-@media (max-width: 379px) {
+@media (max-width: 389px) {
   .hs-mbar__link {
     font-size: 13px;
+  }
+}
+/* Uski telefoni: manji razmak među linkovima da sve stane */
+@media (max-width: 374px) {
+  .hs-mbar__links {
+    gap: 8px;
+    padding-right: 0;
   }
 }
