@@ -90,17 +90,43 @@ function labelCard(s: Shipment): string {
 
 /**
  * Dokument za štampu na slip (termalnom) štampaču: svaka adresnica je zasebna strana
- * 100x150 mm, prozor za štampu se otvara sam. Jedna porudžbina ili ceo spisak za slanje.
+ * 100x150 mm. Jedna porudžbina: prozor za štampu se otvara sam. Spisak za slanje: prvo se
+ * kvačicama biraju adresnice, štampaju se samo izabrane.
  */
 function labelDocument(shipments: Shipment[]): string {
-  const title =
-    shipments.length === 1
-      ? `Adresnica ${shipments[0].reference}`
-      : `Adresnice (${shipments.length})`
-  const hint =
-    shipments.length === 1
-      ? 'Format nalepnice 100x150 mm.'
-      : `${shipments.length} adresnica, svaka na svojoj nalepnici 100x150 mm.`
+  const single = shipments.length === 1
+  const title = single ? `Adresnica ${shipments[0].reference}` : `Adresnice (${shipments.length})`
+  const toolbar = single
+    ? `<div class="bar no-print"><button onclick="print()">Odštampaj</button> Format nalepnice 100x150 mm.</div>`
+    : `<div class="bar no-print"><button id="print" onclick="print()">Odštampaj izabrane</button>
+<button data-all="1">Izaberi sve</button> <button data-all="">Poništi sve</button>
+<span id="count"></span> Svaka adresnica ide na svoju nalepnicu 100x150 mm.</div>`
+  const cards = single
+    ? labelCard(shipments[0])
+    : shipments
+        .map(
+          (s) => `<div class="item">
+<label class="pick no-print"><input type="checkbox" checked> Štampaj ${esc(s.reference)}, ${esc(s.recipient)}</label>
+${labelCard(s)}
+</div>`,
+        )
+        .join('\n')
+  const script = single
+    ? `window.addEventListener('load', () => setTimeout(() => print(), 300))`
+    : `const boxes = [...document.querySelectorAll('.pick input')]
+const update = () => {
+  for (const b of boxes) b.closest('.item').classList.toggle('off', !b.checked)
+  const n = boxes.filter((b) => b.checked).length
+  document.getElementById('count').textContent = 'Izabrano: ' + n + ' od ' + boxes.length + '.'
+  document.getElementById('print').disabled = !n
+}
+for (const b of boxes) b.addEventListener('change', update)
+for (const btn of document.querySelectorAll('[data-all]'))
+  btn.addEventListener('click', () => {
+    for (const b of boxes) b.checked = Boolean(btn.dataset.all)
+    update()
+  })
+update()`
   return `<!doctype html>
 <html lang="sr"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>
@@ -117,14 +143,18 @@ function labelDocument(shipments: Shipment[]): string {
   .meta p { display: flex; justify-content: space-between; gap: 3mm; margin: 0 0 1mm; font-size: 9pt; }
   .meta span { color: #444; }
   .ref { margin-top: auto; text-align: center; font-size: 20pt; font-weight: 700; letter-spacing: .04em; }
-  .label + .label { page-break-before: always; break-before: page; }
-  .no-print { margin: 6mm 0; font: 14px Arial; }
-  @media print { .no-print { display: none; } }
+  .bar { position: sticky; top: 0; background: #fff; padding: 4mm 0; font: 14px Arial; }
+  .pick { display: block; padding: 4mm 0 2mm; font: 700 14px Arial; cursor: pointer; }
+  .item.off .label { opacity: .35; }
+  @media print {
+    .no-print, .item.off { display: none; }
+    .item:not(.off) ~ .item:not(.off) { page-break-before: always; break-before: page; }
+  }
 </style></head>
 <body>
-<div class="no-print"><button onclick="print()">Odštampaj</button> ${esc(hint)}</div>
-${shipments.map(labelCard).join('\n')}
-<script>window.addEventListener('load', () => setTimeout(() => print(), 300))</script>
+${toolbar}
+${cards}
+<script>${script}</script>
 </body></html>`
 }
 
