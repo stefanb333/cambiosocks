@@ -275,6 +275,14 @@ export interface Product {
    * Pritisnite Enter posle svakog taga.
    */
   tags?: string[] | null;
+  /**
+   * Isti model u drugim bojama kao posebni proizvodi: upišite isti naziv grupe (npr. muske-jednobojne-12) i na stranici proizvoda se prikazuju ostale boje.
+   */
+  colorGroup?: string | null;
+  /**
+   * Npr. Bež, Bordo, Teget. Prikazuje se ispod sličice boje.
+   */
+  colorLabel?: string | null;
   category?: ('odrasli' | 'paketi' | 'extra-tanke' | 'deca')[] | null;
   pattern?:
     | ('zivotinje' | 'graficki' | 'hrana-i-pica' | 'tacke-i-pruge' | 'jednobojni' | 'priroda' | 'sport-i-vozila')[]
@@ -1110,6 +1118,8 @@ export interface ProductsSelect<T extends boolean = true> {
   productType?: T;
   brand?: T;
   tags?: T;
+  colorGroup?: T;
+  colorLabel?: T;
   category?: T;
   pattern?: T;
   rating?: T;

@@ -586,6 +586,9 @@
 }
 
 .hh-pdp__slide img {
+  /* Čarapa manja u okviru, sa vazduhom oko nje (kao na Happy Socks) */
+  box-sizing: border-box;
+  padding: 10% 16%;
   object-fit: contain;
 }
 
@@ -1108,6 +1111,8 @@
 }
 .hh-pdp__card-img img {
   object-fit: contain;
+  /* Bela pozadina fotografije nestaje na sivoj koloni (providna sličica) */
+  mix-blend-mode: multiply;
 }
 .hh-pdp__card-dot {
   position: absolute;
@@ -1119,6 +1124,7 @@
   border-radius: 50%;
 }
 .hh-pdp__card[aria-checked='true'] .hh-pdp__card-img::after,
+.hh-pdp__card[aria-current='page'] .hh-pdp__card-img::after,
 .hh-pdp__card:hover .hh-pdp__card-img::after {
   content: '';
   position: absolute;
@@ -1142,6 +1148,7 @@
   visibility: hidden;
 }
 .hh-pdp__card[aria-checked='true'] .hh-pdp__card-name,
+.hh-pdp__card[aria-current='page'] .hh-pdp__card-name,
 .hh-pdp__card:hover .hh-pdp__card-name,
 .hh-pdp__card:focus-visible .hh-pdp__card-name {
   visibility: visible;

@@ -285,6 +285,27 @@ export const Products: CollectionConfig = {
       admin: { position: 'sidebar', description: 'Pritisnite Enter posle svakog taga.' },
     },
     {
+      name: 'colorGroup',
+      label: 'Grupa boja',
+      type: 'text',
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Isti model u drugim bojama kao posebni proizvodi: upišite isti naziv grupe (npr. muske-jednobojne-12) i na stranici proizvoda se prikazuju ostale boje.',
+      },
+    },
+    {
+      name: 'colorLabel',
+      label: 'Naziv boje u grupi',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        description: 'Npr. Bež, Bordo, Teget. Prikazuje se ispod sličice boje.',
+        condition: (data) => Boolean(data?.colorGroup),
+      },
+    },
+    {
       name: 'category',
       label: 'Kategorije (filter)',
       type: 'select',

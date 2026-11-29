@@ -473,6 +473,12 @@
   aspect-ratio: 4 / 5;
   background: var(--color-white);
 }
+/* Čarapa manja u kartici, sa vazduhom oko nje (kao na Happy Socks) */
+.hh-pcard .hh-media img {
+  box-sizing: border-box;
+  padding: 12% 14%;
+  object-fit: contain;
+}
 
 .hh-pcard__details {
   display: flex;

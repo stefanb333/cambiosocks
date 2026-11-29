@@ -6,7 +6,12 @@ import { HappyProductView } from '@/components/shop-happy/HappyProductView'
 import { ReviewsSection } from '@/components/shop-happy/ReviewsSection'
 import { getProductReviews, reviewStats } from '@/lib/catalog/reviews'
 import { getAllListingProducts } from '@/lib/catalog/listing'
-import { getAllProductSlugs, getProductBySlug, relatedProducts } from '@/lib/catalog/product'
+import {
+  getAllProductSlugs,
+  getColorSiblings,
+  getProductBySlug,
+  relatedProducts,
+} from '@/lib/catalog/product'
 import { getHomePage, getShopInfo } from '@/lib/data'
 import { lexicalToPlainText } from '@/lib/richtext'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -77,7 +82,10 @@ export default async function ProductPage({ params }: Props) {
   if (!data) notFound()
   const { product, gallery, options, variants } = data
   const related = relatedProducts(all, product)
-  const reviews = await getProductReviews(product.id)
+  const [reviews, colorSiblings] = await Promise.all([
+    getProductReviews(product.id),
+    product.colorGroup ? getColorSiblings(product.colorGroup) : Promise.resolve([]),
+  ])
   const stats = reviewStats(reviews)
   const fallbackRating =
     product.rating && product.ratingCount
@@ -162,6 +170,8 @@ export default async function ProductPage({ params }: Props) {
           gallery={gallery}
           options={options}
           variants={variants}
+          colorSiblings={colorSiblings.length > 1 ? colorSiblings : []}
+          currentSlug={product.slug ?? slug}
           features={
             product.features?.length
               ? product.features.map((f) => f.text).filter(Boolean)

@@ -5,7 +5,15 @@ import { getPayload } from '@/lib/payload'
 import type { Media, Product, Variant } from '@/payload-types'
 import type { ListingProduct } from './listing'
 
-export type GalleryImage = { id: number; src: string; alt: string; width: number; height: number }
+export type GalleryImage = {
+  id: number
+  src: string
+  alt: string
+  width: number
+  height: number
+  /** Boja kojoj slika pripada (od slike te boje do slike sledeće boje u galeriji), null = sve boje */
+  color?: string | null
+}
 
 export type PdpVariant = {
   id: number
@@ -92,6 +100,7 @@ export const getProductBySlug = unstable_cache(
     }))
 
     assignColorImagesByPosition(gallery, options, pdpVariants)
+    tagGalleryColors(gallery, options, pdpVariants)
 
     return { product, gallery, options, variants: pdpVariants }
   },
@@ -121,6 +130,64 @@ function assignColorImagesByPosition(
     if (i >= 0) v.imageId = gallery[i * perColor].id
   }
 }
+
+/**
+ * Svaka slika galerije dobija boju: slika varijante te boje i sve slike posle nje do slike
+ * sledeće boje. Slike pre prve slike boje ostaju zajedničke (color = null). Galerija na stranici
+ * proizvoda tako prikazuje samo slike izabrane boje (kao na Happy Socks).
+ */
+function tagGalleryColors(gallery: GalleryImage[], options: PdpOption[], variants: PdpVariant[]) {
+  const colorIndex = options.findIndex((o) => o.kind === 'color')
+  if (colorIndex < 0) return
+  const starts = new Map<number, string>()
+  for (const v of variants) {
+    if (!v.imageId) continue
+    const i = gallery.findIndex((g) => g.id === v.imageId)
+    if (i >= 0 && !starts.has(i)) starts.set(i, v.values[colorIndex])
+  }
+  // Ista slika ne sme da otvara dve boje; tada se galerija ne deli
+  const distinct = new Set(starts.values())
+  if (distinct.size < 2) return
+  let current: string | null = null
+  gallery.forEach((g, i) => {
+    if (starts.has(i)) current = starts.get(i)!
+    g.color = current
+  })
+}
+
+export type ColorSibling = { slug: string; label: string; image: GalleryImage | null }
+
+/**
+ * Isti model u drugim bojama kao posebni proizvodi (polje "Grupa boja"): aktivni proizvodi iz
+ * grupe sa prvom slikom galerije. Obične boje idu pre frotir varijanti, pa po nazivu.
+ */
+export const getColorSiblings = unstable_cache(
+  async (group: string): Promise<ColorSibling[]> => {
+    const payload = await getPayload()
+    const { docs } = await payload.find({
+      collection: 'products',
+      where: { and: [{ colorGroup: { equals: group } }, { status: { equals: 'active' } }] },
+      depth: 1,
+      limit: 50,
+      pagination: false,
+      select: { slug: true, title: true, colorLabel: true, gallery: true },
+    })
+    return (docs as Product[])
+      .map((p) => ({
+        slug: p.slug ?? '',
+        label: p.colorLabel || p.title,
+        image: toImage(p.gallery?.[0]?.image),
+      }))
+      .filter((s) => s.slug)
+      .sort((a, b) => {
+        const fa = /frotir/i.test(a.label) ? 1 : 0
+        const fb = /frotir/i.test(b.label) ? 1 : 0
+        return fa - fb || a.label.localeCompare(b.label, 'sr')
+      })
+  },
+  ['color-siblings'],
+  { tags: ['products', 'media'] },
+)
 
 export const getAllProductSlugs = unstable_cache(
   async () => {
