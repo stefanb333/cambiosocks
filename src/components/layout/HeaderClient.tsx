@@ -33,7 +33,7 @@ type Props = {
 
 /**
  * Navigacija u rasporedu www.happysocks.com/gl/ (izmereno na 1440 i 390px), sa Cambio bojama:
- * - crna traka 40px sa porukom (tekst 14px) koja klizi zdesna nalevo, skroluje se sa stranom, ispod nje razmak 7px (samo desktop);
+ * - crna traka 40px sa porukom (tekst 14px) koja klizi zdesna nalevo, skroluje se sa stranom;
  * - plutajuća traka zalepljena za vrh (sticky), 15px od ivica (20px na desktopu), lebdi preko sadržaja:
  *   desktop: svetla traka sa logom i stavkama (padding 4/15, razmak 14, stavke 35px), desno polje
  *   za pretragu 48px i kutija korpe 48x48; mobilni: traka 48px sa logom, menijem, 3 stavke i korpom.
@@ -65,7 +65,7 @@ export function HeaderClient({
       <ExtrasTextContext.Provider value={extrasText}>
         {bannerText ? (
           <div
-            className="hs-marquee min-h-10 lg:mb-[7px] bg-black py-2 text-[14px] leading-6 text-white"
+            className="hs-marquee min-h-10 bg-black py-2 text-[14px] leading-6 text-white"
             style={{ paddingTop: 'calc(var(--safe-top) + 8px)' }}
           >
             <p>{bannerText}</p>
