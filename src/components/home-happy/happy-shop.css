@@ -859,6 +859,13 @@
     /* 864x900 na 1440: slike su više od okvira galerije (860), kao na originalu */
     flex: none;
     aspect-ratio: 0.96;
+    /* Na širokim ekranima slajd ne sme biti viši od ekrana, da se vidi cela čarapa */
+    max-height: calc(100svh - 40px);
+  }
+  /* Desktop: čarapa odmah ispod navigacije, cela u prvom ekranu */
+  .hh-pdp__slide img {
+    padding: max(64px, 8svh) 16% max(24px, 4svh);
+    object-position: center top;
   }
   .hh-pdp__dots-rail {
     position: absolute;
