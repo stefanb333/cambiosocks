@@ -8,6 +8,15 @@ import { ExtrasTextContext, SiteExtras, type SocialLink } from './SiteExtras'
 
 export type NavItem = { label: string; url: string; children: { label: string; url: string }[] }
 
+/** Stavka koja stoji samo u mobilnoj navigaciji (traka i meni), odmah posle prve kolekcije. */
+const GIFT_SET: NavItem = { label: 'Poklon set', url: '/kolekcije/nova-godina', children: [] }
+
+function withGiftSet(items: NavItem[]): NavItem[] {
+  if (items.some((i) => i.label.toLowerCase() === GIFT_SET.label.toLowerCase())) return items
+  const at = items.findIndex((i) => i.url.startsWith('/kolekcije')) + 1
+  return [...items.slice(0, at), GIFT_SET, ...items.slice(at)]
+}
+
 type Props = {
   variant: 'overlay' | 'solid'
   items: NavItem[]
@@ -24,7 +33,7 @@ type Props = {
 
 /**
  * Navigacija u rasporedu www.happysocks.com/gl/ (izmereno na 1440 i 390px), sa Cambio bojama:
- * - crna traka 40px sa porukom (tekst 14px, 24px od leve ivice), skroluje se sa stranom;
+ * - crna traka 40px sa porukom (tekst 14px) koja klizi zdesna nalevo, skroluje se sa stranom, ispod nje razmak 2px;
  * - plutajuća traka zalepljena za vrh (sticky), 15px od ivica (20px na desktopu), lebdi preko sadržaja:
  *   desktop: svetla traka sa logom i stavkama (padding 4/15, razmak 14, stavke 35px), desno polje
  *   za pretragu 48px i kutija korpe 48x48; mobilni: traka 48px sa logom, menijem, 3 stavke i korpom.
@@ -56,10 +65,10 @@ export function HeaderClient({
       <ExtrasTextContext.Provider value={extrasText}>
         {bannerText ? (
           <div
-            className="flex min-h-10 items-center bg-black px-6 text-[14px] leading-6 text-white"
-            style={{ paddingTop: 'var(--safe-top)' }}
+            className="hs-marquee mb-[2px] min-h-10 bg-black py-2 text-[14px] leading-6 text-white"
+            style={{ paddingTop: 'calc(var(--safe-top) + 8px)' }}
           >
-            <p className="truncate">{bannerText}</p>
+            <p>{bannerText}</p>
           </div>
         ) : null}
 
@@ -72,7 +81,7 @@ export function HeaderClient({
               open={menuOpen}
               onToggle={() => setMenuOpen((v) => !v)}
               onClose={() => setMenuOpen(false)}
-              items={items}
+              items={withGiftSet(items)}
               placeholder={searchPlaceholder}
               socials={socials}
             />
@@ -102,11 +111,11 @@ function DesktopNav({ items, socials }: { items: NavItem[]; socials: SocialLink[
         <li>
           <Link href="/" aria-label="Cambio, početna" className="flex h-[45px] items-center px-3">
             <img
-              src="/figma/logo-dark.svg"
+              src="/figma/logo-mark.svg"
               alt=""
-              width={64}
+              width={19}
               height={30}
-              className="h-[30px] w-[64px]"
+              className="h-[30px] w-auto"
             />
           </Link>
         </li>
@@ -434,9 +443,9 @@ function CartLink() {
         <img
           src="/figma/nav-cart-dark.svg"
           alt=""
-          width={33}
-          height={28}
-          className="icon-pop h-[20px] w-[24px]"
+          width={24}
+          height={24}
+          className="icon-pop h-[22px] w-[22px]"
         />
       </span>
       {count ? (
@@ -505,7 +514,7 @@ function MobileBar({
       {/* Kao na originalu: logo, ikonica menija sa lupom (otvara meni sa pretragom), linkovi kolekcija, korpa */}
       <div className={`hs-mbar ${open ? 'rounded-t-[2px]' : 'rounded-[2px] shadow-md'}`}>
         <Link href="/" aria-label="Cambio, početna" className="hs-mbar__logo">
-          <img src="/figma/logo-dark.svg" alt="" width={56} height={26} />
+          <img src="/figma/logo-mark.svg" alt="" width={18} height={28} />
         </Link>
         <button
           type="button"

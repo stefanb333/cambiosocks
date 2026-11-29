@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   description,
   applicationName: 'Cambio',
   category: 'shopping',
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/favicon.svg?v=2', apple: '/apple-touch-icon.png' },
   // Podrazumevana slika i kartica za deljenje; stranice proizvoda i članaka imaju svoju.
   openGraph: {
     type: 'website',

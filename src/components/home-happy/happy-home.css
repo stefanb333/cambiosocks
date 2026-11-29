@@ -580,6 +580,10 @@
   width: 40px;
   height: 40px;
   margin-left: auto;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  color: var(--color-black);
   border-radius: 50%;
   background: var(--color-yellow); /* korpa: žuta (zahtev klijenta) */
   transition:
@@ -601,9 +605,97 @@
     opacity: 0;
   }
   .hh-pcard:hover .hh-cart,
+  .hh-cart.is-active,
   .hh-cart:focus-visible {
     opacity: 1;
   }
+}
+
+/* Brzo dodavanje u korpu: panel preko dna kartice (kao "quick shop" na originalu) */
+.hh-quick {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--color-white);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 12%);
+}
+.hh-quick:focus {
+  outline: none;
+}
+.hh-quick__close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: var(--color-black);
+  cursor: pointer;
+}
+.hh-quick__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hh-quick__group legend {
+  padding: 0 32px 6px 0;
+  font: 700 13px / 16px var(--font-body);
+}
+.hh-quick__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hh-quick__value {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-neutral-400);
+  border-radius: var(--hh-radius);
+  background: var(--color-white);
+  color: var(--color-black);
+  font: 400 13px / 16px var(--font-body);
+  cursor: pointer;
+}
+.hh-quick__value[aria-pressed='true'] {
+  border-color: var(--color-black);
+  background: var(--color-black);
+  color: var(--color-white);
+}
+.hh-quick__value:disabled {
+  opacity: 0.4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.hh-quick__add {
+  flex: none;
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--hh-radius);
+  background: var(--color-yellow);
+  color: var(--color-black);
+  font: 700 13px / 16px var(--font-body);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.hh .hh-quick__more {
+  font: 400 13px / 16px var(--font-body);
+  text-align: center;
+  text-decoration: underline;
+}
+.hh-quick__status {
+  font: 400 13px / 18px var(--font-body);
 }
 
 /* --- Slika preko cele širine + traka u boji ispod, kao na originalu (Hello Kitty blok):

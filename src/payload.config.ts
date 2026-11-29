@@ -50,7 +50,7 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: ' | Cambio admin',
-      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }],
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg?v=2' }],
     },
     dateFormat: 'd. MMM yyyy. HH:mm',
   },
