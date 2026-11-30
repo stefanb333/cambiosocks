@@ -717,32 +717,72 @@
   margin-top: 9px;
 }
 
-.hh-pdp__select {
+/* Veza ka tabeli veličina iznad menija, desno (kao na originalu) */
+.hh-pdp__guide {
+  align-self: flex-end;
+  padding: 4px 0 10px;
+  font: 400 14px / 20px var(--font-body);
+}
+
+.hh-pdp__guide:hover {
+  text-decoration: underline;
+}
+
+/* Padajući meni veličina: mere i boje sa originala (30.11.2026) */
+.hh-size {
   position: relative;
 }
 
-.hh-pdp__select select {
+.hh-size__trigger {
+  display: flex;
   width: 100%;
   height: 40px;
-  padding: 0 44px 0 14px;
-  border: 1px solid var(--color-white);
-  border-radius: 0;
-  appearance: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 2px;
   background: var(--color-white);
   color: var(--color-black);
-  font: 400 15px / 1 var(--font-body);
+  font: 400 14px / 1 var(--font-body);
+  cursor: pointer;
 }
 
-.hh-pdp__select select:invalid {
-  color: var(--color-neutral-400);
+.hh-size__trigger[data-placeholder] {
+  color: #a0a0b1;
 }
 
-.hh-pdp__select svg {
+/* Meni stoji preko dugmeta "Dodaj u korpu" */
+.hh-size__list {
   position: absolute;
-  top: 50%;
-  right: 14px;
-  transform: translateY(-50%);
-  pointer-events: none;
+  z-index: 11;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--color-white);
+}
+
+.hh-size__option {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  padding: 0 35px 0 25px;
+  font: 600 14px / 1 var(--font-body);
+  cursor: pointer;
+  user-select: none;
+}
+
+.hh-size__option[data-highlighted] {
+  background: #fae800;
+}
+
+.hh-size__option[aria-disabled] {
+  background: #d9d9d9;
+  text-decoration: line-through;
+  cursor: default;
 }
 
 .hh-pdp__add {

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { useCart } from '@/components/cart/CartProvider'
 import type { ColorSibling, GalleryImage, PdpOption, PdpVariant } from '@/lib/catalog/product'
 import { formatPrice } from '@/lib/money'
+import { SizeSelect } from './SizeSelect'
 import { Stars, ocenaCount, recenzijaWord } from './Stars'
 
 type Props = {
@@ -229,7 +230,12 @@ export function HappyProductView(props: Props) {
                 <span className="hh-chip">-{percent}%</span>
               </>
             ) : (
-              <span>{variant ? formatPrice(price) : `od ${formatPrice(minPrice)}`}</span>
+              // "od" samo kada varijante imaju različite cene
+              <span>
+                {variant || variants.every((v) => v.price === minPrice)
+                  ? formatPrice(price)
+                  : `od ${formatPrice(minPrice)}`}
+              </span>
             )}
           </p>
           <p className="hh-pdp__badges">
@@ -256,30 +262,21 @@ export function HappyProductView(props: Props) {
 
         <div className="hh-pdp__buy">
           {sizeIdx >= 0 ? (
-            <div className="hh-pdp__select">
-              <label htmlFor="hh-velicina" className="visually-hidden">
-                {options[sizeIdx].name}
-              </label>
-              <select
+            <>
+              <Link href="/blog/tabela-velicina-carapa" className="hh-pdp__guide">
+                Tabela veličina
+              </Link>
+              <SizeSelect
                 id="hh-velicina"
-                required
+                label={options[sizeIdx].name}
                 value={selection[sizeIdx] ?? ''}
-                onChange={(e) => select(sizeIdx, e.target.value)}
-              >
-                <option value="" disabled>
-                  {options[sizeIdx].name}
-                </option>
-                {options[sizeIdx].values.map((v) => (
-                  <option key={v.value} value={v.value} disabled={!isAvailable(sizeIdx, v.value)}>
-                    {v.value}
-                    {isAvailable(sizeIdx, v.value) ? '' : ' (rasprodato)'}
-                  </option>
-                ))}
-              </select>
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
-                <path d="M3.5 6.5 9 12l5.5-5.5" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            </div>
+                options={options[sizeIdx].values.map((v) => ({
+                  value: v.value,
+                  disabled: !isAvailable(sizeIdx, v.value),
+                }))}
+                onChange={(value) => select(sizeIdx, value)}
+              />
+            </>
           ) : null}
           <button type="button" className="hh-pdp__add" onClick={add} disabled={!inStock}>
             {inStock ? 'Dodaj u korpu' : 'Rasprodato'}

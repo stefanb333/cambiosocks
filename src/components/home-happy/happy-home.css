@@ -587,7 +587,8 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 0 16px 16px;
+  /* donji razmak: talasasta ivica sledeće sekcije ulazi 12px u karticu */
+  padding: 0 16px 36px;
 }
 
 .hh-pcard__colors {
@@ -1025,9 +1026,6 @@
   }
   .hh-chip-btn[aria-checked='false']:hover .hh-chip-btn__dot {
     transform: scale(1.2);
-  }
-  .hh-pdp__select select:hover {
-    border-color: var(--color-black);
   }
   .hh-co__qty button:not(:disabled):hover {
     background: #d6d6d6;

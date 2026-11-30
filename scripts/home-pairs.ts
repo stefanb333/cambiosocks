@@ -14,7 +14,8 @@ import type { Media } from '@/payload-types'
 const payload = await getPayload({ config })
 const APPLY = Boolean(process.env.APPLY)
 const DIR = path.resolve(process.cwd(), 'scripts/assets/pokloni')
-const context = { disableRevalidate: true }
+// Svaki poziv dobija nov objekat: sa deljenim kontekstom samo prvi fajl stigne u skladište
+const context = () => ({ disableRevalidate: true })
 const SETS = '/kolekcije/poklon-set'
 
 type Card = { title: string; link: string; file: string; alt: string; swap?: string }
@@ -103,7 +104,7 @@ async function media(file: string, alt: string): Promise<number> {
   upload.size = upload.data.length
   let doc =
     found.docs[0] ??
-    (await payload.create({ collection: 'media', data: { alt }, file: upload, context }))
+    (await payload.create({ collection: 'media', data: { alt }, file: upload, context: context() }))
   for (let attempt = 1; !(await stored(doc)); attempt++) {
     if (attempt > 3) throw new Error('slika nije stigla u skladište: ' + name)
     console.log('ponovo otpremam', name)
@@ -112,7 +113,7 @@ async function media(file: string, alt: string): Promise<number> {
       id: doc.id,
       data: {},
       file: upload,
-      context,
+      context: context(),
     })
     await new Promise((resolve) => setTimeout(resolve, 3000))
   }
@@ -136,7 +137,7 @@ if (APPLY && !filled) {
   }
   await payload.updateGlobal({
     slug: 'home-page',
-    context,
+    context: context(),
     data: {
       pairs: {
         enabled: true,
