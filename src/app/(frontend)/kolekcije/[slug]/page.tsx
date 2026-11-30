@@ -24,6 +24,8 @@ import type { Metadata } from 'next'
 
 type Props = { params: Promise<{ slug: string }> }
 
+const NY_SLUG = 'nova-godina'
+
 export async function generateStaticParams() {
   return (await getAllCollectionSlugs()).map((slug) => ({ slug }))
 }
@@ -68,7 +70,12 @@ export default async function CollectionPage({ params }: Props) {
   // searchText služi samo za pretragu na serveru; ne šalje se pregledaču.
   const products = productsInCollection(all, collection).map((p) => ({ ...p, searchText: '' }))
 
-  const links = (collection.quickLinks ?? [])
+  // Kolekcija "Nova godina" nema svoje brze linkove, pa preuzima one sa "Sve čarape"
+  const quickLinks =
+    collection.slug === NY_SLUG && !collection.quickLinks?.length
+      ? (await getCollectionBySlug('sve'))?.quickLinks
+      : collection.quickLinks
+  const links = (quickLinks ?? [])
     .filter((c) => typeof c === 'object')
     .map((c) => {
       const col = c as { slug?: string | null; title: string }
@@ -78,6 +85,13 @@ export default async function CollectionPage({ params }: Props) {
         active: col.slug === collection.slug,
       }
     })
+  // "Novogodišnje" stoji odmah posle prvog linka, da se vidi i na telefonu bez skrolovanja
+  if (links.length) {
+    const href = `/kolekcije/${NY_SLUG}`
+    const rest = links.filter((l) => l.href !== href)
+    rest.splice(1, 0, { label: 'Novogodišnje', href, active: collection.slug === NY_SLUG })
+    links.splice(0, links.length, ...rest)
+  }
 
   // Promo kartica u mreži (kao na originalu): tekst i dugme sa CTA banera početne, slika iz
   // kolekcije (Kolekcija -> Promo kartica), a ako je nema, slika sa početne. Tekst i dugme
