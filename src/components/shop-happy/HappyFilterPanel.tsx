@@ -290,10 +290,10 @@ function PriceRange({
 
 /**
  * Ikona dužine (kao na originalu: obris noge i crna čarapa do određene visine).
- * Visina gornje ivice čarape: nazuvice 38, sport 26, regularne 24, 3/4 10 (viewBox 32x48).
+ * Visina gornje ivice čarape: nazuvice 38, 3/4 26, regularne 24, sport 10 (viewBox 32x48).
  */
 function SockIcon({ kind }: { kind: string }) {
-  const top = kind === 'nazuvice' ? 38 : kind === '3-4' ? 10 : kind === 'sport' ? 26 : 24
+  const top = kind === 'nazuvice' ? 38 : kind === 'sport' ? 10 : kind === '3-4' ? 26 : 24
   return (
     <svg width="32" height="48" viewBox="0 0 32 48" aria-hidden className="hh-len__icon">
       <path d={`M12 1V${top}M20 1V${top}`} fill="none" stroke="currentColor" strokeWidth="0.9" />
