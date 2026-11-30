@@ -10,6 +10,7 @@ import { HappyButton, type HappyButtonTone } from './HappyButton'
 import { HappyNewsletterForm } from './HappyNewsletterForm'
 import { HappyProductCard } from './HappyProductCard'
 import { getHappyHomeData, type CollectionBlock } from './data'
+import { PairsSection } from './PairsSection'
 import './happy-home.css'
 
 /**
@@ -52,6 +53,7 @@ export async function HappyHome() {
           ) : null}
         </TextBlock>
       ) : null}
+      <PairsSection data={home.pairs} />
       <NyShowcase data={home.showcase} />
       <NyCards data={home.giftCards} />
       <NyBand data={home.promoBand} />

@@ -1825,6 +1825,38 @@ export interface HomePage {
         }[]
       | null;
   };
+  pairs?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    /**
+     * Najviše 8. Redosled se menja prevlačenjem. Slike treba da budu kvadratne, na beloj podlozi.
+     */
+    items?:
+      | {
+          title: string;
+          /**
+           * Unutrašnja putanja (npr. /kolekcije/poklon-set) ili pun URL.
+           */
+          link?: string | null;
+          image: number | Media;
+          /**
+           * Ostavite prazno ako slika treba da stoji.
+           */
+          swapImage?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+    bandText?: string | null;
+    bandLinkLabel?: string | null;
+    /**
+     * Npr. /kolekcije/nova-godina
+     */
+    bandLink?: string | null;
+    /**
+     * Heks boja, npr. #f1350f (crvena).
+     */
+    bandColor?: string | null;
+  };
   showcase?: {
     enabled?: boolean | null;
     left?: {
@@ -2105,6 +2137,25 @@ export interface HomePageSelect<T extends boolean = true> {
                   };
               id?: T;
             };
+      };
+  pairs?:
+    | T
+    | {
+        enabled?: T;
+        heading?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              link?: T;
+              image?: T;
+              swapImage?: T;
+              id?: T;
+            };
+        bandText?: T;
+        bandLinkLabel?: T;
+        bandLink?: T;
+        bandColor?: T;
       };
   showcase?:
     | T

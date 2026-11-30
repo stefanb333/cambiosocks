@@ -333,6 +333,106 @@
 
 /* Kao na originalu: kartice kategorija nemaju hover efekat na slici. */
 
+/* --- "Sreća u svakom paru" (ispod ocene): mere sa originala, 28.11/30.11.2026 --- */
+.hh-pairs__title {
+  padding: 32px 32px 32px 16px;
+}
+
+.hh-pairs__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 0 2px;
+}
+
+@media (min-width: 960px) {
+  .hh-pairs__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .hh-pairs__list {
+    grid-template-columns: repeat(var(--pairs-cols, 8), minmax(0, 1fr));
+  }
+}
+
+.hh-pairs__tile {
+  display: block;
+  height: 100%;
+  background: var(--color-white);
+}
+
+.hh-pairs__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+}
+
+.hh-pairs__media > img {
+  object-fit: contain;
+}
+
+/* Druga slika (čarape iz kutije) smenjuje prvu na svaku sekundu, sa kratkim prelazom.
+   Bela podloga slike pokriva prvu. Bez animacije ako uređaj traži manje pokreta. */
+.hh-pairs__media > .hh-pairs__swap {
+  opacity: 0;
+  animation: hh-pairs-swap 2s linear infinite;
+}
+
+@keyframes hh-pairs-swap {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  50%,
+  95% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-pairs__media > .hh-pairs__swap {
+    animation: none;
+  }
+}
+
+.hh-pairs__label {
+  display: block;
+  padding: 16px 16px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+@media (min-width: 960px) {
+  .hh-pairs__label {
+    padding: 28px 24px;
+  }
+}
+
+.hh-pairs__tile:hover .hh-pairs__label {
+  text-decoration: underline wavy;
+  text-underline-offset: 5px;
+}
+
+.hh-pairs__band {
+  padding: 32px 24px 40px;
+  background: var(--pairs-band, #f1350f); /* boja iz CMS-a */
+  color: var(--color-white);
+  font-size: 16px;
+  line-height: 26px;
+  text-align: center;
+}
+
+.hh-pairs__band a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* --- Tekst blok (traka) --- */
 .hh-text {
   padding: 32px 16px 40px;

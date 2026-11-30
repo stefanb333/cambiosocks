@@ -294,6 +294,86 @@ export const HomePage: GlobalConfig = {
           ],
         },
         {
+          label: 'Sreća u svakom paru',
+          name: 'pairs',
+          description:
+            'Red kartica ispod prosečne ocene (slika na beloj podlozi i naziv) i traka u boji ispod njih.',
+          fields: [
+            { name: 'enabled', label: 'Prikaži sekciju', type: 'checkbox', defaultValue: true },
+            { name: 'heading', label: 'Naslov', type: 'text' },
+            {
+              name: 'items',
+              label: 'Kartice',
+              type: 'array',
+              maxRows: 8,
+              labels: { singular: 'Kartica', plural: 'Kartice' },
+              admin: {
+                description:
+                  'Najviše 8. Redosled se menja prevlačenjem. Slike treba da budu kvadratne, na beloj podlozi.',
+              },
+              fields: [
+                { name: 'title', label: 'Naziv', type: 'text', required: true },
+                {
+                  name: 'link',
+                  label: 'Link',
+                  type: 'text',
+                  admin: {
+                    description: 'Unutrašnja putanja (npr. /kolekcije/poklon-set) ili pun URL.',
+                  },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'image',
+                      label: 'Slika',
+                      type: 'upload',
+                      relationTo: 'media',
+                      required: true,
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'swapImage',
+                      label: 'Druga slika (smenjuje se sa prvom)',
+                      type: 'upload',
+                      relationTo: 'media',
+                      admin: {
+                        width: '50%',
+                        description: 'Ostavite prazno ako slika treba da stoji.',
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+            { name: 'bandText', label: 'Traka: tekst', type: 'text' },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'bandLinkLabel',
+                  label: 'Traka: tekst linka',
+                  type: 'text',
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'bandLink',
+                  label: 'Traka: link',
+                  type: 'text',
+                  admin: { width: '50%', description: 'Npr. /kolekcije/nova-godina' },
+                },
+              ],
+            },
+            {
+              name: 'bandColor',
+              label: 'Boja trake',
+              type: 'text',
+              defaultValue: '#f1350f',
+              admin: { description: 'Heks boja, npr. #f1350f (crvena).' },
+            },
+          ],
+        },
+        {
           label: 'Dve slike',
           name: 'showcase',
           description:
