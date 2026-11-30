@@ -1059,8 +1059,12 @@ input:autofill {
   min-width: 0;
   flex: 1;
   align-items: center;
-  gap: 12px;
-  padding: 0 3px 0 8px;
+  /* Kao na originalu: linkovi u sredini između ikonice menija i korpe; "safe" da se
+     na uskim telefonima prvi link ne iseče. Razmak raste sa širinom ekrana. */
+  justify-content: safe center;
+  gap: clamp(12px, 20vw - 66px, 20px);
+  /* Desno 3px više: ikonica menija ima prazan prostor u dugmetu */
+  padding: 0 8px 0 5px;
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
@@ -1109,6 +1113,6 @@ input:autofill {
 @media (max-width: 374px) {
   .hs-mbar__links {
     gap: 8px;
-    padding-right: 0;
+    padding: 0 3px 0 0;
   }
 }
