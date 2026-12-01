@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { WordReveal } from '@/components/motion/WordReveal'
 import { getFooter, getShopInfo } from '@/lib/data'
 import { FooterNewsletter } from './FooterNewsletter'
+import { SocialIcon } from './SiteExtras'
+import { socialLinks } from './social-links'
 
 type FooterLink = { label: string; url?: string | null; newTab?: boolean | null }
 
@@ -51,6 +53,22 @@ export async function Footer() {
                 {footer.newsletterNote}
               </p>
             ) : null}
+            {/* Društvene mreže ispod newslettera; adrese iz Podešavanja prodavnice */}
+            <ul aria-label="Društvene mreže" className="flex flex-wrap gap-3">
+              {socialLinks(shop).map((s) => (
+                <li key={s.icon}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-600 px-4 font-display text-[14px] font-medium text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+                  >
+                    <SocialIcon name={s.icon} />
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Desktop: kolone kao u Figmi */}
