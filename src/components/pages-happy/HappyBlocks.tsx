@@ -115,8 +115,12 @@ function Story({ block, reverse }: { block: Of<'story'>; reverse: boolean }) {
           className="hh-promo__cards hh-strip"
           style={{ '--cols-m': 2, '--cols-d': Math.min(rest.length, 4) } as React.CSSProperties}
         >
-          {rest.map((img) => (
-            <li key={img.id} className="hh-card">
+          {rest.map((img, i) => (
+            // Neparan broj slika: na telefonu zadnja zauzima ceo red, bez praznog polja
+            <li
+              key={img.id}
+              className={`hh-card ${rest.length % 2 && i === rest.length - 1 ? 'hh-card--span-m' : ''}`}
+            >
               <div
                 className="hh-media"
                 style={{

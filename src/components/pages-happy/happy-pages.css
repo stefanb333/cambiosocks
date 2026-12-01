@@ -186,6 +186,13 @@
   padding-block: 2px;
 }
 
+/* Slika preko celog reda na telefonu je položena, da ne bude previsoka */
+@media (max-width: 959px) {
+  .hh-strip .hh-card--span-m .hh-media {
+    aspect-ratio: 2 / 1 !important; /* jače od odnosa upisanog u style */
+  }
+}
+
 /* ------------------------------------------------------------------- Pomoć */
 .hh-help-hero {
   padding: 120px 16px 40px;
