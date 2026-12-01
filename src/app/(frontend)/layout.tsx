@@ -4,6 +4,8 @@ import { CartProvider } from '@/components/cart/CartProvider'
 import { Footer } from '@/components/layout/Footer'
 import { PreviewGuard } from '@/components/layout/PreviewGuard'
 import { MotionProvider, motionBootScript } from '@/components/motion/MotionProvider'
+import { preloaderBootScript } from '@/components/preloader/boot'
+import { Preloader } from '@/components/preloader/Preloader'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { RowImageLoader } from '@/components/ui/RowImageLoader'
 import { getShopInfo } from '@/lib/data'
@@ -92,10 +94,13 @@ export default async function FrontendLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: preloaderBootScript }} />
         {/* Firma i sajt (schema.org) na svakoj stranici: osnova za Google i AI pretraživače. */}
         <JsonLd data={jsonLdGraph(organizationSchema(sameAs), websiteSchema())} />
       </head>
       <body>
+        {/* Uvodni ekran samo pri ulasku na sajt */}
+        <Preloader />
         <a
           href="#sadrzaj"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[8px] focus:bg-white focus:px-4 focus:py-3 focus:shadow-lg"
