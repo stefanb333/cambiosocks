@@ -8,8 +8,9 @@
 .hh-chero {
   display: flex;
   flex-direction: column;
-  background: var(--color-primary);
-  color: var(--color-white);
+  /* --panel-*: boja kolekcije iz CMS-a (lib/panel-color.ts) */
+  background: var(--panel-bg, var(--color-primary));
+  color: var(--panel-fg, var(--color-white));
 }
 
 .hh-chero__content {
@@ -45,7 +46,7 @@
 .hh-chero__media {
   position: relative;
   aspect-ratio: 3 / 2;
-  background: var(--color-primary-dark);
+  background: var(--panel-bg, var(--color-primary-dark));
 }
 
 .hh-chero__media img {

@@ -1,4 +1,5 @@
 import { linkFields } from '@/fields/link'
+import { panelColorField } from '@/fields/panelColor'
 import type { Block } from 'payload'
 
 /** Gradivni blokovi za statične stranice (O nama, Kontakt, FAQ, Dostava, Uslovi...). */
@@ -46,6 +47,7 @@ export const StoryBlock: Block = {
         { label: 'Plava', value: 'blue' },
       ],
     },
+    panelColorField('bandColor', 'boja izabrana u polju "Pozadina"'),
     { name: 'heading', label: 'Naslov', type: 'text', required: true },
     { name: 'lead', label: 'Uvodna rečenica', type: 'textarea' },
     { name: 'text', label: 'Tekst', type: 'textarea' },

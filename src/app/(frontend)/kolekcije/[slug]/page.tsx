@@ -151,6 +151,7 @@ export default async function CollectionPage({ params }: Props) {
           title={collection.title}
           text={collection.heroText}
           image={collection.image as Media | null}
+          color={collection.heroColor}
         />
         <section aria-label="Proizvodi">
           <Suspense fallback={<HappyCatalog {...catalog} />}>

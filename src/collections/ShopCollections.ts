@@ -1,4 +1,5 @@
 import { anyone, staffOnly } from '@/access'
+import { panelColorField } from '@/fields/panelColor'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
 import { revalidate } from '@/hooks/revalidate'
@@ -55,6 +56,7 @@ export const ShopCollections: CollectionConfig = {
               },
             },
             { name: 'heroText', label: 'Tekst u zaglavlju', type: 'textarea' },
+            panelColorField('heroColor', 'Cambio plava'),
             {
               name: 'listHeading',
               label: 'Naslov iznad proizvoda',
