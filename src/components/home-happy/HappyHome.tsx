@@ -6,6 +6,7 @@ import type { HomePage, Media, Post } from '@/payload-types'
 import type { ListingProduct } from '@/lib/catalog/listing-shared'
 import { CmsImage } from '@/components/ui/CmsImage'
 import { mediaSrc } from '@/lib/media'
+import { panelStyle } from '@/lib/panel-color'
 import { HappyButton, type HappyButtonTone } from './HappyButton'
 import { HappyNewsletterForm } from './HappyNewsletterForm'
 import { HappyProductCard } from './HappyProductCard'
@@ -99,6 +100,7 @@ export async function HappyHome() {
             title={colB.heroHeading || colB.title}
             text={colB.heroText}
             cta={{ label: collectionCta, url: `/kolekcije/${colB.slug}` }}
+            color={colB.heroColor}
           />
           <ProductGrid
             id={`kolekcija-${colB.slug}`}
@@ -344,7 +346,12 @@ function ImageBlock({
       {hasBand ? (
         <div
           className="hh-image__band"
-          style={{ '--image-band': safeColor(color, '#0462cd') } as React.CSSProperties}
+          style={
+            {
+              '--image-band': safeColor(color, '#0462cd'),
+              ...panelStyle(color),
+            } as React.CSSProperties
+          }
         >
           {title ? <h2 className="hh-image__title">{title}</h2> : null}
           {text ? <p className="hh-image__text">{text}</p> : null}

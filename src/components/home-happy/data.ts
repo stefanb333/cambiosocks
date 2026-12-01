@@ -29,14 +29,21 @@ const getMenuCollectionsWithImages = unstable_cache(
       sort: 'menuOrder',
       depth: 1,
       limit: 20,
-      select: { title: true, slug: true, image: true, heroHeading: true, heroText: true },
+      select: {
+        title: true,
+        slug: true,
+        image: true,
+        heroHeading: true,
+        heroText: true,
+        heroColor: true,
+      },
     })
     return docs as Pick<
       ShopCollection,
-      'id' | 'title' | 'slug' | 'image' | 'heroHeading' | 'heroText'
+      'id' | 'title' | 'slug' | 'image' | 'heroHeading' | 'heroText' | 'heroColor'
     >[]
   },
-  ['happy-home-menu-collections'],
+  ['happy-home-menu-collections-v2'],
   { tags: ['navigation', 'collections', 'media'] },
 )
 
@@ -46,6 +53,7 @@ export type CollectionBlock = {
   image: Media | null
   heroHeading: string | null
   heroText: string | null
+  heroColor: string | null
   products: ListingProduct[]
 }
 
@@ -122,6 +130,7 @@ export async function getHappyHomeData(): Promise<HappyHomeData> {
         image: asMedia(c.image),
         heroHeading: c.heroHeading ?? null,
         heroText: c.heroText ?? null,
+        heroColor: c.heroColor ?? null,
         products: (() => {
           const own = full ? productsInCollection(all, full) : []
           return fillTo(own, all, collectionGender(own))
