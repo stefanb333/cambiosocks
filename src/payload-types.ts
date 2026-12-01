@@ -429,6 +429,10 @@ export interface ShopCollection {
    */
   image?: (number | null) | Media;
   /**
+   * Samo za sekciju kolekcije na početnoj (trenutno Sportske čarape). Prazno = koristi se "Slika".
+   */
+  homeImage?: (number | null) | Media;
+  /**
    * Npr. "Jednostavne čarape, jasne linije." Ako ostane prazno, koristi se naziv.
    */
   heroHeading?: string | null;
@@ -1176,6 +1180,7 @@ export interface ShopCollectionsSelect<T extends boolean = true> {
   title?: T;
   description?: T;
   image?: T;
+  homeImage?: T;
   heroHeading?: T;
   heroText?: T;
   heroColor?: T;
