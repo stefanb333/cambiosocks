@@ -1,7 +1,5 @@
 import Link from 'next/link'
-import { WordReveal } from '@/components/motion/WordReveal'
 import { getFooter, getShopInfo } from '@/lib/data'
-import { FooterNewsletter } from './FooterNewsletter'
 import { SocialIcon } from './SiteExtras'
 import { socialLinks } from './social-links'
 
@@ -21,7 +19,7 @@ export async function Footer() {
 
   const groups = (footer.groups ?? []).map((group) => ({
     ...group,
-    // Instagram i Facebook su sada ikonice ispod newslettera, pa ih nema u koloni "Kontakt"
+    // Instagram i Facebook su sada ikonice u footeru, pa ih nema u koloni "Kontakt"
     links: (group.links ?? []).filter(
       (link) => link.url !== '/blog#uskoro' && !/^(instagram|facebook)\b/i.test(link.label),
     ),
@@ -35,28 +33,8 @@ export async function Footer() {
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-[var(--gutter-footer)] pt-12 lg:gap-12 lg:pt-[72px]">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex w-full flex-col gap-8 lg:w-[540px]">
-            <img
-              loading="lazy"
-              src="/figma/logo-mark-white.svg"
-              alt="Cambio"
-              width={99}
-              height={36.2}
-              className="h-[36.2px] w-[99px]"
-            />
-            <WordReveal
-              text={footer.heading}
-              className="font-display text-[length:var(--fs-footer-heading)] leading-[1.1] font-bold tracking-[-0.02em] text-white"
-            />
-            <FooterNewsletter
-              placeholder={footer.emailPlaceholder || 'Vaša e-mail adresa'}
-              buttonLabel={footer.buttonLabel || 'Prijavi se'}
-            />
-            {footer.newsletterNote ? (
-              <p className="font-display text-[12px] leading-[1.45] text-neutral-400 lg:text-[11px] lg:leading-[1.4]">
-                {footer.newsletterNote}
-              </p>
-            ) : null}
-            {/* Društvene mreže ispod newslettera; adrese iz Podešavanja prodavnice */}
+            {/* Newsletter je samo u plavoj sekciji iznad footera; ovde su društvene mreže */}
+            {/* (adrese iz Podešavanja prodavnice) */}
             <ul aria-label="Društvene mreže" className="flex flex-wrap gap-3">
               {socialLinks(shop).map((s) => (
                 <li key={s.icon}>
