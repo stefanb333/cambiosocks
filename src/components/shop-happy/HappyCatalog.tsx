@@ -38,6 +38,8 @@ type Props = {
   defaultSort: SortKey
   links: CatalogLink[]
   promo: CatalogPromo | null
+  /** Poruka za kolekciju bez proizvoda; tada nema trake sa filterom ni broja proizvoda. */
+  emptyText?: string
 }
 
 /**
@@ -91,6 +93,17 @@ export function HappyCatalog({
   }
 
   const promoAt = props.promo && view === 'default' && visible.length > 4 ? 4 : -1
+
+  if (props.emptyText) {
+    return (
+      <div className="hh-empty hh-empty--soon">
+        <h2 className="hh-h5 hh-upper">{props.emptyText}</h2>
+        <HappyButton href="/kolekcije/sve" tone="black">
+          Pogledaj sve čarape
+        </HappyButton>
+      </div>
+    )
+  }
 
   return (
     <>
