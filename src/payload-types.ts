@@ -433,6 +433,10 @@ export interface ShopCollection {
    */
   heroHeading?: string | null;
   heroText?: string | null;
+  /**
+   * Heks boja, npr. #c8102e (crvena), #1d5c3f (zelena), #fae800 (žuta) ili #000000 (crna). Prazno = Cambio plava. Tekst je sam beo ili crn, da se dobro čita.
+   */
+  heroColor?: string | null;
   listHeading?: string | null;
   banner?: {
     /**
@@ -722,6 +726,10 @@ export interface Page {
           }
         | {
             theme?: ('light' | 'blue') | null;
+            /**
+             * Heks boja, npr. #c8102e (crvena), #1d5c3f (zelena), #fae800 (žuta) ili #000000 (crna). Prazno = boja izabrana u polju "Pozadina". Tekst je sam beo ili crn, da se dobro čita.
+             */
+            bandColor?: string | null;
             heading: string;
             lead?: string | null;
             text?: string | null;
@@ -1170,6 +1178,7 @@ export interface ShopCollectionsSelect<T extends boolean = true> {
   image?: T;
   heroHeading?: T;
   heroText?: T;
+  heroColor?: T;
   listHeading?: T;
   banner?:
     | T
@@ -1384,6 +1393,7 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               theme?: T;
+              bandColor?: T;
               heading?: T;
               lead?: T;
               text?: T;

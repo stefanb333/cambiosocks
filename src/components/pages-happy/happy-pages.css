@@ -141,6 +141,12 @@
   color: var(--color-white);
 }
 
+/* Boja upisana u CMS-u ima prednost nad izabranom pozadinom */
+.hh-row__content[style] {
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+}
+
 .hh-row__title {
   max-width: 672px;
   text-transform: uppercase;

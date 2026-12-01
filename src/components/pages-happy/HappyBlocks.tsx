@@ -5,6 +5,7 @@ import { ContactForm } from '@/components/blocks/ContactForm'
 import { HappyButton } from '@/components/home-happy/HappyButton'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { CmsImage } from '@/components/ui/CmsImage'
+import { panelStyle } from '@/lib/panel-color'
 import { faqSchema, jsonLdGraph } from '@/lib/seo'
 
 type Block = NonNullable<Page['layout']>[number]
@@ -101,7 +102,10 @@ function Story({ block, reverse }: { block: Of<'story'>; reverse: boolean }) {
             />
           ) : null}
         </div>
-        <div className={`hh-row__content ${blue ? 'hh-row__content--blue' : ''}`}>
+        <div
+          className={`hh-row__content ${blue ? 'hh-row__content--blue' : ''}`}
+          style={panelStyle(block.bandColor)}
+        >
           <h2 id={`hh-row-${block.id}`} className="hh-h5 hh-row__title">
             {block.heading}
           </h2>
