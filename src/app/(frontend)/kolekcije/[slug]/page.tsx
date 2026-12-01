@@ -119,6 +119,7 @@ export default async function CollectionPage({ params }: Props) {
     defaultSort: ((collection.defaultSort as SortKey) || 'featured') as SortKey,
     links,
     promo,
+    emptyText: products.length ? undefined : `${collection.title} ubrzo stiže.`,
   }
 
   const jsonLd = jsonLdGraph(
