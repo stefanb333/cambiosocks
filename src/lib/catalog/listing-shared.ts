@@ -60,7 +60,8 @@ export const LENGTH_OPTIONS = [
 export function sockLength(p: Pick<ListingProduct, 'title' | 'tags' | 'productType'>): string {
   const t = `${p.title} ${p.tags.join(' ')}`.toLowerCase()
   if (/nazuvic|stopalic|sneaker|no.?show/.test(t)) return 'nazuvice'
-  if (/3\/4|tri\s*četvrt|dokolen|visoke/.test(t)) return '3-4'
+  // I tag "3-4" znači 3/4, i kada oznake nema u nazivu
+  if (/3[/-]4(?!\d)|tri\s*četvrt|dokolen|visoke/.test(t)) return '3-4'
   if (/sport/.test(t) || p.productType === 'sport') return 'sport'
   return 'regularne'
 }
