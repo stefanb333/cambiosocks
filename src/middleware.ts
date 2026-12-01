@@ -13,6 +13,7 @@ function isOpen(path: string): boolean {
     path.startsWith('/admin') ||
     path.startsWith('/api') ||
     path.startsWith('/figma') ||
+    path.startsWith('/preloader') || // slike uvodnog ekrana
     path.startsWith('/google') || // verifikacija za Google Search Console
     path === '/favicon.ico' ||
     path === '/robots.txt' ||
