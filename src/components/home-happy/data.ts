@@ -33,6 +33,7 @@ const getMenuCollectionsWithImages = unstable_cache(
         title: true,
         slug: true,
         image: true,
+        homeImage: true,
         heroHeading: true,
         heroText: true,
         heroColor: true,
@@ -40,10 +41,10 @@ const getMenuCollectionsWithImages = unstable_cache(
     })
     return docs as Pick<
       ShopCollection,
-      'id' | 'title' | 'slug' | 'image' | 'heroHeading' | 'heroText' | 'heroColor'
+      'id' | 'title' | 'slug' | 'image' | 'homeImage' | 'heroHeading' | 'heroText' | 'heroColor'
     >[]
   },
-  ['happy-home-menu-collections-v2'],
+  ['happy-home-menu-collections-v3'],
   { tags: ['navigation', 'collections', 'media'] },
 )
 
@@ -51,6 +52,8 @@ export type CollectionBlock = {
   title: string
   slug: string
   image: Media | null
+  /** Posebna slika za sekciju na početnoj; ako je nema, koristi se `image`. */
+  homeImage: Media | null
   heroHeading: string | null
   heroText: string | null
   heroColor: string | null
@@ -128,6 +131,7 @@ export async function getHappyHomeData(): Promise<HappyHomeData> {
         title: c.title,
         slug: c.slug ?? '',
         image: asMedia(c.image),
+        homeImage: asMedia(c.homeImage),
         heroHeading: c.heroHeading ?? null,
         heroText: c.heroText ?? null,
         heroColor: c.heroColor ?? null,

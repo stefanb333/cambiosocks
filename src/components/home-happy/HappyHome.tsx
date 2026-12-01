@@ -36,6 +36,8 @@ import './happy-home.css'
 export async function HappyHome() {
   const { home, rating, collections, featured, posts } = await getHappyHomeData()
   const [colA, colB] = collections
+  // Sekcija sportskih čarapa ispod izdvojenih proizvoda (slika, tekst i boja iz kolekcije)
+  const sport = collections.find((c) => c.slug === 'sport-i-aktivne')
   const collectionCta = home.categories?.cards?.[0]?.cta?.label || 'Pogledaj kolekciju'
 
   return (
@@ -69,6 +71,24 @@ export async function HappyHome() {
         }
         tone="red-dark"
       />
+      {sport ? (
+        <>
+          <ImageBlock
+            image={sport.homeImage ?? sport.image}
+            title={sport.heroHeading || sport.title}
+            text={sport.heroText}
+            cta={{ label: collectionCta, url: `/kolekcije/${sport.slug}` }}
+            color={sport.heroColor}
+          />
+          <ProductGrid
+            id={`kolekcija-${sport.slug}`}
+            title={sport.title}
+            products={sport.products}
+            cta={null}
+            tone="black"
+          />
+        </>
+      ) : null}
       <ImageBlock
         image={home.ctaBanner?.image as Media | null}
         title={[home.ctaBanner?.headingLine1, home.ctaBanner?.headingLine2]

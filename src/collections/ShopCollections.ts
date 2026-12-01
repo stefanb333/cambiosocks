@@ -47,6 +47,16 @@ export const ShopCollections: CollectionConfig = {
               admin: { description: 'Slika u zaglavlju kolekcije i na kartici kategorije.' },
             },
             {
+              name: 'homeImage',
+              label: 'Slika na početnoj',
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description:
+                  'Samo za sekciju kolekcije na početnoj (trenutno Sportske čarape). Prazno = koristi se "Slika".',
+              },
+            },
+            {
               name: 'heroHeading',
               label: 'Naslov u zaglavlju',
               type: 'text',
