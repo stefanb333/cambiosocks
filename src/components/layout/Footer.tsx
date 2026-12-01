@@ -21,7 +21,10 @@ export async function Footer() {
 
   const groups = (footer.groups ?? []).map((group) => ({
     ...group,
-    links: (group.links ?? []).filter((link) => link.url !== '/blog#uskoro'),
+    // Instagram i Facebook su sada ikonice ispod newslettera, pa ih nema u koloni "Kontakt"
+    links: (group.links ?? []).filter(
+      (link) => link.url !== '/blog#uskoro' && !/^(instagram|facebook)\b/i.test(link.label),
+    ),
   }))
 
   return (
@@ -61,10 +64,11 @@ export async function Footer() {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-600 px-4 font-display text-[14px] font-medium text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+                    aria-label={s.label}
+                    title={s.label}
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-neutral-600 text-white transition-colors hover:border-white hover:bg-white hover:text-black"
                   >
                     <SocialIcon name={s.icon} />
-                    {s.label}
                   </a>
                 </li>
               ))}
