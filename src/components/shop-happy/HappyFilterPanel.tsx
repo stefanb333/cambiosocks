@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { pluralProizvod, type Filters } from '@/lib/catalog/listing-shared'
 import { formatPrice } from '@/lib/money'
@@ -18,6 +18,7 @@ export function HappyFilterPanel({
   index,
   selected,
   onClose,
+  onNavigate,
 }: {
   facets: {
     sizes: string[]
@@ -30,8 +31,8 @@ export function HappyFilterPanel({
   index: FacetRow[]
   selected: Filters
   onClose: () => void
+  onNavigate: (href: string) => void
 }) {
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [sizes, setSizes] = useState(selected.sizes)
@@ -73,7 +74,7 @@ export function HappyFilterPanel({
     params.delete('strana')
     const qs = params.toString()
     onClose()
-    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+    onNavigate(qs ? `${pathname}?${qs}` : pathname)
   }
 
   const clear = () => {

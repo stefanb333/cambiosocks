@@ -46,7 +46,22 @@ type Props = {
  * (iste kartice kao na početnoj), promo kartica preko 2 kolone posle prvog reda, "Učitaj još".
  * Filteri, sortiranje i broj prikazanih su u adresi (?velicina=..&sort=..&strana=2), kao i ranije.
  */
-export function HappyCatalog({ query = {}, ...props }: Props & { query?: Record<string, string> }) {
+export function HappyCatalog({
+  query = {},
+  fromUrl = false,
+  ...props
+}: Props & {
+  query?: Record<string, string>
+  /** Parametri se čitaju iz adrese u pregledaču (kolekcije), pa promena ne traži server */
+  fromUrl?: boolean
+}) {
+  const router = useRouter()
+  // Kolekcije: samo se menja adresa (Next.js je osluškuje). router.push je i sa scroll: false
+  // vraćao stranicu na vrh posle "Učitaj još". Pretraga filtrira na serveru, pa tamo ostaje.
+  const go = (href: string) => {
+    if (fromUrl) window.history.pushState(null, '', href)
+    else router.push(href, { scroll: false })
+  }
   const { slug, products } = props
   const base = props.basePath ?? `/kolekcije/${slug}`
   const { filters, sort, page } = parseFilters(query)
@@ -96,6 +111,7 @@ export function HappyCatalog({ query = {}, ...props }: Props & { query?: Record<
           <SortMenu
             current={activeSort}
             hrefFor={(s) => hrefWith({ sort: s === props.defaultSort ? null : s, strana: null })}
+            onNavigate={go}
           />
           <span className="hh-tool__sep" aria-hidden />
           <ViewMenu view={view} onChange={setView} />
@@ -148,7 +164,7 @@ export function HappyCatalog({ query = {}, ...props }: Props & { query?: Record<
           <p>
             Prikazano {shown} od {pluralProizvod(filtered.length)}.
           </p>
-          <LoadMore href={hrefWith({ strana: String(page + 1) })} />
+          <LoadMore href={hrefWith({ strana: String(page + 1) })} onNavigate={go} />
         </div>
       ) : null}
 
@@ -165,6 +181,7 @@ export function HappyCatalog({ query = {}, ...props }: Props & { query?: Record<
               facets={facetOptions(products)}
               index={facetIndex(products)}
               selected={filters}
+              onNavigate={go}
               onClose={() => setFilterOpen(false)}
             />
           </div>
@@ -217,8 +234,7 @@ function Cell({
   )
 }
 
-function LoadMore({ href }: { href: string }) {
-  const router = useRouter()
+function LoadMore({ href, onNavigate }: { href: string; onNavigate: (href: string) => void }) {
   return (
     <a
       href={href}
@@ -226,7 +242,7 @@ function LoadMore({ href }: { href: string }) {
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
         e.preventDefault()
-        router.push(href, { scroll: false })
+        onNavigate(href)
       }}
     >
       Učitaj još proizvoda
@@ -259,9 +275,16 @@ function useDismiss(open: boolean, close: () => void) {
   return ref
 }
 
-function SortMenu({ current, hrefFor }: { current: SortKey; hrefFor: (s: SortKey) => string }) {
+function SortMenu({
+  current,
+  hrefFor,
+  onNavigate,
+}: {
+  current: SortKey
+  hrefFor: (s: SortKey) => string
+  onNavigate: (href: string) => void
+}) {
   const [open, setOpen] = useState(false)
-  const router = useRouter()
   const ref = useDismiss(open, () => setOpen(false))
   return (
     <div className="hh-tool-wrap" ref={ref}>
@@ -286,7 +309,7 @@ function SortMenu({ current, hrefFor }: { current: SortKey; hrefFor: (s: SortKey
               aria-checked={key === current}
               onClick={() => {
                 setOpen(false)
-                router.push(hrefFor(key), { scroll: false })
+                onNavigate(hrefFor(key))
               }}
             >
               {SORTS[key]}
@@ -350,7 +373,9 @@ function ViewMenu({
 export function HappyCatalogFromUrl(props: Props) {
   const params = useSearchParams()
   const pathname = usePathname()
-  return <HappyCatalog key={pathname} {...props} query={Object.fromEntries(params.entries())} />
+  return (
+    <HappyCatalog key={pathname} {...props} fromUrl query={Object.fromEntries(params.entries())} />
+  )
 }
 
 function FilterIcon() {
