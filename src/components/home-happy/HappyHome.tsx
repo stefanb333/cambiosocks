@@ -34,7 +34,7 @@ import './happy-home.css'
  *             newsletter (350)              -> Početna > Newsletter
  */
 export async function HappyHome() {
-  const { home, rating, collections, featured, posts } = await getHappyHomeData()
+  const { home, rating, collections, posts } = await getHappyHomeData()
   const [colA, colB] = collections
   // Sekcija sportskih čarapa ispod izdvojenih proizvoda (slika, tekst i boja iz kolekcije)
   const sport = collections.find((c) => c.slug === 'sport-i-aktivne')
@@ -60,17 +60,6 @@ export async function HappyHome() {
       <NyShowcase data={home.showcase} />
       <NyCards data={home.giftCards} />
       <NyBand data={home.promoBand} />
-      <ProductGrid
-        id="izdvojeno"
-        title={home.featured?.heading}
-        products={featured}
-        cta={
-          home.ctaBanner?.cta?.url
-            ? { label: home.ctaBanner.cta.label || collectionCta, url: home.ctaBanner.cta.url }
-            : null
-        }
-        tone="red-dark"
-      />
       {sport ? (
         <>
           <ImageBlock
