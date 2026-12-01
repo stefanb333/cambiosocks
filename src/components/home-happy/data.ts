@@ -137,7 +137,10 @@ export async function getHappyHomeData(): Promise<HappyHomeData> {
         heroColor: c.heroColor ?? null,
         products: (() => {
           const own = full ? productsInCollection(all, full) : []
-          return fillTo(own, all, collectionGender(own))
+          // Ručno birane kolekcije prikazuju samo izabrane proizvode, bez dopune iz kataloga
+          return full?.type === 'manual'
+            ? own.slice(0, GRID)
+            : fillTo(own, all, collectionGender(own))
         })(),
       }
     }),
