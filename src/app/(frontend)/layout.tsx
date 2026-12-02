@@ -142,6 +142,7 @@ export default async function FrontendLayout({
             successText={popup.successText || ''}
             copyLabel={popup.copyLabel || 'Kopiraj kod'}
             closeLabel={popup.closeLabel || 'Nastavi kupovinu'}
+            tabLabel={popup.tabLabel || 'Ostvari 10% popusta'}
           />
         ) : null}
         <MotionProvider />

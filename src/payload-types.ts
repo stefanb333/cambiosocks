@@ -2052,6 +2052,10 @@ export interface NewsletterPopup {
    */
   repeatAfterDays?: number | null;
   /**
+   * Ko zatvori popup, u donjem levom uglu ostaje mali prozorčić sa ovim tekstom; klik ga ponovo otvara.
+   */
+  tabLabel?: string | null;
+  /**
    * Kod koji se prikazuje u 3. koraku. Mora da postoji u Prodaja -> Popusti, inače u korpi neće raditi.
    */
   code?: string | null;
@@ -2366,6 +2370,7 @@ export interface NewsletterPopupSelect<T extends boolean = true> {
   panelColor?: T;
   delaySeconds?: T;
   repeatAfterDays?: T;
+  tabLabel?: T;
   code?: T;
   heading?: T;
   text?: T;

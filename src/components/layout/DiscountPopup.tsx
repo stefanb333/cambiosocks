@@ -29,6 +29,8 @@ export type DiscountPopupProps = {
   successText: string
   copyLabel: string
   closeLabel: string
+  /** Tekst malog prozorčića u uglu koji ostaje posle zatvaranja popupa */
+  tabLabel: string
 }
 
 const STORAGE_KEY = 'cambio-discount-popup'
@@ -64,6 +66,8 @@ export function DiscountPopup(props: DiscountPopupProps) {
   const hidden = HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))
   const [open, setOpen] = useState(false)
   const [formStep, setFormStep] = useState(false)
+  // Mali prozorčić u uglu: vidi se kad je popup zatvoren, a popust još nije preuzet
+  const [pill, setPill] = useState(false)
   const [state, action, pending] = useActionState(claimPopupDiscount, initial)
   const [copied, setCopied] = useState(false)
   // Polja su kontrolisana: posle greške React ne briše ono što je posetilac već upisao
@@ -86,7 +90,11 @@ export function DiscountPopup(props: DiscountPopupProps) {
     if (hidden) return
     const saved = read()
     if (saved.claimed) return
-    if (saved.closedAt && Date.now() - saved.closedAt < props.repeatAfterDays * DAY) return
+    if (saved.closedAt && Date.now() - saved.closedAt < props.repeatAfterDays * DAY) {
+      // localStorage se čita tek u pregledaču, pa se prozorčić uključuje u povratnom pozivu
+      const t = setTimeout(() => setPill(true), 0)
+      return () => clearTimeout(t)
+    }
     let timer: ReturnType<typeof setTimeout> | undefined
     let poll: ReturnType<typeof setInterval> | undefined
     const start = () => {
@@ -116,12 +124,17 @@ export function DiscountPopup(props: DiscountPopupProps) {
   }, [hidden, props.delaySeconds, props.repeatAfterDays])
 
   useEffect(() => {
-    if (state.status === 'success') write({ claimed: true })
+    if (state.status === 'success') {
+      write({ claimed: true })
+    }
   }, [state.status])
 
   const close = useCallback(() => {
     setOpen(false)
-    if (state.status !== 'success') write({ closedAt: Date.now() })
+    if (state.status !== 'success') {
+      write({ closedAt: Date.now() })
+      setPill(true)
+    }
     returnFocus.current?.focus?.()
   }, [state.status])
 
@@ -178,7 +191,24 @@ export function DiscountPopup(props: DiscountPopupProps) {
     }
   }
 
-  if (!open || hidden) return null
+  if (hidden) return null
+  if (!open) {
+    return pill && state.status !== 'success' ? (
+      <button
+        type="button"
+        className="dp-tab"
+        onClick={(e) => {
+          returnFocus.current = e.currentTarget
+          setOpen(true)
+        }}
+      >
+        <span className="dp-tab__icon" aria-hidden>
+          %
+        </span>
+        {props.tabLabel}
+      </button>
+    ) : null
+  }
 
   const heading = step === 1 ? props.heading : step === 2 ? props.formHeading : props.successHeading
   const text = step === 1 ? props.text : step === 2 ? props.formText : props.successText

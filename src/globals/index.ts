@@ -794,6 +794,16 @@ export const NewsletterPopup: GlobalConfig = {
               ],
             },
             {
+              name: 'tabLabel',
+              label: 'Tekst malog prozorčića',
+              type: 'text',
+              defaultValue: 'Ostvari 10% popusta',
+              admin: {
+                description:
+                  'Ko zatvori popup, u donjem levom uglu ostaje mali prozorčić sa ovim tekstom; klik ga ponovo otvara.',
+              },
+            },
+            {
               name: 'code',
               label: 'Kod za popust',
               type: 'text',
