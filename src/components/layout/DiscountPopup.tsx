@@ -290,7 +290,7 @@ export function DiscountPopup(props: DiscountPopupProps) {
               </div>
               <input
                 type="text"
-                name="company"
+                name="hp_check"
                 tabIndex={-1}
                 autoComplete="off"
                 aria-hidden
