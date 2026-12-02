@@ -1,14 +1,17 @@
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { CartProvider } from '@/components/cart/CartProvider'
+import { DiscountPopup } from '@/components/layout/DiscountPopup'
 import { Footer } from '@/components/layout/Footer'
 import { PreviewGuard } from '@/components/layout/PreviewGuard'
 import { MotionProvider, motionBootScript } from '@/components/motion/MotionProvider'
 import { preloaderBootScript } from '@/components/preloader/boot'
 import { Preloader } from '@/components/preloader/Preloader'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { CmsImage } from '@/components/ui/CmsImage'
 import { RowImageLoader } from '@/components/ui/RowImageLoader'
-import { getShopInfo } from '@/lib/data'
+import { getNewsletterPopup, getShopInfo } from '@/lib/data'
+import { panelStyle } from '@/lib/panel-color'
 import { jsonLdGraph, organizationSchema, SITE_URL, websiteSchema } from '@/lib/seo'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
@@ -82,7 +85,7 @@ export default async function FrontendLayout({
   children: ReactNode
   modal?: ReactNode
 }) {
-  const shop = await getShopInfo()
+  const [shop, popup] = await Promise.all([getShopInfo(), getNewsletterPopup()])
   // Profili na mrežama (Podešavanja prodavnice) povezuju sajt sa brendom u Google Knowledge Graph-u.
   const sameAs = [shop.instagram, shop.facebook].filter((u) => u.startsWith('http'))
   return (
@@ -114,6 +117,33 @@ export default async function FrontendLayout({
           {modal}
           <CartDrawer />
         </CartProvider>
+        {/* Popup sa popustom u 3 koraka; sve iz CMS-a (Sajt -> Popup sa popustom) */}
+        {popup.enabled !== false && popup.code ? (
+          <DiscountPopup
+            image={
+              typeof popup.image === 'object' && popup.image ? (
+                <CmsImage media={popup.image} alt="" fill sizes="(min-width: 760px) 430px, 440px" />
+              ) : null
+            }
+            panelStyle={panelStyle(popup.panelColor)}
+            delaySeconds={popup.delaySeconds ?? 8}
+            repeatAfterDays={popup.repeatAfterDays ?? 7}
+            heading={popup.heading || 'Hoćeš 10% popusta?'}
+            text={popup.text || ''}
+            buttonLabel={popup.buttonLabel || 'Želim popust'}
+            formHeading={popup.formHeading || 'Još samo malo'}
+            formText={popup.formText || ''}
+            firstNameLabel={popup.firstNameLabel || 'Ime'}
+            lastNameLabel={popup.lastNameLabel || 'Prezime'}
+            emailLabel={popup.emailLabel || 'E-mail adresa'}
+            submitLabel={popup.submitLabel || 'Pošalji'}
+            consentText={popup.consentText || ''}
+            successHeading={popup.successHeading || 'Tvoj kod za popust'}
+            successText={popup.successText || ''}
+            copyLabel={popup.copyLabel || 'Kopiraj kod'}
+            closeLabel={popup.closeLabel || 'Nastavi kupovinu'}
+          />
+        ) : null}
         <MotionProvider />
         <RowImageLoader />
         {/* Samo statični pregled (out folder): forme bez servera su isključene */}
