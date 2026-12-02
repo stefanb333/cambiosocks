@@ -17,6 +17,17 @@ function withGiftSet(items: NavItem[]): NavItem[] {
   return [...items.slice(0, at), GIFT_SET, ...items.slice(at)]
 }
 
+/** Klik na logo kad je već otvorena početna: Next tada ne vraća na vrh (posebno na telefonu), pa se skroluje ručno. */
+function homeClick(onDone?: () => void) {
+  return (e: React.MouseEvent) => {
+    onDone?.()
+    if (window.location.pathname === '/') {
+      e.preventDefault()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+}
+
 type Props = {
   variant: 'overlay' | 'solid'
   items: NavItem[]
@@ -109,7 +120,12 @@ function DesktopNav({ items, socials }: { items: NavItem[]; socials: SocialLink[
     <nav aria-label="Glavna navigacija" className="relative">
       <ul className="flex items-center gap-[14px] rounded-[2px] bg-neutral-100 px-[15px] py-1 shadow-md">
         <li>
-          <Link href="/" aria-label="Cambio, početna" className="flex h-[45px] items-center px-3">
+          <Link
+            href="/"
+            aria-label="Cambio, početna"
+            className="flex h-[45px] items-center px-3"
+            onClick={homeClick()}
+          >
             <img
               src="/figma/logo-mark.svg"
               alt=""
@@ -513,7 +529,12 @@ function MobileBar({
     <div ref={ref} className="relative lg:hidden">
       {/* Kao na originalu: logo, ikonica menija sa lupom (otvara meni sa pretragom), linkovi kolekcija, korpa */}
       <div className={`hs-mbar ${open ? 'rounded-t-[2px]' : 'rounded-[2px] shadow-md'}`}>
-        <Link href="/" aria-label="Cambio, početna" className="hs-mbar__logo">
+        <Link
+          href="/"
+          aria-label="Cambio, početna"
+          className="hs-mbar__logo"
+          onClick={homeClick(onClose)}
+        >
           <img src="/figma/logo-mark.svg" alt="" width={18} height={28} />
         </Link>
         <button
