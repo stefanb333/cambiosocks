@@ -21,6 +21,7 @@ const ALL_TAGS = [
   'global:promo-bar',
   'global:home-page',
   'global:shop-settings',
+  'global:newsletter-popup',
 ]
 
 /**

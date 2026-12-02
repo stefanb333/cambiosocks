@@ -120,6 +120,7 @@ export interface Config {
     'promo-bar': PromoBar;
     'home-page': HomePage;
     'shop-settings': ShopSetting;
+    'newsletter-popup': NewsletterPopup;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -127,6 +128,7 @@ export interface Config {
     'promo-bar': PromoBarSelect<false> | PromoBarSelect<true>;
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'shop-settings': ShopSettingsSelect<false> | ShopSettingsSelect<true>;
+    'newsletter-popup': NewsletterPopupSelect<false> | NewsletterPopupSelect<true>;
   };
   locale: null;
   widgets: {
@@ -664,6 +666,8 @@ export interface Discount {
 export interface Subscriber {
   id: number;
   email: string;
+  firstName?: string | null;
+  lastName?: string | null;
   source?: ('newsletter' | 'notify' | 'checkout') | null;
   /**
    * Za "Obavesti me": naziv proizvoda ili kolekcije.
@@ -1352,6 +1356,8 @@ export interface DiscountsSelect<T extends boolean = true> {
  */
 export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
+  firstName?: T;
+  lastName?: T;
   source?: T;
   interest?: T;
   updatedAt?: T;
@@ -2021,6 +2027,52 @@ export interface ShopSetting {
   createdAt?: string | null;
 }
 /**
+ * Popup u 3 koraka koji se pojavi posetiocima: poziv sa slikom, upis imena i e-mail adrese, pa kod za popust.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-popup".
+ */
+export interface NewsletterPopup {
+  id: number;
+  /**
+   * Isključite da se popup uopšte ne prikazuje.
+   */
+  enabled?: boolean | null;
+  /**
+   * Prikazuje se levo (na telefonu iznad teksta).
+   */
+  image?: (number | null) | Media;
+  /**
+   * Heks boja, npr. #c8102e (crvena), #1d5c3f (zelena), #fae800 (žuta) ili #000000 (crna). Prazno = Cambio plava. Tekst je sam beo ili crn, da se dobro čita.
+   */
+  panelColor?: string | null;
+  delaySeconds?: number | null;
+  /**
+   * Ko zatvori popup, ne vidi ga toliko dana. Ko dobije kod, ne vidi ga više.
+   */
+  repeatAfterDays?: number | null;
+  /**
+   * Kod koji se prikazuje u 3. koraku. Mora da postoji u Prodaja -> Popusti, inače u korpi neće raditi.
+   */
+  code?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  buttonLabel?: string | null;
+  formHeading?: string | null;
+  formText?: string | null;
+  firstNameLabel?: string | null;
+  lastNameLabel?: string | null;
+  emailLabel?: string | null;
+  submitLabel?: string | null;
+  consentText?: string | null;
+  successHeading?: string | null;
+  successText?: string | null;
+  copyLabel?: string | null;
+  closeLabel?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -2300,6 +2352,35 @@ export interface ShopSettingsSelect<T extends boolean = true> {
   defaultCare?: T;
   shippingInfo?: T;
   lowStockThreshold?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-popup_select".
+ */
+export interface NewsletterPopupSelect<T extends boolean = true> {
+  enabled?: T;
+  image?: T;
+  panelColor?: T;
+  delaySeconds?: T;
+  repeatAfterDays?: T;
+  code?: T;
+  heading?: T;
+  text?: T;
+  buttonLabel?: T;
+  formHeading?: T;
+  formText?: T;
+  firstNameLabel?: T;
+  lastNameLabel?: T;
+  emailLabel?: T;
+  submitLabel?: T;
+  consentText?: T;
+  successHeading?: T;
+  successText?: T;
+  copyLabel?: T;
+  closeLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

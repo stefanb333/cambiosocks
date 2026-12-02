@@ -20,6 +20,13 @@ export const Subscribers: CollectionConfig = {
   fields: [
     { name: 'email', label: 'Email', type: 'email', required: true, index: true },
     {
+      type: 'row',
+      fields: [
+        { name: 'firstName', label: 'Ime', type: 'text', admin: { width: '50%' } },
+        { name: 'lastName', label: 'Prezime', type: 'text', admin: { width: '50%' } },
+      ],
+    },
+    {
       name: 'source',
       label: 'Izvor',
       type: 'select',

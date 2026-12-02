@@ -374,10 +374,30 @@
 }
 
 /* Druga slika (čarape iz kutije) smenjuje prvu na svaku sekundu, sa kratkim prelazom.
-   Bela podloga slike pokriva prvu. Bez animacije ako uređaj traži manje pokreta. */
+   Prva slika se u tom trenutku sama gasi (obrnuta animacija), pa druga slika može da ima
+   providnu pozadinu, a da prva ne ostane vidljiva ispod nje. Bez animacije ako uređaj traži
+   manje pokreta. */
 .hh-pairs__media > .hh-pairs__swap {
   opacity: 0;
   animation: hh-pairs-swap 2s linear infinite;
+}
+
+.hh-pairs__media > .hh-pairs__base {
+  animation: hh-pairs-base 2s linear infinite;
+}
+
+@keyframes hh-pairs-base {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes hh-pairs-swap {
@@ -395,7 +415,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hh-pairs__media > .hh-pairs__swap {
+  .hh-pairs__media > .hh-pairs__swap,
+  .hh-pairs__media > .hh-pairs__base {
     animation: none;
   }
 }
@@ -595,13 +616,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 25px;
-  margin: 10px 0 20px;
+  min-height: 20px;
+  /* Razmaci po Happy Socks (mereno na snimku, od sredine do sredine reda): boje -> naslov 48,5px,
+     naslov -> cena 35,5px, cena -> dostupnost 42px; krug boje 20px */
+  margin: 10px 0 25px;
 }
 
 .hh-swatch {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border: 1px solid var(--hh-swatch-line);
   border-radius: 50%;
 }
@@ -609,7 +632,7 @@
 .hh-pcard__title {
   display: block;
   width: fit-content;
-  margin: 8px 0;
+  margin: 0 0 10px;
   font: var(--hh-body1);
   font-weight: 600;
 }
@@ -659,6 +682,7 @@
   justify-content: space-between;
   align-items: flex-end;
   width: 100%;
+  margin-top: 21px;
 }
 
 .hh-badge {
@@ -679,9 +703,11 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  /* Dugme ne širi red sa dostupnošću (donja ivica uz red), pa je razmak cena -> dostupnost
+     isti kao na Happy Socks */
+  margin: -16px 0 0 auto;
   padding: 0;
   border: 0;
   cursor: pointer;
@@ -690,16 +716,20 @@
   background: var(--color-yellow); /* korpa: žuta (zahtev klijenta) */
   transition:
     opacity 0.2s ease-in-out,
-    transform 0.2s ease-in-out;
+    transform 0.2s ease-in-out,
+    background-color 0.2s ease-in-out,
+    color 0.2s ease-in-out;
 }
 
+/* Na hover postaje zelena kao na Happy Socks (#00bb53, izmereno na snimku), ikonica ostaje crna */
 .hh-cart:hover {
   transform: scale(1.08);
+  background: #00bb53;
 }
 
 .hh-cart img {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 
 @media (min-width: 1025px) {

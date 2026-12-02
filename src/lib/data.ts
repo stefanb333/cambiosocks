@@ -27,6 +27,12 @@ export const getPromoBar = unstable_cache(
   { tags: ['global:promo-bar'] },
 )
 
+export const getNewsletterPopup = unstable_cache(
+  async () => (await getPayload()).findGlobal({ slug: 'newsletter-popup', depth: 1 }),
+  ['global-newsletter-popup'],
+  { tags: ['global:newsletter-popup', 'media'] },
+)
+
 export const getHomePage = unstable_cache(
   async () => (await getPayload()).findGlobal({ slug: 'home-page', depth: 2 }),
   ['global-home-page'],

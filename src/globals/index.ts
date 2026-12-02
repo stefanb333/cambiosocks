@@ -1,5 +1,6 @@
 import { adminOnly, anyone, isAdmin, staffOnly } from '@/access'
 import { linkFields } from '@/fields/link'
+import { panelColorField } from '@/fields/panelColor'
 import { revalidate } from '@/hooks/revalidate'
 import type { GlobalConfig } from 'payload'
 
@@ -730,4 +731,193 @@ export const ShopSettings: GlobalConfig = {
   hooks: { afterChange: [afterChangeRevalidate('global:shop-settings')] },
 }
 
-export const globals = [Header, Footer, PromoBar, HomePage, ShopSettings]
+/**
+ * Popup sa popustom u 3 koraka: (1) slika i poziv, (2) ime, prezime i e-mail, (3) kod za popust.
+ * Sve što se vidi u popupu uređuje se ovde; kod mora da postoji i u Prodaja -> Popusti.
+ */
+export const NewsletterPopup: GlobalConfig = {
+  slug: 'newsletter-popup',
+  label: 'Popup sa popustom',
+  admin: {
+    group: 'Sajt',
+    description:
+      'Popup u 3 koraka koji se pojavi posetiocima: poziv sa slikom, upis imena i e-mail adrese, pa kod za popust.',
+  },
+  access: { read: anyone, update: staffOnly },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Opšte',
+          fields: [
+            {
+              name: 'enabled',
+              label: 'Prikaži popup',
+              type: 'checkbox',
+              defaultValue: true,
+              admin: { description: 'Isključite da se popup uopšte ne prikazuje.' },
+            },
+            {
+              name: 'image',
+              label: 'Slika',
+              type: 'upload',
+              relationTo: 'media',
+              admin: { description: 'Prikazuje se levo (na telefonu iznad teksta).' },
+            },
+            panelColorField('panelColor', 'Cambio plava'),
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'delaySeconds',
+                  label: 'Pojavljuje se posle (sekundi)',
+                  type: 'number',
+                  min: 0,
+                  max: 120,
+                  defaultValue: 8,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'repeatAfterDays',
+                  label: 'Ponovo prikaži posle (dana)',
+                  type: 'number',
+                  min: 1,
+                  max: 365,
+                  defaultValue: 7,
+                  admin: {
+                    width: '50%',
+                    description:
+                      'Ko zatvori popup, ne vidi ga toliko dana. Ko dobije kod, ne vidi ga više.',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'code',
+              label: 'Kod za popust',
+              type: 'text',
+              defaultValue: 'CMB10%',
+              admin: {
+                description:
+                  'Kod koji se prikazuje u 3. koraku. Mora da postoji u Prodaja -> Popusti, inače u korpi neće raditi.',
+              },
+            },
+          ],
+        },
+        {
+          label: '1. korak',
+          description: 'Slika sa pozivom na prijavu.',
+          fields: [
+            { name: 'heading', label: 'Naslov', type: 'text', defaultValue: 'Hoćeš 10% popusta?' },
+            {
+              name: 'text',
+              label: 'Tekst',
+              type: 'textarea',
+              defaultValue: 'Prijavi se na Cambio novosti i uzmi 10% popusta na prvu porudžbinu.',
+            },
+            {
+              name: 'buttonLabel',
+              label: 'Tekst dugmeta',
+              type: 'text',
+              defaultValue: 'Želim popust',
+            },
+          ],
+        },
+        {
+          label: '2. korak',
+          description: 'Forma sa imenom, prezimenom i e-mail adresom.',
+          fields: [
+            { name: 'formHeading', label: 'Naslov', type: 'text', defaultValue: 'Još samo malo' },
+            {
+              name: 'formText',
+              label: 'Tekst',
+              type: 'textarea',
+              defaultValue: 'Upiši ime, prezime i e-mail adresu, a kod za popust dobijaš odmah.',
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'firstNameLabel',
+                  label: 'Polje: ime',
+                  type: 'text',
+                  defaultValue: 'Ime',
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'lastNameLabel',
+                  label: 'Polje: prezime',
+                  type: 'text',
+                  defaultValue: 'Prezime',
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'emailLabel',
+                  label: 'Polje: e-mail',
+                  type: 'text',
+                  defaultValue: 'E-mail adresa',
+                  admin: { width: '34%' },
+                },
+              ],
+            },
+            {
+              name: 'submitLabel',
+              label: 'Tekst dugmeta',
+              type: 'text',
+              defaultValue: 'Pošalji',
+            },
+            {
+              name: 'consentText',
+              label: 'Napomena ispod forme',
+              type: 'textarea',
+              defaultValue:
+                'Prijavom pristaješ da ti šaljemo Cambio novosti i ponude. Odjaviti se možeš u bilo kom trenutku.',
+            },
+          ],
+        },
+        {
+          label: '3. korak',
+          description: 'Prikaz koda za popust.',
+          fields: [
+            {
+              name: 'successHeading',
+              label: 'Naslov',
+              type: 'text',
+              defaultValue: 'Tvoj kod za popust',
+            },
+            {
+              name: 'successText',
+              label: 'Tekst',
+              type: 'textarea',
+              defaultValue:
+                'Unesi kod u korpi pri plaćanju i dobijaš 10% popusta na prvu porudžbinu.',
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'copyLabel',
+                  label: 'Dugme: kopiraj',
+                  type: 'text',
+                  defaultValue: 'Kopiraj kod',
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'closeLabel',
+                  label: 'Dugme: zatvori',
+                  type: 'text',
+                  defaultValue: 'Nastavi kupovinu',
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  hooks: { afterChange: [afterChangeRevalidate('global:newsletter-popup')] },
+}
+
+export const globals = [Header, Footer, PromoBar, HomePage, ShopSettings, NewsletterPopup]

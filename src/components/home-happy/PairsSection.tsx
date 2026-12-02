@@ -48,7 +48,10 @@ export function PairsSection({ data }: { data: HomePage['pairs'] }) {
               <Link href={item.link || '/kolekcije/sve'} className="hh-pairs__tile">
                 {/* Slika je ukras: naziv kartice je ime linka */}
                 <span className="hh-pairs__media">
-                  <TileImage media={asMedia(item.image)!} />
+                  <TileImage
+                    media={asMedia(item.image)!}
+                    className={swap?.url ? 'hh-pairs__base' : undefined}
+                  />
                   {swap?.url ? <TileImage media={swap} className="hh-pairs__swap" /> : null}
                 </span>
                 <span className="hh-pairs__label">{item.title}</span>
