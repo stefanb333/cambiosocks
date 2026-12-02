@@ -34,6 +34,11 @@
   background: var(--color-neutral-200);
 }
 
+/* Slika ispunjava okvir isečena (ne razvučena); fokus tačka iz Medija određuje šta ostaje u kadru */
+.dp__media img {
+  object-fit: cover;
+}
+
 /* Forma je viša, pa slika na telefonu postaje traka */
 .dp__dialog--step2 .dp__media,
 .dp__dialog--step3 .dp__media {
@@ -224,5 +229,50 @@
   .dp,
   .dp__dialog {
     animation: none;
+  }
+}
+
+/* Mali prozorčić u donjem levom uglu posle zatvaranja popupa (desno je dugme brzih linkova) */
+.dp-tab {
+  position: fixed;
+  bottom: max(16px, var(--safe-bottom));
+  left: 16px;
+  z-index: 34;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font: 700 14px / 1 var(--font-body);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+  cursor: pointer;
+  animation: dp-rise 0.3s ease-out;
+  transition: transform 0.2s ease-in-out;
+}
+
+.dp-tab:hover {
+  transform: translateY(-2px);
+}
+
+.dp-tab__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-yellow);
+  color: var(--color-black);
+  font: 900 16px / 1 var(--font-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-tab {
+    animation: none;
+    transition: none;
   }
 }
