@@ -713,7 +713,7 @@
   cursor: pointer;
   color: var(--color-black);
   border-radius: 50%;
-  background: var(--color-yellow); /* korpa: žuta (zahtev klijenta) */
+  background: #00bb53; /* korpa: zelena kao na Happy Socks */
   transition:
     opacity 0.2s ease-in-out,
     transform 0.2s ease-in-out,
