@@ -439,7 +439,7 @@ function CartLink() {
       aria-label={count ? `Korpa, ${count} ${count === 1 ? 'artikal' : 'artikla'}` : 'Korpa'}
       className="group flex h-12 items-stretch rounded-r-[2px]"
     >
-      <span className="flex w-12 items-center justify-center rounded-r-[2px] bg-neutral-100 transition-colors group-hover:bg-yellow">
+      <span className="flex w-12 items-center justify-center rounded-r-[2px] bg-neutral-100 transition-colors group-hover:bg-[#00bb53]">
         <img
           src="/figma/nav-cart-dark.svg"
           alt=""
@@ -452,7 +452,7 @@ function CartLink() {
         // key={count}: svaka promena broja ponovo pokreće animaciju "iskakanja"
         <span
           key={count}
-          className="badge-pop flex w-12 items-center justify-center rounded-r-[2px] bg-yellow text-[14px] font-bold text-black"
+          className="badge-pop flex w-12 items-center justify-center rounded-r-[2px] bg-[#00bb53] text-[14px] font-bold text-black"
         >
           {count > 99 ? '99+' : count}
         </span>
