@@ -122,8 +122,8 @@
 }
 
 .dp__hp {
-  position: absolute;
-  left: -9999px;
+  /* display: none: pregledači ne popunjavaju sakrivena polja */
+  display: none;
 }
 
 .dp__error {

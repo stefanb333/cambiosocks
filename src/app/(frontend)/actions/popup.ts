@@ -13,8 +13,9 @@ const schema = z.object({
   firstName: z.string().trim().min(1, 'Upišite ime.').max(60),
   lastName: z.string().trim().min(1, 'Upišite prezime.').max(60),
   email: z.string().trim().toLowerCase().email('Unesite ispravnu e-mail adresu.'),
-  // Honeypot: popunjavaju ga samo botovi.
-  company: z.string().max(0).optional(),
+  // Honeypot: popunjavaju ga samo botovi. Ne sme da se zove "company" ni slično: pregledači
+  // takvo polje sami popune iz sačuvanih podataka, pa pravi posetilac dobije grešku.
+  hp_check: z.string().max(0).optional(),
 })
 
 /**
@@ -30,7 +31,7 @@ export async function claimPopupDiscount(
     firstName: formData.get('firstName'),
     lastName: formData.get('lastName'),
     email: formData.get('email'),
-    company: formData.get('company') || undefined,
+    hp_check: formData.get('hp_check') || undefined,
   })
   if (!parsed.success) {
     return {
