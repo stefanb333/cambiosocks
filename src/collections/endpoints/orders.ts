@@ -546,7 +546,7 @@ function autoPrintPage(): string {
     body { padding: 0; max-width: none; }
     body > *:not(#sheet) { display: none !important; }
     #sheet { display: block; }
-    #sheet img { display: block; width: 100mm; height: 150mm; object-fit: contain; }
+    #sheet img { display: block; width: 100mm; height: 150mm; object-fit: contain; object-position: center top; }
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
@@ -556,6 +556,7 @@ function autoPrintPage(): string {
 <small>Ostavite ovu stranicu otvorenu. Svaka nova porudžbina se najavi u BEX-u i njena adresnica se sama štampa.</small>
 <div id="state">Pokrećem…</div>
 <button id="pause">Pauziraj</button>
+<label style="margin-left:12px"><input type="checkbox" id="flip"> Okreni adresnicu za 180° (ako izlazi naopako)</label>
 <h3>Poslednje odštampano</h3>
 <ul id="log"></ul>
 <script>
@@ -568,6 +569,9 @@ document.getElementById('pause').onclick = (e) => {
   e.target.textContent = paused ? 'Nastavi' : 'Pauziraj'
   set(paused ? 'Pauzirano: adresnice se ne štampaju.' : 'Čekam nove porudžbine…')
 }
+const flipBox = document.getElementById('flip')
+flipBox.checked = localStorage.getItem('flip180') === '1'
+flipBox.onchange = () => localStorage.setItem('flip180', flipBox.checked ? '1' : '0')
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 // BEX adresnica (PDF) se pretvara u sliku i štampa kao obična stranica: to radi i bez prozora za štampu
 async function labelImage(id) {
@@ -577,12 +581,24 @@ async function labelImage(id) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
   const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await res.arrayBuffer()) }).promise
   const page = await pdf.getPage(1)
-  const viewport = page.getViewport({ scale: 3 })
+  const viewport = page.getViewport({ scale: 4 })
   const canvas = document.createElement('canvas')
   canvas.width = viewport.width
   canvas.height = viewport.height
   await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
-  return canvas.toDataURL('image/png')
+  // BEX adresnica je ležeća (A6, 148x105 mm), a slip uspravan: okreće se za 90° da ispuni ceo slip
+  if (canvas.width <= canvas.height) return canvas.toDataURL('image/png')
+  const flip = localStorage.getItem('flip180') === '1'
+  const out = document.createElement('canvas')
+  out.width = canvas.height
+  out.height = canvas.width
+  const c = out.getContext('2d')
+  c.fillStyle = '#fff'
+  c.fillRect(0, 0, out.width, out.height)
+  c.translate(out.width / 2, out.height / 2)
+  c.rotate(flip ? -Math.PI / 2 : Math.PI / 2)
+  c.drawImage(canvas, -canvas.width / 2, -canvas.height / 2)
+  return out.toDataURL('image/png')
 }
 async function printOne(o) {
   const img = document.getElementById('lab')
