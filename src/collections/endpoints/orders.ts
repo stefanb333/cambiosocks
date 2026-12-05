@@ -421,6 +421,8 @@ export const orderEndpoints: Endpoint[] = [
           and: [
             { status: { equals: 'nova' } },
             { createdAt: { less_than: new Date(Date.now() - 2 * 60_000).toISOString() } },
+            // Samo sveže porudžbine: stare nove porudžbine se ne najavljuju same
+            { createdAt: { greater_than: new Date(Date.now() - 24 * 3600_000).toISOString() } },
           ],
         },
         sort: '-createdAt',
