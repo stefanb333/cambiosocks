@@ -1,6 +1,8 @@
 'use server'
 
+import { after } from 'next/server'
 import { z } from 'zod'
+import { autoAnnounce } from '@/lib/bex-auto'
 import { clientIp } from '@/lib/client-ip'
 import { notifyRecipients, sendEmail } from '@/lib/email/send'
 import { orderConfirmationEmail, orderNotificationEmail } from '@/lib/email/templates'
@@ -298,6 +300,10 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
         `Email za porudžbinu ${order.name} nije poslat: ${'error' in r ? r.error : ''}`,
       )
   })
+
+  // BEX: pošiljka se najavljuje sama, posle odgovora kupcu (ne usporava završetak porudžbine).
+  // Ako ovo ne stigne da se izvrši, zakazana funkcija bex-auto je najavljuje u narednih 5 minuta.
+  after(() => autoAnnounce(payload, order))
 
   // Kartični gateway (kasnije): kupac ide na stranicu za plaćanje, pa se vraća na potvrdu.
   if (payment.status === 'redirect') {
