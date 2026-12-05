@@ -297,7 +297,7 @@ export async function shipmentRequest(order: Order) {
         Type: 1,
         NameType: 3,
         Name1: String(process.env.BEX_CLIENT_ID ?? ''),
-        Phone: COMPANY.phone,
+        Phone: COMPANY.shippingPhone,
       },
       {
         ...emptyTask,

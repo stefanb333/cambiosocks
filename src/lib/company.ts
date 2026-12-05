@@ -14,6 +14,8 @@ export const COMPANY = {
   activity: '1431, proizvodnja pletenih i kukičanih čarapa',
   email: 'cambio.carape@gmail.com',
   phone: '+381 63 785 9390',
+  /** Telefon pošiljaoca na adresnici i u BEX pošiljci (kurir zove ovaj broj). */
+  shippingPhone: '063 107 5922',
   hours: 'ponedeljak-petak, 09:00-17:00',
 } as const
 

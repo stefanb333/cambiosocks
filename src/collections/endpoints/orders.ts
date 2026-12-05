@@ -76,7 +76,7 @@ function labelCard(s: Shipment): string {
   const row = (label: string, value: string) =>
     value ? `<p><span>${esc(label)}</span><strong>${esc(value)}</strong></p>` : ''
   return `<div class="label">
-  <div class="from"><h2>Pošiljalac</h2>${esc(COMPANY.name)}<br>${esc(COMPANY.street)}, ${esc(COMPANY.city)}<br>${esc(COMPANY.phone)}</div>
+  <div class="from"><h2>Pošiljalac</h2>${esc(COMPANY.name)}<br>${esc(COMPANY.street)}, ${esc(COMPANY.city)}<br>${esc(COMPANY.shippingPhone)}</div>
   <div class="to"><h2>Primalac</h2><div class="name">${esc(s.recipient)}</div>${esc(s.street)}<br>${esc(s.postalCode)} ${esc(s.city)}<br>Tel: ${esc(s.phone)}</div>
   <div class="cod"><small>Otkupnina</small>${s.cod ? `${s.cod} RSD` : 'NEMA (plaćeno)'}</div>
   <div class="meta">
