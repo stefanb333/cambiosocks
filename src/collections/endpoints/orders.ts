@@ -332,6 +332,35 @@ export const orderEndpoints: Endpoint[] = [
     },
   },
   {
+    // Dijagnostika: dimenzije BEX adresnice za svaki format (pageSize), da se izabere pravi za slip štampač.
+    path: '/:id/bex/label-info',
+    method: 'get',
+    handler: async (req) => {
+      const secret = process.env.REVALIDATE_SECRET
+      const auth = req.headers.get('authorization')
+      if (!isStaff({ req }) && !(secret && auth === `Bearer ${secret}`)) return forbidden()
+      const order = await orderById(req)
+      const shipmentId = order ? bexId(order) : null
+      if (!order || !shipmentId)
+        return Response.json({ message: 'Porudžbina nema BEX pošiljku.' }, { status: 404 })
+      const out = []
+      for (let size = 1; size <= 10; size++) {
+        try {
+          const text = Buffer.from(await labelPdf(shipmentId, size)).toString('latin1')
+          out.push({
+            size,
+            mediaBox: [...text.matchAll(/\/MediaBox\s*\[([^\]]+)\]/g)].map((m) => m[1].trim()),
+            rotate: [...text.matchAll(/\/Rotate\s+(\d+)/g)].map((m) => m[1]),
+            pages: (text.match(/\/Type\s*\/Page[^s]/g) ?? []).length,
+          })
+        } catch (e) {
+          out.push({ size, error: e instanceof Error ? e.message : String(e) })
+        }
+      }
+      return Response.json(out)
+    },
+  },
+  {
     path: '/:id/bex/label',
     method: 'get',
     handler: async (req) => {

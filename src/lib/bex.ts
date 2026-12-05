@@ -353,7 +353,7 @@ export async function cancelShipment(shipmentId: number) {
 }
 
 /** Adresnica kao PDF. pageSize 6 = A6 nalepnica, 4 = A4 (četiri po strani). */
-export async function labelPdf(shipmentId: number, pageSize: 4 | 6 = 6): Promise<Uint8Array> {
+export async function labelPdf(shipmentId: number, pageSize: number = 6): Promise<Uint8Array> {
   const res = await bex<{ state: boolean; parcelLabel?: string; err?: string | null }>(
     `${INTEGRATIONS}/Shipments/getLabelWithProperties?pageSize=${pageSize}&pagePosition=0&shipmentId=${shipmentId}&parcelNo=0`,
   )
