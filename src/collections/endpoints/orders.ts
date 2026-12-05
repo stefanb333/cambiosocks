@@ -8,6 +8,7 @@ import {
   shipmentHistory,
   shipmentRequest,
 } from '@/lib/bex'
+import { autoAnnounce } from '@/lib/bex-auto'
 import { COMPANY } from '@/lib/company'
 import { toCsv } from '@/lib/csv'
 import { esc } from '@/lib/email/send'
@@ -403,4 +404,171 @@ export const orderEndpoints: Endpoint[] = [
       return Response.json({ checked: docs.length, results })
     },
   },
+  {
+    // Sigurnosna mreža za automatsku najavu: nove porudžbine bez BEX broja, starije od 2 minuta
+    // (zakazana funkcija bex-auto na 5 minuta). Porudžbine koje je automatika već preskočila
+    // ili odbila (napomena "BEX automatska najava") ostaju osoblju.
+    path: '/bex-auto',
+    method: 'post',
+    handler: async (req) => {
+      const secret = process.env.REVALIDATE_SECRET
+      const auth = req.headers.get('authorization')
+      if (!isStaff({ req }) && !(secret && auth === `Bearer ${secret}`)) return forbidden()
+      if (!bexConfigured()) return Response.json({ message: 'BEX nije podešen.' }, { status: 503 })
+      const { docs } = await req.payload.find({
+        collection: 'orders',
+        where: {
+          and: [
+            { status: { equals: 'nova' } },
+            { createdAt: { less_than: new Date(Date.now() - 2 * 60_000).toISOString() } },
+          ],
+        },
+        sort: '-createdAt',
+        depth: 0,
+        limit: 50,
+        overrideAccess: true,
+      })
+      const todo = docs.filter(
+        (o) => !o.trackingNumber && !(o.internalNote ?? '').includes('BEX automatska najava'),
+      )
+      const results = []
+      for (const order of todo)
+        results.push({ order: order.name, result: await autoAnnounce(req.payload, order) })
+      return Response.json({ checked: todo.length, results })
+    },
+  },
+  {
+    // Red za automatsko štampanje: najavljene porudžbine (imaju BEX adresnicu) koje još nisu štampane.
+    path: '/print-queue',
+    method: 'get',
+    handler: async (req) => {
+      if (!isStaff({ req })) return forbidden()
+      const { docs } = await req.payload.find({
+        collection: 'orders',
+        where: {
+          and: [
+            { status: { in: TO_SHIP } },
+            { trackingNumber: { exists: true } },
+            { trackingNumber: { not_equals: '' } },
+            { labelPrinted: { not_equals: true } },
+          ],
+        },
+        sort: 'createdAt',
+        depth: 0,
+        limit: 20,
+        overrideAccess: true,
+      })
+      return Response.json(
+        { orders: docs.map((o) => ({ id: o.id, name: o.name })) },
+        { headers: { 'cache-control': 'no-store' } },
+      )
+    },
+  },
+  {
+    path: '/:id/printed',
+    method: 'post',
+    handler: async (req) => {
+      if (!isStaff({ req })) return forbidden()
+      const order = await orderById(req)
+      if (!order) return Response.json({ message: 'Porudžbina nije pronađena.' }, { status: 404 })
+      await req.payload.update({
+        collection: 'orders',
+        id: order.id,
+        overrideAccess: true,
+        context: { skipEmails: true },
+        data: { labelPrinted: true } as never,
+      })
+      return Response.json({ ok: true })
+    },
+  },
+  {
+    // Stranica koja ostaje otvorena u pregledaču na računaru sa štampačem i sama štampa nove adresnice.
+    path: '/auto-print',
+    method: 'get',
+    handler: async (req) => {
+      if (!isStaff({ req }))
+        return new Response(
+          `<!doctype html><meta charset="utf-8"><p style="font:16px Arial;padding:24px">Prvo se prijavite u admin (/admin), pa ponovo otvorite ovu stranicu.</p>`,
+          { status: 403, headers: { 'content-type': 'text/html; charset=utf-8' } },
+        )
+      return new Response(autoPrintPage(), {
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+      })
+    },
+  },
 ]
+
+function autoPrintPage(): string {
+  return `<!doctype html>
+<html lang="sr"><head><meta charset="utf-8"><title>Automatska štampa adresnica</title>
+<style>
+  body { font: 16px Arial, sans-serif; margin: 0; padding: 24px; max-width: 640px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  #state { font-size: 18px; font-weight: 700; padding: 12px 14px; border-radius: 8px; background: #e8f7ee; color: #0a6b34; margin: 12px 0; }
+  #state.err { background: #fdecea; color: #a1281c; }
+  ul { padding-left: 18px; color: #333; }
+  iframe { position: fixed; left: -9999px; width: 105mm; height: 148mm; border: 0; }
+  button { font: 14px Arial; padding: 8px 12px; }
+  small { color: #555; }
+</style></head><body>
+<h1>Automatska štampa adresnica</h1>
+<small>Ostavite ovu stranicu otvorenu. Svaka nova porudžbina se najavi u BEX-u i njena adresnica se sama štampa.</small>
+<div id="state">Pokrećem…</div>
+<button id="pause">Pauziraj</button>
+<h3>Poslednje odštampano</h3>
+<ul id="log"></ul>
+<script>
+let paused = false, busy = false
+const state = document.getElementById('state')
+const log = document.getElementById('log')
+const set = (t, err) => { state.textContent = t; state.className = err ? 'err' : '' }
+document.getElementById('pause').onclick = (e) => {
+  paused = !paused
+  e.target.textContent = paused ? 'Nastavi' : 'Pauziraj'
+  set(paused ? 'Pauzirano: adresnice se ne štampaju.' : 'Čekam nove porudžbine…')
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+async function printOne(o) {
+  const res = await fetch('/api/orders/' + o.id + '/bex/label', { cache: 'no-store' })
+  if (!res.ok) throw new Error((await res.text()) || 'BEX adresnica nije dostupna')
+  const url = URL.createObjectURL(await res.blob())
+  const frame = document.createElement('iframe')
+  document.body.appendChild(frame)
+  await new Promise((resolve) => { frame.onload = resolve; frame.src = url })
+  await wait(1200)
+  frame.contentWindow.focus()
+  frame.contentWindow.print()
+  await wait(4000)
+  frame.remove()
+  URL.revokeObjectURL(url)
+  const done = await fetch('/api/orders/' + o.id + '/printed', { method: 'POST' })
+  if (!done.ok) throw new Error('Nije moguće označiti adresnicu kao odštampanu')
+  const li = document.createElement('li')
+  li.textContent = new Date().toLocaleTimeString('sr-RS') + '  ' + o.name
+  log.prepend(li)
+}
+async function tick() {
+  if (busy || paused) return
+  busy = true
+  try {
+    const r = await fetch('/api/orders/print-queue', { cache: 'no-store' })
+    if (r.status === 401 || r.status === 403) return set('Niste prijavljeni. Prijavite se u admin i osvežite stranicu.', true)
+    if (!r.ok) return set('Greška servera (' + r.status + '), pokušavam ponovo…', true)
+    const { orders } = await r.json()
+    if (!orders.length) return set('Čekam nove porudžbine… (provera na svakih 15 sekundi)')
+    for (const o of orders) {
+      set('Štampam ' + o.name + '…')
+      await printOne(o)
+    }
+    set('Čekam nove porudžbine…')
+  } catch (e) {
+    set('Greška: ' + (e && e.message ? e.message : e) + '. Pokušavam ponovo…', true)
+  } finally {
+    busy = false
+  }
+}
+tick()
+setInterval(tick, 15000)
+</script>
+</body></html>`
+}

@@ -413,6 +413,18 @@ export const Orders: CollectionConfig = {
       defaultValue: false,
       admin: { position: 'sidebar', readOnly: true },
     },
+    {
+      name: 'labelPrinted',
+      label: 'Adresnica odštampana',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Automatsko štampanje adresnica (stranica Automatska štampa) preskače označene.',
+      },
+    },
     { name: 'accessToken', type: 'text', index: true, admin: { hidden: true } },
   ],
   hooks: {
