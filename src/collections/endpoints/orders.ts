@@ -509,10 +509,20 @@ function autoPrintPage(): string {
   #state { font-size: 18px; font-weight: 700; padding: 12px 14px; border-radius: 8px; background: #e8f7ee; color: #0a6b34; margin: 12px 0; }
   #state.err { background: #fdecea; color: #a1281c; }
   ul { padding-left: 18px; color: #333; }
-  iframe { position: fixed; left: -9999px; width: 105mm; height: 148mm; border: 0; }
   button { font: 14px Arial; padding: 8px 12px; }
   small { color: #555; }
-</style></head><body>
+  #sheet { display: none; }
+  @page { size: 100mm 150mm; margin: 0; }
+  @media print {
+    body { padding: 0; max-width: none; }
+    body > *:not(#sheet) { display: none !important; }
+    #sheet { display: block; }
+    #sheet img { display: block; width: 100mm; height: 150mm; object-fit: contain; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+</head><body>
+<div id="sheet"><img id="lab" alt=""></div>
 <h1>Automatska štampa adresnica</h1>
 <small>Ostavite ovu stranicu otvorenu. Svaka nova porudžbina se najavi u BEX-u i njena adresnica se sama štampa.</small>
 <div id="state">Pokrećem…</div>
@@ -530,19 +540,28 @@ document.getElementById('pause').onclick = (e) => {
   set(paused ? 'Pauzirano: adresnice se ne štampaju.' : 'Čekam nove porudžbine…')
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-async function printOne(o) {
-  const res = await fetch('/api/orders/' + o.id + '/bex/label', { cache: 'no-store' })
+// BEX adresnica (PDF) se pretvara u sliku i štampa kao obična stranica: to radi i bez prozora za štampu
+async function labelImage(id) {
+  const res = await fetch('/api/orders/' + id + '/bex/label', { cache: 'no-store' })
   if (!res.ok) throw new Error((await res.text()) || 'BEX adresnica nije dostupna')
-  const url = URL.createObjectURL(await res.blob())
-  const frame = document.createElement('iframe')
-  document.body.appendChild(frame)
-  await new Promise((resolve) => { frame.onload = resolve; frame.src = url })
-  await wait(1200)
-  frame.contentWindow.focus()
-  frame.contentWindow.print()
-  await wait(4000)
-  frame.remove()
-  URL.revokeObjectURL(url)
+  if (!window.pdfjsLib) throw new Error('Nije učitan PDF čitač (proverite internet)')
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await res.arrayBuffer()) }).promise
+  const page = await pdf.getPage(1)
+  const viewport = page.getViewport({ scale: 3 })
+  const canvas = document.createElement('canvas')
+  canvas.width = viewport.width
+  canvas.height = viewport.height
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
+  return canvas.toDataURL('image/png')
+}
+async function printOne(o) {
+  const img = document.getElementById('lab')
+  img.src = await labelImage(o.id)
+  await img.decode()
+  window.print()
+  await wait(2500)
+  img.removeAttribute('src')
   const done = await fetch('/api/orders/' + o.id + '/printed', { method: 'POST' })
   if (!done.ok) throw new Error('Nije moguće označiti adresnicu kao odštampanu')
   const li = document.createElement('li')
