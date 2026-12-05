@@ -87,7 +87,7 @@ export default async function FrontendLayout({
 }) {
   const [shop, popup] = await Promise.all([getShopInfo(), getNewsletterPopup()])
   // Profili na mrežama (Podešavanja prodavnice) povezuju sajt sa brendom u Google Knowledge Graph-u.
-  const sameAs = [shop.instagram, shop.facebook].filter((u) => u.startsWith('http'))
+  const sameAs = [shop.instagram, shop.facebook, shop.tiktok].filter((u) => u.startsWith('http'))
   return (
     // suppressHydrationWarning: skripta u <head> dodaje klasu "motion" pre hidratacije.
     <html
