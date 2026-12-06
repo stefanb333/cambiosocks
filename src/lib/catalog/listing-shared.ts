@@ -66,6 +66,11 @@ export function sockLength(p: Pick<ListingProduct, 'title' | 'tags' | 'productTy
   return 'regularne'
 }
 
+/** Termo model: reč "termo" u nazivu ili u tagovima. Muške i ženske stranice ih izdvajaju u svoju grupu. */
+export function isTermo(p: Pick<ListingProduct, 'title' | 'tags'>): boolean {
+  return /termo/i.test(`${p.title} ${p.tags.join(' ')}`)
+}
+
 export const SORTS = {
   featured: 'Izdvojeno',
   newest: 'Najnovije',

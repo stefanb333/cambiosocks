@@ -277,7 +277,8 @@ export async function shipmentRequest(order: Order) {
     shipmentWeight: 0,
     totalPackages: 1,
     invoiceAmount: 0,
-    shipmentContents: num(process.env.BEX_SHIPMENT_CONTENTS, 3),
+    // Šifra iz BEX šifarnika (bexexpress.rs/api/ShipmentContents): 11 = "Garderoba" (čarape).
+    shipmentContents: num(process.env.BEX_SHIPMENT_CONTENTS, 11),
     commentPublic: `${s.reference} · ${s.contents}`.slice(0, 255),
     commentPrivate: s.reference.slice(0, 255),
     personalDelivery: false,
