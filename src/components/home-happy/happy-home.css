@@ -1308,7 +1308,7 @@ a:hover > .hh-ny-cap .hh-ny-cap__title {
 }
 .hh-tag {
   position: absolute;
-  top: 14px;
+  top: 26px;
   left: 14px;
   z-index: 2;
   transform: rotate(-9deg);
@@ -1316,12 +1316,13 @@ a:hover > .hh-ny-cap .hh-ny-cap__title {
   font:
     400 20px / 1 var(--font-tag, var(--font-display)),
     cursive;
+  letter-spacing: -2px;
   color: var(--color-black);
   pointer-events: none;
 }
 @media (min-width: 960px) {
   .hh-tag {
-    top: 18px;
+    top: 30px;
     left: 18px;
     font-size: 24px;
   }
