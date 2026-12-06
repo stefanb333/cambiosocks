@@ -120,7 +120,7 @@ export default async function CollectionPage({ params }: Props) {
     links,
     promo,
     // Muške i ženske: "Termo" modeli izdvojeni iznad ostalih
-    groups: slug === 'muske' || slug === 'zenske',
+    groups: slug === 'muske-carape' || slug === 'zenske-carape',
     emptyText: products.length
       ? undefined
       : collection.slug === NY_SLUG
