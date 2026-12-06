@@ -19,6 +19,9 @@ export type ListingProduct = {
   pattern: string[]
   productType: string | null
   tags: string[]
+  /** Ručna oznaka na kartici (CMS); prazno = automatski "Termo" za termo modele. */
+  cardTag?: string | null
+  hideCardTag?: boolean
   createdAt: string
   searchText: string
   /** Ručne kolekcije u kojima je proizvod označen. */
@@ -69,6 +72,16 @@ export function sockLength(p: Pick<ListingProduct, 'title' | 'tags' | 'productTy
 /** Termo model: reč "termo" u nazivu ili u tagovima. Muške i ženske stranice ih izdvajaju u svoju grupu. */
 export function isTermo(p: Pick<ListingProduct, 'title' | 'tags'>): boolean {
   return /termo/i.test(`${p.title} ${p.tags.join(' ')}`)
+}
+
+/** Natpis preko slike kartice: ručna oznaka iz CMS-a, inače "Termo" za termo modele, ili ništa. */
+export function cardTagText(
+  p: Pick<ListingProduct, 'title' | 'tags' | 'cardTag' | 'hideCardTag'>,
+): string | null {
+  if (p.hideCardTag) return null
+  const own = p.cardTag?.trim()
+  if (own) return own
+  return isTermo(p) ? 'Termo' : null
 }
 
 export const SORTS = {

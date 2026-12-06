@@ -278,6 +278,11 @@ export interface Product {
    */
   tags?: string[] | null;
   /**
+   * Natpis preko slike proizvoda (npr. Novo, Akcija). Prazno: modeli sa "termo" u nazivu ili tagovima automatski dobijaju "Termo".
+   */
+  cardTag?: string | null;
+  hideCardTag?: boolean | null;
+  /**
    * Isti model u drugim bojama kao posebni proizvodi: upišite isti naziv grupe (npr. muske-jednobojne-12) i na stranici proizvoda se prikazuju ostale boje.
    */
   colorGroup?: string | null;
@@ -582,6 +587,10 @@ export interface Order {
   paymentMethod?: 'cod' | null;
   paymentStatus?: ('pending' | 'paid' | 'refunded') | null;
   stockDeducted?: boolean | null;
+  /**
+   * Automatsko štampanje adresnica (stranica Automatska štampa) preskače označene.
+   */
+  labelPrinted?: boolean | null;
   accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1134,6 +1143,8 @@ export interface ProductsSelect<T extends boolean = true> {
   productType?: T;
   brand?: T;
   tags?: T;
+  cardTag?: T;
+  hideCardTag?: T;
   colorGroup?: T;
   colorLabel?: T;
   category?: T;
@@ -1294,6 +1305,7 @@ export interface OrdersSelect<T extends boolean = true> {
   paymentMethod?: T;
   paymentStatus?: T;
   stockDeducted?: T;
+  labelPrinted?: T;
   accessToken?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -285,6 +285,24 @@ export const Products: CollectionConfig = {
       admin: { position: 'sidebar', description: 'Pritisnite Enter posle svakog taga.' },
     },
     {
+      name: 'cardTag',
+      label: 'Oznaka na kartici',
+      type: 'text',
+      maxLength: 24,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Natpis preko slike proizvoda (npr. Novo, Akcija). Prazno: modeli sa "termo" u nazivu ili tagovima automatski dobijaju "Termo".',
+      },
+    },
+    {
+      name: 'hideCardTag',
+      label: 'Sakrij oznaku na kartici',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar' },
+    },
+    {
       name: 'colorGroup',
       label: 'Grupa boja',
       type: 'text',
