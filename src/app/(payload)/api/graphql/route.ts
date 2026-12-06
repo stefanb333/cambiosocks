@@ -1,8 +1,7 @@
-/* THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD. */
-/* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */
-import config from '@payload-config'
-import { GRAPHQL_POST, REST_OPTIONS } from '@payloadcms/next/routes'
+// GraphQL se ne koristi (sajt i admin rade preko REST-a), pa je ugašen: manje površine za napad
+// (nema upita sa velikom složenošću ni uvida u šemu).
+const gone = () => new Response(null, { status: 404 })
 
-export const POST = GRAPHQL_POST(config)
-
-export const OPTIONS = REST_OPTIONS(config)
+export const POST = gone
+export const GET = gone
+export const OPTIONS = gone
