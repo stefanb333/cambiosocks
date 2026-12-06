@@ -16,6 +16,7 @@ import {
   productsInCollection,
   type SortKey,
 } from '@/lib/catalog/listing'
+import { isMedical } from '@/lib/catalog/listing-shared'
 import { getHomePage } from '@/lib/data'
 import { lexicalToPlainText } from '@/lib/richtext'
 import { breadcrumbSchema, collectionSchema, jsonLdGraph } from '@/lib/seo'
@@ -68,7 +69,16 @@ export default async function CollectionPage({ params }: Props) {
   if (!collection) notFound()
 
   // searchText služi samo za pretragu na serveru; ne šalje se pregledaču.
-  const products = productsInCollection(all, collection).map((p) => ({ ...p, searchText: '' }))
+  const inCollection = productsInCollection(all, collection)
+  // Muške i ženske stranice prikazuju i medicinske termo čarape (nemaju tip muške/ženske).
+  const withMedical =
+    collection.slug === 'muske-carape' || collection.slug === 'zenske-carape'
+      ? [
+          ...inCollection,
+          ...all.filter((p) => isMedical(p) && !inCollection.some((c) => c.id === p.id)),
+        ]
+      : inCollection
+  const products = withMedical.map((p) => ({ ...p, searchText: '' }))
 
   // Kolekcija "Nova godina" nema svoje brze linkove, pa preuzima one sa "Sve čarape"
   const quickLinks =

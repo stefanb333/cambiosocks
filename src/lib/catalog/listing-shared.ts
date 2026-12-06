@@ -74,6 +74,11 @@ export function isTermo(p: Pick<ListingProduct, 'title' | 'tags'>): boolean {
   return /termo/i.test(`${p.title} ${p.tags.join(' ')}`)
 }
 
+/** Medicinski model (reč "medicinske" u nazivu ili tagovima): kartica dobija crveni krst. */
+export function isMedical(p: Pick<ListingProduct, 'title' | 'tags'>): boolean {
+  return /medicinsk/i.test(`${p.title} ${p.tags.join(' ')}`)
+}
+
 /** Natpis preko slike kartice: ručna oznaka iz CMS-a, inače "Termo" za termo modele, ili ništa. */
 export function cardTagText(
   p: Pick<ListingProduct, 'title' | 'tags' | 'cardTag' | 'hideCardTag'>,

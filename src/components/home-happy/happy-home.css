@@ -1327,3 +1327,27 @@ a:hover > .hh-ny-cap .hh-ny-cap__title {
     font-size: 24px;
   }
 }
+
+/* Crveni krst u desnom uglu slike kartice (medicinske čarape) */
+.hh-cross {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+.hh-cross svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 960px) {
+  .hh-cross {
+    top: 18px;
+    right: 18px;
+    width: 32px;
+    height: 32px;
+  }
+}
