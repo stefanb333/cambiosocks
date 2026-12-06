@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { cardTagText, type ListingProduct } from '@/lib/catalog/listing-shared'
+import { cardTagText, isMedical, type ListingProduct } from '@/lib/catalog/listing-shared'
 import { mediaSrc } from '@/lib/media'
 import { formatPrice } from '@/lib/money'
 import { QuickAdd } from './QuickAdd'
@@ -40,6 +40,14 @@ export function HappyProductCard({ product }: { product: ListingProduct }) {
         ) : null}
         {/* Oznaka na slici, kao "New In" na Happy Socks */}
         {tag ? <span className="hh-tag">{tag}</span> : null}
+        {/* Crveni krst u desnom uglu: samo medicinski modeli */}
+        {isMedical(product) ? (
+          <span className="hh-cross" role="img" aria-label="Medicinske čarape">
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#e2231a" />
+            </svg>
+          </span>
+        ) : null}
       </div>
       <div className="hh-pcard__details">
         <div>
