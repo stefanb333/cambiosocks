@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { isTermo, type ListingProduct } from '@/lib/catalog/listing-shared'
+import { cardTagText, type ListingProduct } from '@/lib/catalog/listing-shared'
 import { mediaSrc } from '@/lib/media'
 import { formatPrice } from '@/lib/money'
 import { QuickAdd } from './QuickAdd'
@@ -18,6 +18,7 @@ export function HappyProductCard({ product }: { product: ListingProduct }) {
     product.compareAtPrice && product.compareAtPrice > product.minPrice
       ? product.compareAtPrice
       : null
+  const tag = cardTagText(product)
   const percent = sale ? Math.round((1 - product.minPrice / sale) * 100) : 0
 
   return (
@@ -38,7 +39,7 @@ export function HappyProductCard({ product }: { product: ListingProduct }) {
           />
         ) : null}
         {/* Oznaka na slici, kao "New In" na Happy Socks */}
-        {isTermo(product) ? <span className="hh-tag">Termo</span> : null}
+        {tag ? <span className="hh-tag">{tag}</span> : null}
       </div>
       <div className="hh-pcard__details">
         <div>
