@@ -1480,26 +1480,3 @@
 .hh-pdp__rate {
   min-height: 21px;
 }
-
-/* Muške i ženske: grupe "Termo" i "Ostali modeli", naslov sa leve strane (na telefonu iznad mreže) */
-.hh-group__title {
-  padding: 24px 16px 12px;
-  font: 700 20px / 1.2 var(--font-heading, inherit);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-.hh-group + .hh-group {
-  margin-top: 32px;
-}
-@media (min-width: 960px) {
-  .hh-group {
-    display: grid;
-    grid-template-columns: 170px minmax(0, 1fr);
-    align-items: start;
-  }
-  .hh-group__title {
-    position: sticky;
-    top: 96px;
-    padding: 24px;
-  }
-}

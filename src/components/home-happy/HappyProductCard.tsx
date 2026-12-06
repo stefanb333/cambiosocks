@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import type { ListingProduct } from '@/lib/catalog/listing-shared'
+import { isTermo, type ListingProduct } from '@/lib/catalog/listing-shared'
 import { mediaSrc } from '@/lib/media'
 import { formatPrice } from '@/lib/money'
 import { QuickAdd } from './QuickAdd'
@@ -37,6 +37,8 @@ export function HappyProductCard({ product }: { product: ListingProduct }) {
             }}
           />
         ) : null}
+        {/* Oznaka na slici, kao "New In" na Happy Socks */}
+        {isTermo(product) ? <span className="hh-tag">Termo</span> : null}
       </div>
       <div className="hh-pcard__details">
         <div>

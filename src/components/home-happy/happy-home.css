@@ -1301,3 +1301,27 @@ a:hover > .hh-ny-cap .hh-ny-cap__title {
   outline: 3px solid var(--color-primary);
   outline-offset: -3px;
 }
+
+/* Oznaka "Termo" preko slike kartice (kao "New In" na Happy Socks): nakošen, podebljan, crn natpis */
+.hh-media {
+  position: relative;
+}
+.hh-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  transform: rotate(-9deg);
+  transform-origin: left bottom;
+  font: italic 900 22px / 1 var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--color-black);
+  pointer-events: none;
+}
+@media (min-width: 960px) {
+  .hh-tag {
+    top: 18px;
+    left: 18px;
+    font-size: 26px;
+  }
+}
