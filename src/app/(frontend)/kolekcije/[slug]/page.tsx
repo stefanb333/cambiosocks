@@ -119,6 +119,8 @@ export default async function CollectionPage({ params }: Props) {
     defaultSort: ((collection.defaultSort as SortKey) || 'featured') as SortKey,
     links,
     promo,
+    // Muške i ženske: "Termo" modeli izdvojeni iznad ostalih
+    groups: slug === 'muske' || slug === 'zenske',
     emptyText: products.length
       ? undefined
       : collection.slug === NY_SLUG

@@ -8,13 +8,20 @@ import { ExtrasTextContext, SiteExtras, type SocialLink } from './SiteExtras'
 
 export type NavItem = { label: string; url: string; children: { label: string; url: string }[] }
 
-/** Stavka koja stoji samo u mobilnoj navigaciji (traka i meni), posle poslednje kolekcije (Odrasli). */
+/** Stavka u glavnoj navigaciji (desktop i mobilni), odmah posle poslednje kolekcije (Odrasli). */
 const GIFT_SET: NavItem = { label: 'Poklon set', url: '/kolekcije/poklon-set', children: [] }
 
-function withGiftSet(items: NavItem[]): NavItem[] {
-  if (items.some((i) => i.label.toLowerCase() === GIFT_SET.label.toLowerCase())) return items
-  const at = items.map((i) => i.url.startsWith('/kolekcije')).lastIndexOf(true) + 1
-  return [...items.slice(0, at), GIFT_SET, ...items.slice(at)]
+/**
+ * Navigacija bez "Početna" (logo vodi na početnu), sa "Poklon set" pored "Odrasli",
+ * a ne u padajućem meniju.
+ */
+function prepareNav(items: NavItem[]): NavItem[] {
+  const cleaned = items
+    .filter((i) => i.url !== '/' && i.label.toLowerCase() !== 'početna')
+    .map((i) => ({ ...i, children: i.children.filter((c) => c.url !== GIFT_SET.url) }))
+  if (cleaned.some((i) => i.url === GIFT_SET.url)) return cleaned
+  const at = cleaned.map((i) => i.url.startsWith('/kolekcije')).lastIndexOf(true) + 1
+  return [...cleaned.slice(0, at), GIFT_SET, ...cleaned.slice(at)]
 }
 
 /** Klik na logo kad je već otvorena početna: Next tada ne vraća na vrh (posebno na telefonu), pa se skroluje ručno. */
@@ -61,6 +68,7 @@ export function HeaderClient({
   extrasText = {},
 }: Props) {
   const overlay = variant === 'overlay'
+  const nav = prepareNav(items)
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -92,14 +100,14 @@ export function HeaderClient({
               open={menuOpen}
               onToggle={() => setMenuOpen((v) => !v)}
               onClose={() => setMenuOpen(false)}
-              items={withGiftSet(items)}
+              items={nav}
               placeholder={searchPlaceholder}
               socials={socials}
             />
 
             {/* ---------- Desktop ---------- */}
             <div className="hidden items-center justify-between gap-6 lg:flex">
-              <DesktopNav items={items} socials={socials} />
+              <DesktopNav items={nav} socials={socials} />
               <div className="flex items-center shadow-md">
                 <SearchForm placeholder={searchPlaceholder} />
                 <CartLink />

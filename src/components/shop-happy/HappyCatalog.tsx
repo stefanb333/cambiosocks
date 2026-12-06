@@ -13,6 +13,7 @@ import {
   applyFilters,
   facetIndex,
   facetOptions,
+  isTermo,
   parseFilters,
   pluralProizvod,
   sortProducts,
@@ -40,6 +41,8 @@ type Props = {
   promo: CatalogPromo | null
   /** Poruka za kolekciju bez proizvoda; tada nema trake sa filterom ni broja proizvoda. */
   emptyText?: string
+  /** Muške i ženske: grupa "Termo" na vrhu, ispod nje "Ostali modeli" (naslov sa leve strane). */
+  groups?: boolean
 }
 
 /**
@@ -68,7 +71,11 @@ export function HappyCatalog({
   const base = props.basePath ?? `/kolekcije/${slug}`
   const { filters, sort, page } = parseFilters(query)
   const activeSort: SortKey = sort ?? props.defaultSort
-  const filtered = sortProducts(applyFilters(products, filters), activeSort)
+  const sorted = sortProducts(applyFilters(products, filters), activeSort)
+  // Termo modeli idu prvi, da budu na prvoj strani i kad je izabrano drugo sortiranje.
+  const filtered = props.groups
+    ? [...sorted.filter(isTermo), ...sorted.filter((p) => !isTermo(p))]
+    : sorted
   const shown = Math.min(filtered.length, page * PAGE_SIZE)
   const visible = filtered.slice(0, shown)
   const [view, setView] = useState<'default' | 'images'>('default')
@@ -144,21 +151,29 @@ export function HappyCatalog({
         {pluralProizvod(filtered.length)}
       </p>
 
-      {visible.length ? (
-        <ul className={`hh-grid ${view === 'images' ? 'hh-grid--images' : ''}`}>
-          {visible.map((product, i) => (
-            <Cell key={product.id} index={i} promoAt={promoAt} promo={props.promo}>
-              <HappyProductCard product={product} />
-            </Cell>
-          ))}
-          {/* Pun poslednji red (bele ćelije umesto sive pozadine mreže) */}
-          {Array.from(
-            { length: fillCount(visible.length + (promoAt >= 0 ? 2 : 0), view) },
-            (_, i) => (
-              <li key={`empty-${i}`} className="hh-grid__cell" aria-hidden />
-            ),
-          )}
-        </ul>
+      {visible.length && props.groups ? (
+        <>
+          {(
+            [
+              ['Termo', visible.filter(isTermo)],
+              ['Ostali modeli', visible.filter((p) => !isTermo(p))],
+            ] as const
+          )
+            .filter(([, items]) => items.length)
+            .map(([title, items], _i, all) => (
+              <div key={title} className={all.length > 1 ? 'hh-group' : undefined}>
+                {all.length > 1 ? <h2 className="hh-group__title">{title}</h2> : null}
+                <ProductGrid
+                  items={items}
+                  view={view}
+                  promo={title === 'Termo' ? null : props.promo}
+                  promoAt={title === 'Termo' ? -1 : items.length > 4 && view === 'default' ? 4 : -1}
+                />
+              </div>
+            ))}
+        </>
+      ) : visible.length ? (
+        <ProductGrid items={visible} view={view} promo={props.promo} promoAt={promoAt} />
       ) : (
         <div className="hh-empty">
           <p className="hh-text__body">Nema proizvoda za izabrane filtere.</p>
@@ -201,6 +216,35 @@ export function HappyCatalog({
         ) : null}
       </Sheet>
     </>
+  )
+}
+
+function ProductGrid({
+  items,
+  view,
+  promo,
+  promoAt,
+}: {
+  items: ListingProduct[]
+  view: 'default' | 'images'
+  promo: CatalogPromo | null
+  promoAt: number
+}) {
+  return (
+    <ul className={`hh-grid ${view === 'images' ? 'hh-grid--images' : ''}`}>
+      {items.map((product, i) => (
+        <Cell key={product.id} index={i} promoAt={promoAt} promo={promo}>
+          <HappyProductCard product={product} />
+        </Cell>
+      ))}
+      {/* Pun poslednji red (bele ćelije umesto sive pozadine mreže) */}
+      {Array.from(
+        { length: fillCount(items.length + (promoAt >= 0 && promo ? 2 : 0), view) },
+        (_, i) => (
+          <li key={`empty-${i}`} className="hh-grid__cell" aria-hidden />
+        ),
+      )}
+    </ul>
   )
 }
 
