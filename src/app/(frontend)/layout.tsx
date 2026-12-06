@@ -1,4 +1,4 @@
-import { Inter, Momo_Signature, Plus_Jakarta_Sans } from 'next/font/google'
+import { Inter, Pacifico, Plus_Jakarta_Sans } from 'next/font/google'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { CartProvider } from '@/components/cart/CartProvider'
 import { DiscountPopup } from '@/components/layout/DiscountPopup'
@@ -39,8 +39,8 @@ const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
 })
 
-// Rukopisni natpis za oznaku "Termo" na karticama proizvoda; učitava se tek kad je oznaka na stranici.
-const momo = Momo_Signature({
+// Rukopisni natpis (Pacifico) za oznaku "Termo" na karticama proizvoda; učitava se tek kad je oznaka na stranici.
+const pacifico = Pacifico({
   subsets: ['latin', 'latin-ext'],
   weight: '400',
   display: 'swap',
@@ -101,7 +101,7 @@ export default async function FrontendLayout({
     // suppressHydrationWarning: skripta u <head> dodaje klasu "motion" pre hidratacije.
     <html
       lang="sr-Latn"
-      className={`${inter.variable} ${jakarta.variable} ${momo.variable}`}
+      className={`${inter.variable} ${jakarta.variable} ${pacifico.variable}`}
       suppressHydrationWarning
     >
       <head>
