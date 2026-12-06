@@ -41,7 +41,7 @@ type Props = {
   promo: CatalogPromo | null
   /** Poruka za kolekciju bez proizvoda; tada nema trake sa filterom ni broja proizvoda. */
   emptyText?: string
-  /** Muške i ženske: grupa "Termo" na vrhu, ispod nje "Ostali modeli" (naslov sa leve strane). */
+  /** Muške i ženske: termo modeli (oznaka "Termo" na kartici) idu prvi. */
   groups?: boolean
 }
 
@@ -72,7 +72,7 @@ export function HappyCatalog({
   const { filters, sort, page } = parseFilters(query)
   const activeSort: SortKey = sort ?? props.defaultSort
   const sorted = sortProducts(applyFilters(products, filters), activeSort)
-  // Termo modeli idu prvi, da budu na prvoj strani i kad je izabrano drugo sortiranje.
+  // Termo modeli idu prvi (i na prvoj strani), bez obzira na izabrano sortiranje.
   const filtered = props.groups
     ? [...sorted.filter(isTermo), ...sorted.filter((p) => !isTermo(p))]
     : sorted
@@ -151,28 +151,7 @@ export function HappyCatalog({
         {pluralProizvod(filtered.length)}
       </p>
 
-      {visible.length && props.groups ? (
-        <>
-          {(
-            [
-              ['Termo', visible.filter(isTermo)],
-              ['Ostali modeli', visible.filter((p) => !isTermo(p))],
-            ] as const
-          )
-            .filter(([, items]) => items.length)
-            .map(([title, items], _i, all) => (
-              <div key={title} className={all.length > 1 ? 'hh-group' : undefined}>
-                {all.length > 1 ? <h2 className="hh-group__title">{title}</h2> : null}
-                <ProductGrid
-                  items={items}
-                  view={view}
-                  promo={title === 'Termo' ? null : props.promo}
-                  promoAt={title === 'Termo' ? -1 : items.length > 4 && view === 'default' ? 4 : -1}
-                />
-              </div>
-            ))}
-        </>
-      ) : visible.length ? (
+      {visible.length ? (
         <ProductGrid items={visible} view={view} promo={props.promo} promoAt={promoAt} />
       ) : (
         <div className="hh-empty">
