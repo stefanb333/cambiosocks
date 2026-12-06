@@ -1,4 +1,4 @@
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
+import { Inter, Momo_Signature, Plus_Jakarta_Sans } from 'next/font/google'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { CartProvider } from '@/components/cart/CartProvider'
 import { DiscountPopup } from '@/components/layout/DiscountPopup'
@@ -37,6 +37,15 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-jakarta',
+})
+
+// Rukopisni natpis za oznaku "Termo" na karticama proizvoda; učitava se tek kad je oznaka na stranici.
+const momo = Momo_Signature({
+  subsets: ['latin', 'latin-ext'],
+  weight: '400',
+  display: 'swap',
+  variable: '--font-tag',
+  preload: false,
 })
 
 const description =
@@ -92,7 +101,7 @@ export default async function FrontendLayout({
     // suppressHydrationWarning: skripta u <head> dodaje klasu "motion" pre hidratacije.
     <html
       lang="sr-Latn"
-      className={`${inter.variable} ${jakarta.variable}`}
+      className={`${inter.variable} ${jakarta.variable} ${momo.variable}`}
       suppressHydrationWarning
     >
       <head>
