@@ -33,6 +33,8 @@ const clientUploads = useS3 && process.env.S3_CLIENT_UPLOADS === '1'
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
+  // GraphQL se ne koristi: ugašen (vidi i app/(payload)/api/graphql).
+  graphQL: { disable: true },
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
