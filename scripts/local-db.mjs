@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import EmbeddedPostgres from 'embedded-postgres'
 
-const dataDir = path.resolve('.data/postgres')
+const dataDir = path.resolve(process.env.LOCAL_DB_DIR || '.data/postgres')
 const port = Number(process.env.LOCAL_DB_PORT || 54329)
 const database = 'cambio'
 
