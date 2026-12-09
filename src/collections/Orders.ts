@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres'
 import { adminOnly, staffOnly } from '@/access'
+import { dbOf } from '@/lib/db-session'
 import { sendEmail } from '@/lib/email/send'
 import { orderShippedEmail } from '@/lib/email/templates'
 import { adjustStock } from '@/lib/orders/stock'
@@ -43,23 +44,26 @@ export const addressFields: Field[] = [
 ]
 
 async function nextOrderNumber(req: PayloadRequest) {
-  const db = req.payload.db as unknown as {
-    drizzle: { execute: (q: unknown) => Promise<{ rows: { n: string | number }[] }> }
-  }
-  await db.drizzle.execute(sql`CREATE SEQUENCE IF NOT EXISTS order_number_seq START WITH 1001`)
-  const result = await db.drizzle.execute(sql`SELECT nextval('order_number_seq') AS n`)
-  const n = Number(result.rows[0]?.n)
+  // Ista veza kao transakcija porudžbine (vidi lib/db-session.ts): druga veza iz pool-a pravi zastoj.
+  const db = await dbOf(req)
+  const nextval = async () =>
+    Number(
+      (
+        (await db.execute(sql`SELECT nextval('order_number_seq') AS n`)).rows[0] as {
+          n: string | number
+        }
+      )?.n,
+    )
+  await db.execute(sql`CREATE SEQUENCE IF NOT EXISTS order_number_seq START WITH 1001`)
+  const n = await nextval()
   // Ako je sekvenca vraćena na početak (npr. seed:reset) ili napravljena iznova, nastavi od najvećeg broja.
-  const taken = await db.drizzle.execute(
-    sql`SELECT 1 AS n FROM orders WHERE order_number = ${n} LIMIT 1`,
-  )
+  const taken = await db.execute(sql`SELECT 1 AS n FROM orders WHERE order_number = ${n} LIMIT 1`)
   if (!taken.rows.length) return n
-  await db.drizzle.execute(
+  await db.execute(
     // order_number je numeric, a setval traži bigint (bez kasta upit puca i checkout ne radi).
     sql`SELECT setval('order_number_seq', (SELECT MAX(order_number)::bigint FROM orders))`,
   )
-  const next = await db.drizzle.execute(sql`SELECT nextval('order_number_seq') AS n`)
-  return Number(next.rows[0]?.n)
+  return nextval()
 }
 
 export const Orders: CollectionConfig = {
