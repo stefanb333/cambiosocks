@@ -97,8 +97,12 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '' },
-    // Lokalno se šema sinhronizuje automatski; u produkciji se koriste migracije.
-    push: process.env.NODE_ENV !== 'production',
+    // Šema se sinhronizuje automatski samo na lokalnoj bazi. Skripta pokrenuta sa
+    // produkcijskim DATABASE_URL inače upiše "dev" red u payload_migrations, pa
+    // `payload migrate` na Netlify-ju čeka odgovor i build se zaglavi.
+    push:
+      process.env.NODE_ENV !== 'production' &&
+      /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || ''),
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
   sharp,
