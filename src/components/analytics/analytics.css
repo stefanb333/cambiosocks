@@ -1,0 +1,52 @@
+.cmb-consent {
+  position: fixed;
+  right: 12px;
+  bottom: max(12px, var(--safe-bottom, 0px));
+  left: 12px;
+  z-index: 90;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+  border: 2px solid var(--color-black);
+  background: var(--color-white);
+  color: var(--color-black);
+  font: 400 14px / 1.45 var(--font-body);
+}
+
+.cmb-consent p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.cmb-consent a {
+  text-decoration: underline;
+}
+
+.cmb-consent__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cmb-consent button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--color-black);
+  background: var(--color-white);
+  font: 700 14px / 1 var(--font-body);
+  cursor: pointer;
+}
+
+.cmb-consent button.is-primary {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+/* Dok traje izbor o kolačićima, kartica za popust ne viri ispod trake */
+body:has(.cmb-consent) .dp-tab {
+  display: none;
+}

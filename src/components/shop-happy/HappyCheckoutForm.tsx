@@ -10,6 +10,7 @@ import {
 } from '@/app/(frontend)/actions/checkout'
 import { useCart } from '@/components/cart/CartProvider'
 import { useCartPricing } from '@/components/cart/useCartPricing'
+import { trackEcommerce } from '@/lib/analytics'
 import { HappyButton } from '@/components/home-happy/HappyButton'
 import { CheckoutSteps } from '@/components/pages-happy/CheckoutSteps'
 import { formatPrice } from '@/lib/money'
@@ -62,6 +63,23 @@ export function HappyCheckoutForm({
   const formRef = useRef<HTMLFormElement>(null)
 
   const errors = { ...clientErrors, ...(state.status === 'error' ? state.errors : {}) }
+
+  // Početak poručivanja: jednom, kada stignu cene sa servera
+  const began = useRef(false)
+  useEffect(() => {
+    if (began.current || !data?.lines.length) return
+    began.current = true
+    trackEcommerce(
+      'begin_checkout',
+      data.lines.map((l) => ({
+        item_id: l.sku || String(l.variantId),
+        item_name: l.title,
+        item_variant: l.variantTitle,
+        price: l.unitPrice,
+        quantity: l.quantity,
+      })),
+    )
+  }, [data])
 
   useEffect(() => {
     if (state.status !== 'success' || !state.token) return

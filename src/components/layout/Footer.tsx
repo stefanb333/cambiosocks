@@ -1,3 +1,4 @@
+import { CookieSettings } from '@/components/analytics/Events'
 import Link from 'next/link'
 import { getFooter, getShopInfo } from '@/lib/data'
 import { SocialIcon } from './SiteExtras'
@@ -146,6 +147,7 @@ export async function Footer() {
                 className="flex min-h-11 items-center hover:text-white lg:min-h-0"
               />
             ))}
+            <CookieSettings className="flex min-h-11 cursor-pointer items-center text-left hover:text-white lg:min-h-0" />
           </nav>
           <p className="max-w-[560px] text-[12px] lg:order-1 lg:text-[11px]">{footer.copyright}</p>
         </div>
