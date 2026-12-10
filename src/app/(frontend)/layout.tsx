@@ -1,6 +1,7 @@
 import { Inter, Pacifico, Plus_Jakarta_Sans } from 'next/font/google'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { CartProvider } from '@/components/cart/CartProvider'
+import { Analytics } from '@/components/analytics/Analytics'
 import { DiscountPopup } from '@/components/layout/DiscountPopup'
 import { Footer } from '@/components/layout/Footer'
 import { PreviewGuard } from '@/components/layout/PreviewGuard'
@@ -156,6 +157,7 @@ export default async function FrontendLayout({
         ) : null}
         <MotionProvider />
         <RowImageLoader />
+        <Analytics />
         {/* Samo statični pregled (out folder): forme bez servera su isključene */}
         {process.env.NEXT_PUBLIC_STATIC_PREVIEW === '1' ? <PreviewGuard /> : null}
       </body>

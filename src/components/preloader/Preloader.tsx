@@ -28,7 +28,7 @@ const GLOBE = flakes(26, 31)
 
 /**
  * Praznični uvodni ekran: snežna kugla, logo, traka učitavanja i kružni prelaz u sajt.
- * Prikazuje se samo pri ulasku na sajt (jednom po poseti, vidi boot.ts); kasnija kretanja po
+ * Prikazuje se samo pri ulasku na sajt (samo prvi put, vidi boot.ts); kasnija kretanja po
  * sajtu ga ne pokreću. Klik ili tipka Escape preskaču ga.
  */
 export function Preloader() {
@@ -46,7 +46,7 @@ export function Preloader() {
       return () => clearTimeout(t)
     }
     try {
-      sessionStorage.setItem(PRELOADER_KEY, '1')
+      localStorage.setItem(PRELOADER_KEY, '1')
     } catch {}
 
     let ready = false

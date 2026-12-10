@@ -1,3 +1,4 @@
+import { TrackPurchase } from '@/components/analytics/Events'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Header } from '@/components/layout/Header'
@@ -46,6 +47,19 @@ export default async function ConfirmationPage({ params }: Props) {
   return (
     <>
       <Header />
+      <TrackPurchase
+        transactionId={order.name ?? String(order.id)}
+        value={order.total ?? 0}
+        shipping={order.shippingTotal ?? 0}
+        coupon={order.discountCode || null}
+        items={(order.lineItems ?? []).map((l) => ({
+          item_id: l.sku || l.title || '',
+          item_name: l.title ?? '',
+          item_variant: l.variantTitle ?? '',
+          price: l.quantity ? (l.lineTotal ?? 0) / l.quantity : 0,
+          quantity: l.quantity ?? 1,
+        }))}
+      />
       <main id="sadrzaj" className="bg-paper">
         <CheckoutSteps current="potvrda" />
         <div className="mx-auto flex max-w-[720px] flex-col gap-8 px-[var(--gutter)] py-12 lg:py-20">
