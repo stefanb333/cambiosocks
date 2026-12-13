@@ -110,6 +110,60 @@ export async function Dashboard({ payload, user }: ServerProps) {
       payload.count({ collection: 'orders', where: { status: { equals: 'potvrdjena' } } }),
     ])
 
+  // --- Popup i kodovi za popust (računa se iz prijava i porudžbina; otkazane se ne broje)
+  const newsletter = { source: { equals: 'newsletter' as const } }
+  // Popup jedini traži ime, pa se po njemu razlikuje od prijave u podnožju
+  const viaPopup = { and: [newsletter, { firstName: { exists: true } }] }
+  const [signups, popupSignups, popupRecent, popup, discounts, couponOrders] = await Promise.all([
+    payload.count({ collection: 'subscribers', where: newsletter }),
+    payload.count({ collection: 'subscribers', where: viaPopup }),
+    payload.count({
+      collection: 'subscribers',
+      where: { and: [viaPopup, { createdAt: { greater_than_equal: from30.toISOString() } }] },
+    }),
+    payload.findGlobal({ slug: 'newsletter-popup', depth: 0 }),
+    payload.find({ collection: 'discounts', pagination: false, depth: 0, sort: 'createdAt' }),
+    payload.find({
+      collection: 'orders',
+      where: {
+        and: [{ discountCode: { exists: true } }, { status: { not_equals: 'otkazana' } }],
+      },
+      select: { discountCode: true, discountTotal: true, total: true },
+      pagination: false,
+      depth: 0,
+    }),
+  ])
+  const popupCode = popup.code?.trim().toUpperCase()
+  const usage = new Map<string, { count: number; discount: number; revenue: number }>(
+    discounts.docs.map((d) => [d.code, { count: 0, discount: 0, revenue: 0 }] as const),
+  )
+  for (const o of couponOrders.docs) {
+    if (!o.discountCode) continue
+    const row = usage.get(o.discountCode) ?? { count: 0, discount: 0, revenue: 0 }
+    row.count += 1
+    row.discount += o.discountTotal ?? 0
+    row.revenue += o.total ?? 0
+    usage.set(o.discountCode, row)
+  }
+  const popupUsed = popupCode ? (usage.get(popupCode)?.count ?? 0) : 0
+  const popupStats = [
+    {
+      label: 'Prijave preko popupa',
+      value: popupSignups.totalDocs,
+      note: `${popupRecent.totalDocs} u poslednjih 30 dana`,
+    },
+    {
+      label: 'Sve newsletter prijave',
+      value: signups.totalDocs,
+      note: 'Popup i podnožje zajedno',
+    },
+    {
+      label: 'Iskorišćen popup kod',
+      value: popupUsed,
+      note: popupCode ? `Porudžbine sa kodom ${popupCode}` : 'Popup nema upisan kod',
+    },
+  ]
+
   // --- Brojke za 30 dana i poređenje sa prethodnih 30 (otkazane se ne računaju u prihod)
   const valid = orders.docs.filter((o) => o.status !== 'otkazana')
   const inRange = (o: (typeof valid)[number], start: Date, end: Date) => {
@@ -303,6 +357,67 @@ export async function Dashboard({ payload, user }: ServerProps) {
           ))}
         </div>
       </section>
+
+      <section aria-labelledby="cambio-popup-title">
+        <h2 id="cambio-popup-title" className="cambio-dash__label">
+          Popup i kodovi za popust
+        </h2>
+        <div className="cambio-strip">
+          {popupStats.map((s) => (
+            <Link
+              key={s.label}
+              href="/admin/collections/subscribers"
+              className="cambio-strip__cell cambio-strip__cell--link"
+            >
+              <span className="cambio-strip__label">{s.label}</span>
+              <span className="cambio-strip__value">{s.value}</span>
+              <span className="cambio-strip__note">{s.note}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {usage.size > 0 && (
+        <section className="cambio-panel" aria-labelledby="cambio-codes-title">
+          <div className="cambio-panel__head">
+            <h2 id="cambio-codes-title">Korišćenje kodova</h2>
+            <Link href="/admin/collections/discounts">Svi popusti →</Link>
+          </div>
+          <table className="cambio-orders__table">
+            <thead>
+              <tr>
+                <th scope="col">Kod</th>
+                <th scope="col" className="is-num">
+                  Iskorišćen
+                </th>
+                <th scope="col" className="is-num">
+                  Dat popust
+                </th>
+                <th scope="col" className="is-num">
+                  Promet sa kodom
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...usage].map(([code, u]) => (
+                <tr key={code}>
+                  <td>
+                    <Link
+                      href={`${ORDERS}?where[discountCode][equals]=${encodeURIComponent(code)}`}
+                    >
+                      {code}
+                    </Link>
+                    {code === popupCode ? ' (popup)' : ''}
+                  </td>
+                  <td className="is-num">{u.count}×</td>
+                  <td className="is-num">{formatPrice(u.discount)}</td>
+                  <td className="is-num">{formatPrice(u.revenue)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       <div className="cambio-dash__grid">
         <section className="cambio-panel cambio-chart" aria-labelledby="cambio-chart-title">
