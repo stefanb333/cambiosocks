@@ -24,8 +24,10 @@ export const Users: CollectionConfig = {
   access: {
     // Prvi korisnik se pravi kroz admin; posle toga samo admin dodaje nove.
     create: adminOnly,
-    read: ({ req }) => (isAdmin({ req }) ? true : { id: { equals: req.user?.id } }),
-    update: ({ req }) => (isAdmin({ req }) ? true : { id: { equals: req.user?.id } }),
+    read: ({ req }) =>
+      isAdmin({ req }) ? true : req.user ? { id: { equals: req.user.id } } : false,
+    update: ({ req }) =>
+      isAdmin({ req }) ? true : req.user ? { id: { equals: req.user.id } } : false,
     delete: adminOnly,
     admin: ({ req }) => Boolean(req.user),
   },

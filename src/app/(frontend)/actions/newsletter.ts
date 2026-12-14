@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { clientIp } from '@/lib/client-ip'
 import { sendEmail } from '@/lib/email/send'
 import { newsletterWelcomeEmail } from '@/lib/email/templates'
+import { welcomeAllowed } from '@/lib/email/welcome-limit'
 import { getPayload } from '@/lib/payload'
 import { rateLimit } from '@/lib/rate-limit'
 
@@ -60,7 +61,7 @@ export async function subscribe(
     await payload.create({ collection: 'subscribers', data: { email, source, interest } })
     if (source === 'newsletter') {
       const settings = await payload.findGlobal({ slug: 'shop-settings', depth: 0 })
-      if (settings.newsletterDiscountCode) {
+      if (settings.newsletterDiscountCode && (await welcomeAllowed(payload))) {
         const result = await sendEmail({
           to: email,
           ...newsletterWelcomeEmail(settings.newsletterDiscountCode),

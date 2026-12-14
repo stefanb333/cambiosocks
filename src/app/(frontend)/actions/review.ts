@@ -80,6 +80,21 @@ export async function submitReview(_prev: ReviewState, formData: FormData): Prom
     }
   }
 
+  // Granica za ceo sajt: nalet lažnih recenzija ne zatrpava admin i email.
+  const waiting = await payload.count({
+    collection: 'reviews',
+    overrideAccess: true,
+    where: {
+      and: [
+        { status: { equals: 'pending' } },
+        { createdAt: { greater_than: new Date(Date.now() - 3600_000).toISOString() } },
+      ],
+    },
+  })
+  if (waiting.totalDocs >= 30) {
+    return { status: 'error', message: 'Recenzije trenutno ne primamo. Pokušajte ponovo kasnije.' }
+  }
+
   const verified = email
     ? (
         await payload.count({

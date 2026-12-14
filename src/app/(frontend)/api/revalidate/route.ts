@@ -1,13 +1,6 @@
-import { timingSafeEqual } from 'node:crypto'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { NextResponse, type NextRequest } from 'next/server'
-
-/** Poređenje tajne u konstantnom vremenu (bez otkrivanja dužine poklapanja). */
-function sameSecret(given: string, expected: string) {
-  const a = Buffer.from(given)
-  const b = Buffer.from(expected)
-  return a.length === b.length && timingSafeEqual(a, b)
-}
+import { sameSecret } from '@/lib/secret'
 
 const ALL_TAGS = [
   'products',

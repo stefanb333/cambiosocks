@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
+import { clientIp } from '@/lib/client-ip'
 import { ACCESS_COOKIE, accessToken } from '@/lib/maintenance'
+import { rateLimit } from '@/lib/rate-limit'
 
 /**
  * Otključavanje kapije održavanja: proverava šifru iz forme prema SITE_PASSWORD. Na tačnu šifru
@@ -8,6 +10,9 @@ import { ACCESS_COOKIE, accessToken } from '@/lib/maintenance'
 export async function POST(req: Request) {
   const password = process.env.SITE_PASSWORD
   const origin = new URL(req.url).origin
+  if (!rateLimit(`otkljucaj:${await clientIp()}`, 10, 15 * 60 * 1000)) {
+    return new NextResponse('Previše pokušaja. Pokušajte ponovo kasnije.', { status: 429 })
+  }
   const form = await req.formData()
   const entered = String(form.get('sifra') ?? '')
 

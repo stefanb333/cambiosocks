@@ -11,6 +11,7 @@ import {
 import { autoAnnounce } from '@/lib/bex-auto'
 import { COMPANY } from '@/lib/company'
 import { toCsv } from '@/lib/csv'
+import { sameSecret } from '@/lib/secret'
 import { esc } from '@/lib/email/send'
 import {
   SHIPMENT_CSV_HEADERS,
@@ -377,7 +378,8 @@ export const orderEndpoints: Endpoint[] = [
     handler: async (req) => {
       const secret = process.env.REVALIDATE_SECRET
       const auth = req.headers.get('authorization')
-      if (!isStaff({ req }) && !(secret && auth === `Bearer ${secret}`)) return forbidden()
+      if (!isStaff({ req }) && !(secret && auth && sameSecret(auth, `Bearer ${secret}`)))
+        return forbidden()
       if (!bexConfigured()) return Response.json({ message: 'BEX nije podešen.' }, { status: 503 })
       const { docs } = await req.payload.find({
         collection: 'orders',
@@ -413,7 +415,8 @@ export const orderEndpoints: Endpoint[] = [
     handler: async (req) => {
       const secret = process.env.REVALIDATE_SECRET
       const auth = req.headers.get('authorization')
-      if (!isStaff({ req }) && !(secret && auth === `Bearer ${secret}`)) return forbidden()
+      if (!isStaff({ req }) && !(secret && auth && sameSecret(auth, `Bearer ${secret}`)))
+        return forbidden()
       if (!bexConfigured()) return Response.json({ message: 'BEX nije podešen.' }, { status: 503 })
       const { docs } = await req.payload.find({
         collection: 'orders',
@@ -550,7 +553,7 @@ async function labelImage(id) {
   if (!res.ok) throw new Error((await res.text()) || 'BEX adresnica nije dostupna')
   if (!window.pdfjsLib) throw new Error('Nije učitan PDF čitač (proverite internet)')
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
-  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await res.arrayBuffer()) }).promise
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await res.arrayBuffer()), isEvalSupported: false }).promise
   const page = await pdf.getPage(1)
   const viewport = page.getViewport({ scale: 4 })
   const canvas = document.createElement('canvas')

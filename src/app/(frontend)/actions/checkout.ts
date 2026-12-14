@@ -35,6 +35,9 @@ export type CheckoutState = {
   cartChanged?: boolean
 }
 
+/** Zaštita od lažnih porudžbina: najviše ovoliko za isti email ili telefon u 24h. */
+const MAX_ORDERS_PER_DAY = 8
+
 const phoneRe = /^(\+3816\d{7,8}|06\d{7,8}|\+381[1-5]\d{6,8}|0[1-5]\d{6,8})$/
 
 const schema = z.object({
@@ -118,6 +121,24 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
 
   const payload = await getPayload()
 
+  // Limit po IP-u važi po instanci servera; ovaj broji u bazi, pa ga menjanje IP adrese ne zaobilazi.
+  const sameBuyer = await payload.count({
+    collection: 'orders',
+    overrideAccess: true,
+    where: {
+      and: [
+        { or: [{ email: { equals: data.email } }, { phone: { equals: data.phone } }] },
+        { createdAt: { greater_than: new Date(Date.now() - 24 * 3600_000).toISOString() } },
+      ],
+    },
+  })
+  if (sameBuyer.totalDocs >= MAX_ORDERS_PER_DAY) {
+    return {
+      status: 'error',
+      message: 'Previše porudžbina u kratkom roku. Pozovite nas da je primimo telefonom.',
+    }
+  }
+
   // Cene, zaliha i popust se uvek računaju ponovo na serveru.
   const cart = await priceCart(payload, data.lines, {
     discountCode: data.discountCode || null,
@@ -176,7 +197,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
         firstName: customer.firstName || firstName,
         lastName: customer.lastName || rest.join(' '),
         phone: customer.phone || data.phone,
-        addresses: known ? customer.addresses : [...(customer.addresses ?? []), address],
+        addresses: known ? customer.addresses : [...(customer.addresses ?? []), address].slice(-10),
       },
     })) as Customer
   } else {

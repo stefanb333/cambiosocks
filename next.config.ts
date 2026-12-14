@@ -51,7 +51,8 @@ const nextConfig: NextConfig = {
       {
         key: 'Content-Security-Policy',
         // Bez dodataka (object), bez tuđeg <base> i samo naš okvir; skripte ostaju otvorene zbog Next.js i plaćanja.
-        value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+        value:
+          "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
       },
       { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
       { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },

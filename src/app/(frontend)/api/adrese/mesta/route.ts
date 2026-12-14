@@ -1,11 +1,15 @@
 import { bexConfigured, municipalities, norm, settlements } from '@/lib/bex'
 import { placeLabel } from '@/lib/bex-labels'
+import { clientIp } from '@/lib/client-ip'
+import { rateLimit } from '@/lib/rate-limit'
 
 /**
  * Predlozi mesta za formu poručivanja iz BEX adresara: po nazivu ili poštanskom broju.
  * GET /api/adrese/mesta?q=niš -> [{ id, name, label, zip }]. Bez BEX ključa vraća prazan niz.
  */
 export async function GET(req: Request) {
+  if (!rateLimit(`mesta:${await clientIp()}`, 120, 60 * 1000))
+    return Response.json([], { status: 429 })
   const q = norm(new URL(req.url).searchParams.get('q') ?? '').slice(0, 40)
   if (!bexConfigured() || q.length < 2) return Response.json([])
   try {

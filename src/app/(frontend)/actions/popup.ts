@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { clientIp } from '@/lib/client-ip'
 import { sendEmail } from '@/lib/email/send'
 import { newsletterWelcomeEmail } from '@/lib/email/templates'
+import { welcomeAllowed } from '@/lib/email/welcome-limit'
 import { getPayload } from '@/lib/payload'
 import { rateLimit } from '@/lib/rate-limit'
 
@@ -64,8 +65,10 @@ export async function claimPopupDiscount(
       collection: 'subscribers',
       data: { email, source: 'newsletter', firstName, lastName },
     })
-    const result = await sendEmail({ to: email, ...newsletterWelcomeEmail(code) })
-    if (!result.ok) payload.logger.error(`Popup email nije poslat: ${result.error}`)
+    if (await welcomeAllowed(payload)) {
+      const result = await sendEmail({ to: email, ...newsletterWelcomeEmail(code) })
+      if (!result.ok) payload.logger.error(`Popup email nije poslat: ${result.error}`)
+    }
   } else if (!current.firstName || !current.lastName) {
     await payload.update({
       collection: 'subscribers',
