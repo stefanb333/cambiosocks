@@ -23,7 +23,6 @@ const WEBSITE_ID = `${SITE_URL}/#sajt`
 
 /** Uslovi koji važe za sve proizvode (Uslovi kupovine, Dostava, Reklamacije: D-061). */
 export const SHOP_POLICY = {
-  shippingPrice: 300,
   handlingDays: [0, 1],
   transitDays: [1, 4],
   returnDays: 14,
@@ -101,14 +100,14 @@ export function returnPolicy(): Json {
     merchantReturnDays: SHOP_POLICY.returnDays,
     returnMethod: 'https://schema.org/ReturnByMail',
     returnFees: 'https://schema.org/ReturnShippingFees',
-    merchantReturnLink: absoluteUrl('/reklamacije'),
+    merchantReturnLink: absoluteUrl('/uslovi-koriscenja#povrat-robe'),
   }
 }
 
-export function shippingDetails(): Json {
+export function shippingDetails(price: number): Json {
   return {
     '@type': 'OfferShippingDetails',
-    shippingRate: { '@type': 'MonetaryAmount', value: SHOP_POLICY.shippingPrice, currency: 'RSD' },
+    shippingRate: { '@type': 'MonetaryAmount', value: price, currency: 'RSD' },
     shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'RS' },
     deliveryTime: {
       '@type': 'ShippingDeliveryTime',
@@ -158,6 +157,7 @@ type ProductInput = {
   title: string
   description: string
   images: string[]
+  shippingPrice: number
   material?: string | null
   category?: string
   rating?: number | null
@@ -193,7 +193,7 @@ export function productSchema(p: ProductInput): Json {
     availability: v.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     itemCondition: 'https://schema.org/NewCondition',
     seller: { '@id': ORG_ID },
-    shippingDetails: shippingDetails(),
+    shippingDetails: shippingDetails(p.shippingPrice),
     hasMerchantReturnPolicy: returnPolicy(),
   })
   return {

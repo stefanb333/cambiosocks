@@ -71,6 +71,7 @@ export function HappyProductCard({ product }: { product: ListingProduct }) {
           <Link href={href} className="hh-pcard__title">
             {product.title}
           </Link>
+          {product.pack ? <p className="hh-pcard__pack">{product.pack}</p> : null}
           <p className="hh-price">
             {sale ? (
               <>

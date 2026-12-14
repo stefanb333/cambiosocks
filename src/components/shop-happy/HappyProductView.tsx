@@ -17,7 +17,7 @@ type Props = {
   material: string | null
   care: string | null
   shipping: string | null
-  code: string | null
+  pack: string | null
   gallery: GalleryImage[]
   options: PdpOption[]
   variants: PdpVariant[]
@@ -97,7 +97,7 @@ export function HappyProductView(props: Props) {
   }
 
   const item = (v: PdpVariant | null) => ({
-    item_id: v?.sku || props.code || props.title,
+    item_id: v?.sku || variants[0]?.sku || props.title,
     item_name: props.title,
     ...(v ? { item_variant: v.title } : {}),
     price: v?.price ?? variants[0]?.price ?? 0,
@@ -246,6 +246,7 @@ export function HappyProductView(props: Props) {
   const compareAt =
     variant?.compareAtPrice ?? variants.find((v) => v.price === minPrice)?.compareAtPrice ?? null
   const percent = compareAt ? Math.round((1 - price / compareAt) * 100) : 0
+  const code = (variant ?? variants[0])?.sku
   const inStock = variant ? variant.available : variants.some((v) => v.available)
 
   return (
@@ -313,6 +314,7 @@ export function HappyProductView(props: Props) {
                 </span>
               )}
             </p>
+            {props.pack ? <p className="hh-pdp__pack">{props.pack}</p> : null}
             <p className="hh-pdp__badges">
               <span className={inStock ? 'is-in' : 'is-out'}>
                 {inStock ? 'Na stanju' : 'Rasprodato'}
@@ -377,6 +379,7 @@ export function HappyProductView(props: Props) {
                     key={v.value}
                     type="button"
                     role="radio"
+                    aria-label={v.value}
                     aria-checked={colorValue === v.value}
                     className="hh-pdp__card"
                     disabled={!variants.some((x) => x.values[colorIdx] === v.value)}
@@ -408,6 +411,7 @@ export function HappyProductView(props: Props) {
                     key={c.slug}
                     href={`/proizvodi/${c.slug}`}
                     className="hh-pdp__card"
+                    aria-label={c.label}
                     aria-current={current ? 'page' : undefined}
                   >
                     <span className="hh-pdp__card-img">
@@ -435,7 +439,7 @@ export function HappyProductView(props: Props) {
                     ))}
                   </ul>
                 ) : null}
-                {props.code ? <p className="hh-pdp__code">Šifra: {props.code}</p> : null}
+                {code ? <p className="hh-pdp__code">Šifra: {code}</p> : null}
               </div>
             </details>
             {props.material ? (
@@ -453,7 +457,10 @@ export function HappyProductView(props: Props) {
             {props.shipping ? (
               <details>
                 <summary>Dostava i povrat</summary>
-                <div className="hh-pdp__acc-body">{props.shipping}</div>
+                <div className="hh-pdp__acc-body">
+                  {props.shipping}{' '}
+                  <Link href="/uslovi-koriscenja#povrat-robe">Uslovi povrata robe</Link>
+                </div>
               </details>
             ) : null}
           </div>

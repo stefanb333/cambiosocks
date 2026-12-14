@@ -136,6 +136,7 @@ function DesktopNav({ items, socials }: { items: NavItem[]; socials: SocialLink[
           >
             <img
               src="/figma/logo-mark.svg"
+              fetchPriority="low"
               alt=""
               width={19}
               height={30}
@@ -399,6 +400,7 @@ function SearchForm({
         />
         <img
           src="/figma/nav-search.svg"
+          fetchPriority="low"
           alt=""
           width={17}
           height={17.68}
@@ -466,6 +468,7 @@ function CartLink() {
       <span className="flex w-12 items-center justify-center rounded-r-[2px] bg-neutral-100 transition-colors group-hover:bg-[#00bb53]">
         <img
           src="/figma/nav-cart-dark.svg"
+          fetchPriority="low"
           alt=""
           width={24}
           height={24}

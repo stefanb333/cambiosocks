@@ -3,7 +3,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from '@/lib/payload'
 import { normalizeSearch } from '@/lib/slugify'
 import type { Media, ShopCollection } from '@/payload-types'
-import type { ListingProduct } from './listing-shared'
+import { packLabel, type ListingProduct } from './listing-shared'
 
 export * from './listing-shared'
 
@@ -75,11 +75,12 @@ export const getAllListingProducts = unstable_cache(
         hideCardTag: Boolean(p.hideCardTag),
         createdAt: p.createdAt,
         searchText: p.searchText ?? '',
+        pack: packLabel(p.slug ?? '', p.searchText ?? ''),
         collectionIds: (p.collections ?? []).map((c) => (typeof c === 'object' ? c.id : c)),
       }
     })
   },
-  ['listing-products'],
+  ['listing-products-pack'],
   { tags: ['products', 'media'] },
 )
 

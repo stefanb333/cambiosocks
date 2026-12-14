@@ -24,6 +24,7 @@ export type ListingProduct = {
   hideCardTag?: boolean
   createdAt: string
   searchText: string
+  pack: string | null
   /** Ručne kolekcije u kojima je proizvod označen. */
   collectionIds: number[]
 }
@@ -70,6 +71,11 @@ export function sockLength(p: Pick<ListingProduct, 'title' | 'tags' | 'productTy
 }
 
 /** Termo model: reč "termo" u nazivu ili u tagovima. Muške i ženske stranice ih izdvajaju u svoju grupu. */
+export function packLabel(slug: string, text: string): string | null {
+  if (/(^|\D)12[\s-]pari/.test(`${slug} ${text}`)) return 'Pakovanje: 12 pari'
+  return /jedan par/.test(text) ? 'Cena je za 1 par' : null
+}
+
 export function isTermo(p: Pick<ListingProduct, 'title' | 'tags'>): boolean {
   return /termo/i.test(`${p.title} ${p.tags.join(' ')}`)
 }

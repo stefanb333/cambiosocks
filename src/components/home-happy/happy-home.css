@@ -442,7 +442,7 @@
 
 .hh-pairs__band {
   padding: 32px 24px 40px;
-  background: var(--pairs-band, #f1350f); /* boja iz CMS-a */
+  background: var(--pairs-band, #d42f0d); /* boja iz CMS-a */
   color: var(--color-white);
   font-size: 16px;
   line-height: 26px;
@@ -646,6 +646,12 @@
   content: '';
   position: absolute;
   inset: 0;
+}
+
+.hh-pcard__pack {
+  margin: -6px 0 8px;
+  color: var(--color-text-secondary);
+  font: 500 13px / 18px var(--font-body);
 }
 
 .hh-price {

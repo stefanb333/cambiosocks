@@ -377,6 +377,7 @@ function ViewMenu({
         className="hh-tool"
         aria-expanded={open}
         aria-haspopup="true"
+        aria-label="Prikaz"
         onClick={() => setOpen((v) => !v)}
       >
         <GridIcon />

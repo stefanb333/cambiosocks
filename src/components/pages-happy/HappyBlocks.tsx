@@ -1,4 +1,4 @@
-import { RichText } from '@payloadcms/richtext-lexical/react'
+import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
 import type { Media, Page } from '@/payload-types'
 import { ContactForm } from '@/components/blocks/ContactForm'
@@ -6,7 +6,21 @@ import { HappyButton } from '@/components/home-happy/HappyButton'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { CmsImage } from '@/components/ui/CmsImage'
 import { panelStyle } from '@/lib/panel-color'
+import { lexicalToPlainText } from '@/lib/richtext'
 import { faqSchema, jsonLdGraph } from '@/lib/seo'
+import { slugify } from '@/lib/slugify'
+
+const headingIds: JSXConvertersFunction = ({ defaultConverters }) => ({
+  ...defaultConverters,
+  heading: ({ node, nodesToJSX }) => {
+    const Tag = node.tag
+    return (
+      <Tag id={slugify(lexicalToPlainText({ root: node }))}>
+        {nodesToJSX({ nodes: node.children })}
+      </Tag>
+    )
+  },
+})
 
 type Block = NonNullable<Page['layout']>[number]
 type Of<T extends Block['blockType']> = Extract<Block, { blockType: T }>
@@ -224,7 +238,7 @@ function HelpLayout({
   return (
     <>
       <section className="hh-help-hero">
-        <h1 className="hh-help-hero__title">Kako možemo da pomognemo?</h1>
+        <h1 className="hh-help-hero__title">{pageTitle}</h1>
       </section>
       <div className="hh-help">
         <nav className="hh-help__nav" aria-label="Pomoć">
@@ -239,8 +253,6 @@ function HelpLayout({
           </ul>
         </nav>
         <div className="hh-help__body">
-          {/* Na originalu naslov stranice nije prikazan (aktivna stavka levo ga označava) */}
-          <h2 className="visually-hidden">{pageTitle}</h2>
           {blocks.map((block, i) => (
             <HelpContent key={block.id ?? i} block={block} />
           ))}
@@ -336,7 +348,7 @@ function HelpContent({ block }: { block: Block }) {
     case 'richText':
       return (
         <div className="hh-prose">
-          <RichText data={block.content} />
+          <RichText data={block.content} converters={headingIds} />
         </div>
       )
     default:

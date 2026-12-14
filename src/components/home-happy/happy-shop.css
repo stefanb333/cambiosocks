@@ -24,7 +24,6 @@
 
 .hh-chero__crumb {
   font: 700 14px / 24px var(--font-body);
-  opacity: 0.7;
 }
 
 .hh-chero__crumb a:hover {
@@ -666,6 +665,16 @@
   font-weight: 400;
 }
 
+.hh-pdp__pack {
+  margin-top: 4px;
+  font: 600 14px / 20px var(--font-body);
+}
+
+.hh-pdp__acc-body a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .hh-pdp__badges {
   display: flex;
   align-items: center;
@@ -677,7 +686,7 @@
 }
 
 .hh-pdp__badges .is-in {
-  color: var(--hh-green);
+  color: #0e6b4d;
 }
 
 .hh-pdp__badges .is-out {
@@ -760,7 +769,7 @@
 }
 
 .hh-size__trigger[data-placeholder] {
-  color: #a0a0b1;
+  color: #6b6b7b;
 }
 
 /* Meni stoji preko dugmeta "Dodaj u korpu" */

@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
@@ -43,12 +44,13 @@ export function NyRotator({
     >
       <Link href={href} aria-label={label} className="hh-ny-rot__link">
         {slides.map((s, i) => (
-          <img
+          <Image
             key={s.src}
             src={s.src}
             alt={i === index ? s.alt : ''}
             aria-hidden={i === index ? undefined : true}
-            loading={i === 0 ? 'eager' : 'lazy'}
+            fill
+            sizes="(min-width: 960px) 50vw, 100vw"
             className={i === index ? 'is-on' : ''}
           />
         ))}

@@ -5,7 +5,7 @@ import { Header } from '@/components/layout/Header'
 import { HappyProductView } from '@/components/shop-happy/HappyProductView'
 import { ReviewsSection } from '@/components/shop-happy/ReviewsSection'
 import { getProductReviews, reviewStats } from '@/lib/catalog/reviews'
-import { getAllListingProducts } from '@/lib/catalog/listing'
+import { getAllListingProducts, packLabel } from '@/lib/catalog/listing'
 import {
   getAllProductSlugs,
   getColorSiblings,
@@ -87,14 +87,9 @@ export default async function ProductPage({ params }: Props) {
     product.colorGroup ? getColorSiblings(product.colorGroup) : Promise.resolve([]),
   ])
   const stats = reviewStats(reviews)
-  const fallbackRating =
-    product.rating && product.ratingCount
-      ? { value: Number(product.rating), count: Number(product.ratingCount) }
-      : null
-  // Ocena ispod cene: iz odobrenih recenzija, a dok ih nema iz polja ocene u CMS-u.
   const headerRating = stats.count
     ? { value: Number(stats.value.toFixed(1)), count: stats.count, fromReviews: true }
-    : fallbackRating
+    : null
 
   const parent = TYPE_COLLECTION[product.productType ?? ''] ?? {
     name: 'Sve čarape',
@@ -114,8 +109,9 @@ export default async function ProductPage({ params }: Props) {
         .map((g) => (g.src.startsWith('http') ? g.src : `${siteUrl}${g.src}`)),
       material: product.material,
       category: parent.name,
-      rating: product.rating,
-      ratingCount: product.ratingCount,
+      rating: headerRating?.value,
+      ratingCount: headerRating?.count,
+      shippingPrice: shop.shippingPrice,
       reviews,
       variants: variants.map((v) => ({
         id: v.id,
@@ -143,9 +139,9 @@ export default async function ProductPage({ params }: Props) {
     .filter((t, k, arr) => t && t.trim() && arr.indexOf(t) === k)
     .join('\n\n')
   const shipping = [
-    shop.deliveryEstimate ? `Isporuka za ${shop.deliveryEstimate}.` : '',
+    shop.shippingInfo ||
+      (shop.deliveryEstimate ? `Isporuka na teritoriji Srbije za ${shop.deliveryEstimate}.` : ''),
     shop.shippingPrice ? `Cena dostave ${shop.shippingPrice} RSD.` : '',
-    shop.shippingInfo,
   ]
     .filter(Boolean)
     .join(' ')
@@ -166,7 +162,7 @@ export default async function ProductPage({ params }: Props) {
           material={product.material ?? null}
           care={product.care || shop.defaultCare || null}
           shipping={shipping || null}
-          code={variants[0]?.sku?.split('-').slice(0, 2).join('-') ?? null}
+          pack={packLabel(slug, product.searchText ?? '')}
           gallery={gallery}
           options={options}
           variants={variants}
@@ -183,7 +179,7 @@ export default async function ProductPage({ params }: Props) {
               productId={product.id}
               reviews={reviews}
               stats={stats}
-              fallback={fallbackRating}
+              fallback={null}
             />
           }
         />

@@ -152,7 +152,7 @@ export async function Footer() {
           <p className="max-w-[560px] text-[12px] lg:order-1 lg:text-[11px]">{footer.copyright}</p>
         </div>
 
-        <div className="-mt-4 flex flex-col gap-1 border-t border-neutral-800 pt-3 font-display text-[12px] leading-[normal] text-neutral-500 sm:flex-row sm:items-center sm:justify-between lg:mt-0 lg:text-[11px]">
+        <div className="-mt-4 flex flex-col gap-1 border-t border-neutral-800 pt-3 font-display text-[12px] leading-[normal] text-neutral-400 sm:flex-row sm:items-center sm:justify-between lg:mt-0 lg:text-[11px]">
           {footer.location ? <span>{footer.location}</span> : <span />}
           {/* Potpis autora sajta (D-078): u kodu, ne u adminu */}
           <a

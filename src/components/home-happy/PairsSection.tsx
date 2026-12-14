@@ -63,7 +63,7 @@ export function PairsSection({ data }: { data: HomePage['pairs'] }) {
       {data.bandText || data.bandLinkLabel ? (
         <p
           className="hh-pairs__band"
-          style={{ '--pairs-band': safeColor(data.bandColor, '#f1350f') } as React.CSSProperties}
+          style={{ '--pairs-band': safeColor(data.bandColor, '#d42f0d') } as React.CSSProperties}
         >
           {data.bandText}{' '}
           {data.bandLinkLabel ? (

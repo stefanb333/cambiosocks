@@ -137,7 +137,7 @@ function Hero({ hero }: { hero: HomePage['hero'] }) {
       ? `${m.focalX}% ${m.focalY}%`
       : '50% 50%'
 
-  const common = { alt: image.alt ?? '', sizes: '100vw', quality: 80 }
+  const common = { alt: image.alt ?? '', sizes: '100vw', quality: 75 }
   const desktop = getImageProps({
     ...common,
     src: mediaSrc(image.url)!,

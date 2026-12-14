@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import type { HomePage, Media } from '@/payload-types'
 import { mediaSrc } from '@/lib/media'
@@ -33,8 +34,12 @@ export function NyShowcase({ data }: { data: HomePage['showcase'] }) {
       {leftImg?.url ? (
         <Link href={leftHref} className="hh-ny-hero__item">
           <span className="hh-ny-hero__media">
-            {}
-            <img src={src(leftImg)!} alt={leftImg.alt ?? ''} loading="lazy" />
+            <Image
+              src={src(leftImg)!}
+              alt={leftImg.alt ?? ''}
+              fill
+              sizes="(min-width: 960px) 50vw, 100vw"
+            />
           </span>
           {left?.title || left?.text ? (
             <span className="hh-ny-cap">
@@ -86,7 +91,14 @@ export function NyCards({ data }: { data: HomePage['giftCards'] }) {
             <li key={c.id ?? i}>
               <Link href={c.link || '/kolekcije/sve'} className="hh-ny-card">
                 <span className="hh-ny-card__media">
-                  {img?.url ? <img src={src(img)!} alt={img.alt ?? ''} loading="lazy" /> : null}
+                  {img?.url ? (
+                    <Image
+                      src={src(img)!}
+                      alt={img.alt ?? ''}
+                      fill
+                      sizes="(min-width: 960px) 33vw, 100vw"
+                    />
+                  ) : null}
                 </span>
                 <span className="hh-ny-cap">
                   <span className="hh-ny-cap__title">{c.title}</span>
@@ -116,8 +128,7 @@ export function NyBand({ data }: { data: HomePage['promoBand'] }) {
       style={{ '--ny-band': safeColor(data.color) } as React.CSSProperties}
     >
       <Link href={href} className="hh-ny-band__media" tabIndex={-1} aria-hidden>
-        {}
-        <img src={src(img)!} alt="" loading="lazy" />
+        <Image src={src(img)!} alt="" fill sizes="(min-width: 960px) 50vw, 100vw" />
       </Link>
       <div className="hh-ny-band__panel">
         <h2 id="hh-ny-band-title" className="hh-h5 hh-ny-band__title">

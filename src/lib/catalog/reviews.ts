@@ -23,7 +23,9 @@ export const getReviewSummary = unstable_cache(
       await getPayload()
     ).find({
       collection: 'reviews',
-      where: { status: { equals: 'approved' } },
+      where: {
+        and: [{ status: { equals: 'approved' } }, { 'product.status': { equals: 'active' } }],
+      },
       limit: 5000,
       depth: 0,
       pagination: false,
@@ -33,5 +35,5 @@ export const getReviewSummary = unstable_cache(
     return { average: docs.reduce((s, r) => s + r.rating, 0) / docs.length, count: docs.length }
   },
   ['review-summary'],
-  { tags: ['reviews'] },
+  { tags: ['reviews', 'products'] },
 )
