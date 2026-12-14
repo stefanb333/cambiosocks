@@ -1,7 +1,12 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { CONSENT_OPEN_EVENT, GTM_ID, trackEcommerce, type AnalyticsItem } from '@/lib/analytics'
+import {
+  CONSENT_OPEN_EVENT,
+  TRACKING_ENABLED,
+  trackEcommerce,
+  type AnalyticsItem,
+} from '@/lib/analytics'
 
 /** Kupovina: šalje se jednom po porudžbini, i kada se stranica potvrde ponovo otvori. */
 export function TrackPurchase(props: {
@@ -29,7 +34,7 @@ export function TrackPurchase(props: {
 
 /** Link u footeru za promenu izbora o kolačićima. */
 export function CookieSettings({ className }: { className?: string }) {
-  if (!GTM_ID) return null
+  if (!TRACKING_ENABLED) return null
   return (
     <button
       type="button"

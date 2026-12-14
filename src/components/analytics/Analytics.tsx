@@ -6,13 +6,14 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   CONSENT_KEY,
   CONSENT_OPEN_EVENT,
-  GTM_ID,
+  TRACKING_ENABLED,
   gtag,
   loadGtm,
   readConsent,
   track,
   type Consent,
 } from '@/lib/analytics'
+import { metaConsent, metaTrack } from '@/lib/metaPixel'
 import './analytics.css'
 
 const CHANGED = 'cambio:consent-changed'
@@ -25,17 +26,17 @@ const subscribe = (cb: () => void) => {
 const useConsent = () =>
   useSyncExternalStore<Consent | 'unknown'>(subscribe, readConsent, () => 'unknown')
 
-/** Posle odbijanja brišu se kolačići koje je Google Analytics već upisao. */
-function dropGaCookies() {
+/** Posle odbijanja brišu se kolačići koje su Google Analytics i Meta Pixel već upisali. */
+function dropTrackingCookies() {
   const domain = window.location.hostname.replace(/^www\./, '')
   for (const part of document.cookie.split(';')) {
     const name = part.split('=')[0].trim()
-    if (!name.startsWith('_ga')) continue
+    if (!name.startsWith('_ga') && name !== '_fbp' && name !== '_fbc') continue
     for (const d of ['', `; domain=.${domain}`]) document.cookie = `${name}=; path=/; max-age=0${d}`
   }
 }
 
-/** Traka za saglasnost, učitavanje GTM-a i prikazi stranica (i pri kretanju bez osvežavanja). */
+/** Traka za saglasnost, učitavanje GTM-a i Meta Pixel-a i prikazi stranica (i pri kretanju bez osvežavanja). */
 export function Analytics() {
   const consent = useConsent()
   const pathname = usePathname()
@@ -64,22 +65,31 @@ export function Analytics() {
     return () => clearTimeout(t)
   }, [consent, pathname])
 
+  // Meta Pixel ne šalje ništa sam, pa mu se prijavljuje svaki prikaz, i prvi
+  const metaSeen = useRef<string | null>(null)
+  useEffect(() => {
+    if (consent !== 'granted' || metaSeen.current === pathname) return
+    metaSeen.current = pathname
+    metaTrack('PageView')
+  }, [consent, pathname])
+
   const choose = (value: 'granted' | 'denied') => {
     try {
       localStorage.setItem(CONSENT_KEY, value)
     } catch {}
     if (document.getElementById('gtm-script'))
       gtag('consent', 'update', { analytics_storage: value })
-    if (value === 'denied') dropGaCookies()
+    metaConsent(value === 'granted')
+    if (value === 'denied') dropTrackingCookies()
     setReopened(false)
     window.dispatchEvent(new Event(CHANGED))
   }
 
-  if (!GTM_ID || consent === 'unknown' || (consent !== null && !reopened)) return null
+  if (!TRACKING_ENABLED || consent === 'unknown' || (consent !== null && !reopened)) return null
   return (
     <div className="cmb-consent" role="region" aria-label="Kolačići">
       <p>
-        Koristimo kolačiće za analitiku posete (Google Analytics), da bismo poboljšali prodavnicu.{' '}
+        Koristimo kolačiće za analitiku posete (Google Analytics) i merenje oglasa (Meta Pixel).{' '}
         <Link href="/privatnost">Politika privatnosti</Link>
       </p>
       <div className="cmb-consent__actions">

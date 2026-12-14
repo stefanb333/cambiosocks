@@ -884,7 +884,7 @@ export const pageSeo: Record<string, { title: string; description: string }> = {
   privatnost: {
     title: 'Politika privatnosti',
     description:
-      'Kako Cambio doo Novi Pazar obrađuje podatke kupaca: koje podatke prikupljamo, zašto, koliko ih čuvamo i koja su vaša prava. Bez kolačića za praćenje.',
+      'Kako Cambio doo Novi Pazar obrađuje podatke kupaca: koje podatke prikupljamo, zašto, koliko ih čuvamo i koja su vaša prava. Kolačići za analitiku i oglase samo uz saglasnost.',
   },
 }
 

@@ -10,7 +10,7 @@ import {
 } from '@/app/(frontend)/actions/checkout'
 import { useCart } from '@/components/cart/CartProvider'
 import { useCartPricing } from '@/components/cart/useCartPricing'
-import { trackEcommerce } from '@/lib/analytics'
+import { trackEcommerce, trackMetaPurchase } from '@/lib/analytics'
 import { HappyButton } from '@/components/home-happy/HappyButton'
 import { CheckoutSteps } from '@/components/pages-happy/CheckoutSteps'
 import { formatPrice } from '@/lib/money'
@@ -83,6 +83,16 @@ export function HappyCheckoutForm({
 
   useEffect(() => {
     if (state.status !== 'success' || !state.token) return
+    if (data)
+      trackMetaPurchase(
+        data.lines.map((l) => ({
+          item_id: l.sku || String(l.variantId),
+          item_name: l.title,
+          price: l.unitPrice,
+          quantity: l.quantity,
+        })),
+        data.total,
+      )
     cart.clear()
     cart.setDiscountCode('')
     if (state.redirectUrl) window.location.assign(state.redirectUrl)

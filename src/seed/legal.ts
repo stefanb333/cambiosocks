@@ -189,7 +189,7 @@ Neki od navedenih pružalaca usluga imaju sedište van Republike Srbije (Evropsk
 Po isteku roka podatke brišemo ili trajno anonimizujemo.
 
 ## Kolačići i lokalno skladište
-Sajt ne koristi kolačiće za praćenje, analitiku ni oglašavanje. Sadržaj korpe čuva se u vašem pregledaču (lokalno skladište) i do nas stiže tek kada pošaljete porudžbinu. Korpu možete da obrišete brisanjem podataka sajta u pregledaču.
+Uz vašu saglasnost koristimo kolačiće Google Analytics (analitika posete) i Meta Pixel (merenje oglasa); podatke tada obrađuju i kompanije Google i Meta. Bez saglasnosti se ne učitavaju. Izbor možete da promenite preko "Podešavanja kolačića" u dnu stranice. Sadržaj korpe čuva se u vašem pregledaču (lokalno skladište) i do nas stiže tek kada pošaljete porudžbinu. Korpu možete da obrišete brisanjem podataka sajta u pregledaču.
 
 ## Vaša prava
 Imate pravo da od nas zatražite:
