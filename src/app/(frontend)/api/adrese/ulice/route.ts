@@ -20,7 +20,7 @@ export async function GET(req: Request) {
       old: s.oldName ? titleCase(s.oldName) : '',
     }))
     return Response.json(data, {
-      headers: { 'cache-control': 'public, s-maxage=86400, stale-while-revalidate=604800' },
+      headers: { 'cache-control': 'private, max-age=3600' },
     })
   } catch {
     return Response.json([])
