@@ -208,7 +208,9 @@ export function productSchema(p: ProductInput): Json {
     productGroupID: p.slug,
     ...(p.category ? { category: p.category } : {}),
     ...(p.material ? { material: p.material } : {}),
-    variesBy: ['https://schema.org/size', 'https://schema.org/color'],
+    variesBy: (['size', 'color'] as const)
+      .filter((k) => p.variants.some((v) => v[k]))
+      .map((k) => `https://schema.org/${k}`),
     countryOfOrigin: { '@type': 'Country', name: 'Srbija' },
     ...(p.rating && p.ratingCount
       ? {
