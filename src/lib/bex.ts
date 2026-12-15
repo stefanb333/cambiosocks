@@ -275,7 +275,7 @@ export async function shipmentRequest(order: Order, payload: Payload) {
     serviceSpeed: num(process.env.BEX_SERVICE_SPEED, 1),
     shipmentType: 1,
     shipmentCategory: num(process.env.BEX_SHIPMENT_CATEGORY, 1),
-    shipmentWeight: s.weightKg,
+    shipmentWeight: Math.max(1, Math.round(s.weightKg)),
     totalPackages: 1,
     invoiceAmount: 0,
     // Šifra iz BEX šifarnika (bexexpress.rs/api/ShipmentContents): 11 = "Garderoba" (čarape).
