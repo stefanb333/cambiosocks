@@ -458,8 +458,7 @@ export function HappyProductView(props: Props) {
               <details>
                 <summary>Dostava i povrat</summary>
                 <div className="hh-pdp__acc-body">
-                  {props.shipping}{' '}
-                  <Link href="/uslovi-koriscenja#povrat-robe">Uslovi povrata robe</Link>
+                  {props.shipping} <Link href="/povrat-robe">Povrat robe</Link>
                 </div>
               </details>
             ) : null}

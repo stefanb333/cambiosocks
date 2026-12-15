@@ -408,6 +408,15 @@ export const Products: CollectionConfig = {
           admin: { readOnly: true },
         },
         {
+          name: 'searchColors',
+          label: 'Boje za pretragu',
+          type: 'text',
+          admin: {
+            description:
+              'Boje koje se vide na proizvodu, odvojene zarezom, npr. crna, bela, bordo. Kupac koji u pretrazi ukuca boju dobija ovaj proizvod.',
+          },
+        },
+        {
           name: 'searchText',
           label: 'Opis i tagovi',
           type: 'text',
@@ -422,6 +431,8 @@ export const Products: CollectionConfig = {
       ({ data }) => {
         const parts = [
           data.title,
+          data.searchColors,
+          ...(data.colorValues ?? []),
           data.shortDescription,
           data.productType,
           ...(data.tags ?? []),

@@ -1,7 +1,7 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from '@/lib/payload'
-import { normalizeSearch } from '@/lib/slugify'
+import { normalizeSearch, searchWords } from '@/lib/slugify'
 import type { Media, ShopCollection } from '@/payload-types'
 import { packLabel, type ListingProduct } from './listing-shared'
 
@@ -152,12 +152,7 @@ export function productsInCollection(
 }
 
 export function searchProducts(all: ListingProduct[], query: string): ListingProduct[] {
-  // Padeži i rod: "crne", "crna" i "crnih" traže isto (bez krajnjih samoglasnika i "ih/im"),
-  // pa "crne carape" nalazi proizvod sa bojom "Crna". Kratke reči ostaju cele.
-  const words = normalizeSearch(query)
-    .split(' ')
-    .filter(Boolean)
-    .map((w) => (w.length >= 4 ? w.replace(/(ih|im|[aeiou])$/, '') : w))
+  const words = searchWords(query)
   if (!words.length) return []
   return all.filter((p) => {
     const hay = `${normalizeSearch(p.title)} ${p.searchText}`

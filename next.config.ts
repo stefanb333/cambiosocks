@@ -28,6 +28,9 @@ const OLD_SITE: Record<string, string> = {
 const MEN = '/kolekcije/muske-carape'
 
 const RETIRED_PRODUCTS: Record<string, string> = {
+  'zenske-carape-3-4-par': '/proizvodi/sport-3-4-carape-12-pari',
+  'sportske-nazuvice-sa-jezickom-par': '/proizvodi/sportske-nazuvice-sa-jezickom-12-pari',
+  'zenske-nazuvice-par': '/proizvodi/nazuvice-za-patike-12-pari',
   'muske-sportske-carape-par': '/proizvodi/sportske-carape-12-pari',
   'muske-sportske-carape': '/proizvodi/sportske-carape-12-pari',
   'zenske-sportske-carape': '/proizvodi/sportske-carape-12-pari',
@@ -36,12 +39,12 @@ const RETIRED_PRODUCTS: Record<string, string> = {
   'bele-carape-za-svaki-dan-12-pari': '/proizvodi/sportske-carape-12-pari',
   'bele-sportske-carape-od-frotira-12-pari': '/proizvodi/sportske-termo-carape-12-pari',
   'zenske-sportske-frotir-carape-12-pari': '/proizvodi/sportske-termo-carape-12-pari',
-  'muske-carape-3-4': '/proizvodi/zenske-carape-3-4-par',
-  'muske-carape-3-4-par': '/proizvodi/zenske-carape-3-4-par',
-  'zenske-carape-3-4': '/proizvodi/zenske-carape-3-4-par',
-  'muske-nazuvice': '/proizvodi/zenske-nazuvice-par',
-  'muske-nazuvice-par': '/proizvodi/zenske-nazuvice-par',
-  'zenske-nazuvice': '/proizvodi/zenske-nazuvice-par',
+  'muske-carape-3-4': '/proizvodi/sport-3-4-carape-12-pari',
+  'muske-carape-3-4-par': '/proizvodi/sport-3-4-carape-12-pari',
+  'zenske-carape-3-4': '/proizvodi/sport-3-4-carape-12-pari',
+  'muske-nazuvice': '/proizvodi/nazuvice-za-patike-12-pari',
+  'muske-nazuvice-par': '/proizvodi/nazuvice-za-patike-12-pari',
+  'zenske-nazuvice': '/proizvodi/nazuvice-za-patike-12-pari',
   'muske-elegantne-carape': MEN,
   'muske-elegantne-carape-par': MEN,
   'klasicne-teget-muske-carape-12-pari': '/proizvodi/muske-carape-u-tamnoplavoj-boji-12-pari',

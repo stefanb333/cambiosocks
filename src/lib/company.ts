@@ -12,7 +12,7 @@ export const COMPANY = {
   registrationNumber: '07830939',
   taxId: '100744119',
   activity: '1431, proizvodnja pletenih i kukičanih čarapa',
-  email: 'cambio.carape@gmail.com',
+  email: 'office@cambiosocks.com',
   phone: '+381 63 785 9390',
   /** Telefon pošiljaoca na adresnici i u BEX pošiljci (kurir zove ovaj broj). */
   shippingPhone: '063 107 5922',

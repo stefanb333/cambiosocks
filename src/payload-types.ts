@@ -307,6 +307,10 @@ export interface Product {
   variantCount?: number | null;
   sizeValues?: string[] | null;
   colorValues?: string[] | null;
+  /**
+   * Boje koje se vide na proizvodu, odvojene zarezom, npr. crna, bela, bordo. Kupac koji u pretrazi ukuca boju dobija ovaj proizvod.
+   */
+  searchColors?: string | null;
   searchText?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1159,6 +1163,7 @@ export interface ProductsSelect<T extends boolean = true> {
   variantCount?: T;
   sizeValues?: T;
   colorValues?: T;
+  searchColors?: T;
   searchText?: T;
   updatedAt?: T;
   createdAt?: T;

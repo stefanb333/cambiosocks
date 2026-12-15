@@ -17,6 +17,8 @@ import * as migration_20261202_100450_popup_tab_label from './20261202_100450_po
 import * as migration_20261205_121857_label_printed from './20261205_121857_label_printed';
 import * as migration_20261206_105127_card_tag from './20261206_105127_card_tag';
 import * as migration_20261214_230000_seo_sadrzaj from './20261214_230000_seo_sadrzaj';
+import * as migration_20261215_091156_search_colors from './20261215_091156_search_colors';
+import * as migration_20261215_100000_povrat_i_kontakt from './20261215_100000_povrat_i_kontakt';
 
 export const migrations = [
   {
@@ -113,5 +115,15 @@ export const migrations = [
     up: migration_20261214_230000_seo_sadrzaj.up,
     down: migration_20261214_230000_seo_sadrzaj.down,
     name: '20261214_230000_seo_sadrzaj',
+  },
+  {
+    up: migration_20261215_091156_search_colors.up,
+    down: migration_20261215_091156_search_colors.down,
+    name: '20261215_091156_search_colors',
+  },
+  {
+    up: migration_20261215_100000_povrat_i_kontakt.up,
+    down: migration_20261215_100000_povrat_i_kontakt.down,
+    name: '20261215_100000_povrat_i_kontakt',
   },
 ];

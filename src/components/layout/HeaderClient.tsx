@@ -318,7 +318,10 @@ function SearchForm({
   const boxRef = useRef<HTMLDivElement>(null)
   const listId = useId()
 
-  const words = norm(q).split(' ').filter(Boolean)
+  const words = norm(q)
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => (w.length >= 4 ? w.replace(/(ih|im|[aeiou])$/, '') : w))
   const results =
     q.trim().length >= 2 && words.length
       ? index.filter((p) => words.every((w) => p.h.includes(w))).slice(0, 8)

@@ -99,8 +99,8 @@ export function returnPolicy(): Json {
     returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
     merchantReturnDays: SHOP_POLICY.returnDays,
     returnMethod: 'https://schema.org/ReturnByMail',
-    returnFees: 'https://schema.org/ReturnShippingFees',
-    merchantReturnLink: absoluteUrl('/uslovi-koriscenja#povrat-robe'),
+    returnFees: 'https://schema.org/FreeReturn',
+    merchantReturnLink: absoluteUrl('/povrat-robe'),
   }
 }
 

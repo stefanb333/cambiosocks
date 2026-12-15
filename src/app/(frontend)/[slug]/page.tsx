@@ -66,7 +66,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** Stranice pomoći (levi meni na stranicama pomoći, kao na originalu), redom; prikazuju se samo objavljene. */
-const HELP_PAGES = ['cesta-pitanja', 'dostava', 'kontakt', 'uslovi-koriscenja', 'privatnost']
+const HELP_PAGES = [
+  'cesta-pitanja',
+  'dostava',
+  'povrat-robe',
+  'kontakt',
+  'uslovi-koriscenja',
+  'privatnost',
+]
 
 const getHelpPages = unstable_cache(
   async () => {
@@ -83,7 +90,7 @@ const getHelpPages = unstable_cache(
       title: string
     }[]
   },
-  ['help-pages'],
+  ['help-pages-2'],
   { tags: ['pages'] },
 )
 

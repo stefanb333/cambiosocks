@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 import type { ListingProduct } from '@/lib/catalog/listing-shared'
-import { normalizeSearch } from '@/lib/slugify'
+import { normalizeSearch, searchWords } from '@/lib/slugify'
 import { HappyCatalog } from './HappyCatalog'
 
 const noopSubscribe = () => () => {}
@@ -28,7 +28,7 @@ export function StaticSearch({
     () => false,
   )
   const q = hydrated ? (params.get('q') ?? '').trim().slice(0, 80) : ''
-  const words = normalizeSearch(q).split(' ').filter(Boolean)
+  const words = searchWords(q)
   const found = words.length
     ? products.filter((p) => {
         const hay = `${normalizeSearch(p.title)} ${p.searchText}`

@@ -73,7 +73,7 @@ export function sockLength(p: Pick<ListingProduct, 'title' | 'tags' | 'productTy
 /** Termo model: reč "termo" u nazivu ili u tagovima. Muške i ženske stranice ih izdvajaju u svoju grupu. */
 export function packLabel(slug: string, text: string): string | null {
   if (/(^|\D)12[\s-]pari/.test(`${slug} ${text}`)) return 'Pakovanje: 12 pari'
-  return /jedan par/.test(text) ? 'Cena je za 1 par' : null
+  return /jedan par/.test(text) ? 'Cena je za 1 par' : 'Pakovanje: 12 pari'
 }
 
 export function isTermo(p: Pick<ListingProduct, 'title' | 'tags'>): boolean {
