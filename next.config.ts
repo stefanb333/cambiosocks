@@ -109,7 +109,6 @@ const nextConfig: NextConfig = {
   },
   // Bez "X-Powered-By: Next.js" (ne otkrivamo tehnologiju sajta).
   poweredByHeader: false,
-  experimental: { inlineCss: true },
   async redirects() {
     return siteRedirects
   },
