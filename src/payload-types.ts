@@ -595,6 +595,15 @@ export interface Order {
    * Automatsko štampanje adresnica (stranica Automatska štampa) preskače označene.
    */
   labelPrinted?: boolean | null;
+  /**
+   * Račun se izdaje u Tezgi kada porudžbinu označite kao isporučenu, a kupac ga dobija na mejl.
+   */
+  fiscalNumber?: string | null;
+  fiscalPdfUrl?: string | null;
+  /**
+   * Ponovo označite porudžbinu kao isporučenu ili izdajte račun ručno u Tezgi.
+   */
+  fiscalError?: string | null;
   accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1311,6 +1320,9 @@ export interface OrdersSelect<T extends boolean = true> {
   paymentStatus?: T;
   stockDeducted?: T;
   labelPrinted?: T;
+  fiscalNumber?: T;
+  fiscalPdfUrl?: T;
+  fiscalError?: T;
   accessToken?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -4,6 +4,7 @@ import { adminOnly, staffOnly } from '@/access'
 import { dbOf } from '@/lib/db-session'
 import { sendEmail } from '@/lib/email/send'
 import { orderShippedEmail } from '@/lib/email/templates'
+import { fiscalEnabled, fiscalizeOrder } from '@/lib/fiskal/tezga'
 import { adjustStock } from '@/lib/orders/stock'
 import { csvExportEndpoint, exportOrdersCsv } from '@/lib/shopify-export'
 import { orderEndpoints } from './endpoints/orders'
@@ -429,6 +430,34 @@ export const Orders: CollectionConfig = {
           'Automatsko štampanje adresnica (stranica Automatska štampa) preskače označene.',
       },
     },
+    {
+      name: 'fiscalNumber',
+      label: 'Fiskalni račun (PFR broj)',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'Račun se izdaje u Tezgi kada porudžbinu označite kao isporučenu, a kupac ga dobija na mejl.',
+      },
+    },
+    {
+      name: 'fiscalPdfUrl',
+      label: 'Fiskalni račun (PDF)',
+      type: 'text',
+      admin: { position: 'sidebar', readOnly: true },
+    },
+    {
+      name: 'fiscalError',
+      label: 'Greška fiskalizacije',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => Boolean(data?.fiscalError) && !data?.fiscalNumber,
+        description: 'Ponovo označite porudžbinu kao isporučenu ili izdajte račun ručno u Tezgi.',
+      },
+    },
     { name: 'accessToken', type: 'text', index: true, admin: { hidden: true } },
   ],
   hooks: {
@@ -491,7 +520,40 @@ export const Orders: CollectionConfig = {
     ],
     afterChange: [
       async ({ doc, previousDoc, operation, req, context }) => {
-        if (operation !== 'update' || context.skipEmails) return doc
+        if (operation !== 'update') return doc
+        if (
+          !context.skipFiscal &&
+          fiscalEnabled() &&
+          doc.status === 'isporucena' &&
+          !doc.fiscalNumber &&
+          (previousDoc?.status !== 'isporucena' || previousDoc?.fiscalError)
+        ) {
+          const result = await fiscalizeOrder(doc)
+          if (result.ok) {
+            await req.payload.update({
+              collection: 'orders',
+              id: doc.id,
+              data: {
+                fiscalNumber: result.pfr,
+                fiscalPdfUrl: result.pdfUrl,
+                fiscalError: null,
+                paymentStatus: 'paid',
+              },
+              context: { skipFiscal: true, skipEmails: true, disableRevalidate: true },
+              req,
+            })
+          } else {
+            req.payload.logger.error(`Fiskalni račun za ${doc.name} nije izdat: ${result.error}`)
+            await req.payload.update({
+              collection: 'orders',
+              id: doc.id,
+              data: { fiscalError: result.error.slice(0, 240) },
+              context: { skipFiscal: true, skipEmails: true, disableRevalidate: true },
+              req,
+            })
+          }
+        }
+        if (context.skipEmails) return doc
         if (doc.status === 'poslata' && previousDoc?.status !== 'poslata') {
           const mail = orderShippedEmail(doc)
           const result = await sendEmail({ to: doc.email, ...mail })
