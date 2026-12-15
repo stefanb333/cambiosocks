@@ -71,7 +71,7 @@ export function ProductDetails(props: Props) {
               ? `, a za porudžbine od ${formatPrice(props.freeShippingThreshold)} je besplatna`
               : ''}
             {props.deliveryEstimate ? `. Pošiljka stiže za ${props.deliveryEstimate}` : ''}. Plaćate
-            pouzećem, gotovinom kuriru, a fiskalni račun stiže uz pošiljku.
+            pouzećem, gotovinom kuriru, a fiskalni račun stiže na e-mail.
           </p>
           {props.shippingInfo ? <p>{props.shippingInfo}</p> : null}
           <p>

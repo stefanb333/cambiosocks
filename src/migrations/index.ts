@@ -20,6 +20,7 @@ import * as migration_20261214_230000_seo_sadrzaj from './20261214_230000_seo_sa
 import * as migration_20261215_091156_search_colors from './20261215_091156_search_colors';
 import * as migration_20261215_100000_povrat_i_kontakt from './20261215_100000_povrat_i_kontakt';
 import * as migration_20261215_104314_fiskalni_racun from './20261215_104314_fiskalni_racun';
+import * as migration_20261215_120000_racun_na_mejl from './20261215_120000_racun_na_mejl';
 
 export const migrations = [
   {
@@ -131,5 +132,10 @@ export const migrations = [
     up: migration_20261215_104314_fiskalni_racun.up,
     down: migration_20261215_104314_fiskalni_racun.down,
     name: '20261215_104314_fiskalni_racun',
+  },
+  {
+    up: migration_20261215_120000_racun_na_mejl.up,
+    down: migration_20261215_120000_racun_na_mejl.down,
+    name: '20261215_120000_racun_na_mejl',
   },
 ];

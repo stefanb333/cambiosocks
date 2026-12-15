@@ -36,7 +36,7 @@ export async function GET() {
     '- Proizvodnja: sopstvena fabrika u Novom Pazaru, 32 mašine za pletenje, više od 200.000 pari mesečno; godinama proizvodimo i za partnere u 5 zemalja regiona',
     '- Svaki par se pregleda pre pakovanja; čarape se isporučuju u zapečaćenom pakovanju',
     `- Dostava: ${shop.shippingPrice ? formatPrice(shop.shippingPrice) : 'besplatna'} na teritoriji Srbije${shop.freeShippingThreshold ? `, besplatna za porudžbine od ${formatPrice(shop.freeShippingThreshold)}` : ''}, isporuka za ${shop.deliveryEstimate || '2 do 5 radnih dana'}`,
-    '- Plaćanje: pouzećem (gotovina kuriru), fiskalni račun uz pošiljku; cene su u dinarima sa PDV-om',
+    '- Plaćanje: pouzećem (gotovina kuriru), fiskalni račun stiže na e-mail; cene su u dinarima sa PDV-om',
     '- Vraćanje: povrat u roku od 14 dana od prijema, ako proizvod nije nošen ni otvaran; kurira i sve troškove povrata plaća Cambio; reklamacija u roku od 90 dana',
     `- Kontakt: ${COMPANY.email}, ${COMPANY.phone} (${COMPANY.hours})`,
     '',

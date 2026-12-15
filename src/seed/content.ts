@@ -199,7 +199,7 @@ Svaki model možete da kupite kao pojedinačan par ili u paketu od 12 pari iste 
 ## Kako da izaberem veličinu?
 Veličina čarapa je označena brojem obuće, na primer 41-46. Izaberite raspon u koji upada broj vaših cipela; detalje i savete za granične brojeve naći ćete u vodiču [Tabela veličina čarapa](/blog/tabela-velicina-carapa).
 ## Dostava i plaćanje
-Porudžbine isporučuje kurirska služba BEX za 2 do 5 radnih dana na celoj teritoriji Srbije; dostava je besplatna za sve porudžbine. Plaćate pouzećem, a fiskalni račun stiže uz pošiljku. Sve uslove pogledajte na stranici [Dostava i plaćanje](/dostava).`,
+Porudžbine isporučuje kurirska služba BEX za 2 do 5 radnih dana na celoj teritoriji Srbije; dostava je besplatna za sve porudžbine. Plaćate pouzećem, a fiskalni račun stiže na e-mail. Sve uslove pogledajte na stranici [Dostava i plaćanje](/dostava).`,
   },
   {
     key: 'muske',
@@ -771,7 +771,7 @@ export const faq = {
     {
       question: 'Kako se plaća porudžbina?',
       answer:
-        'Plaća se pouzećem, gotovinom kuriru prilikom preuzimanja pošiljke. Fiskalni račun stiže uz pošiljku, a sve cene na sajtu su u dinarima sa uračunatim PDV-om.',
+        'Plaća se pouzećem, gotovinom kuriru prilikom preuzimanja pošiljke. Fiskalni račun stiže na e-mail, a sve cene na sajtu su u dinarima sa uračunatim PDV-om.',
     },
     {
       question: 'Koju veličinu čarapa da izaberem?',
@@ -869,7 +869,7 @@ export const pageSeo: Record<string, { title: string; description: string }> = {
   dostava: {
     title: 'Dostava i plaćanje',
     description:
-      'Dostava čarapa širom Srbije kurirskom službom BEX, besplatno za sve porudžbine. Isporuka za 2 do 5 radnih dana, plaćanje pouzećem, fiskalni račun uz pošiljku.',
+      'Dostava čarapa širom Srbije kurirskom službom BEX, besplatno za sve porudžbine. Isporuka za 2 do 5 radnih dana, plaćanje pouzećem, fiskalni račun na e-mail.',
   },
   'uslovi-koriscenja': {
     title: 'Uslovi korišćenja i kupovine',

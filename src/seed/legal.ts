@@ -48,7 +48,7 @@ Ugovor o kupoprodaji je zaključen kada vam stigne email sa potvrdom porudžbine
 Ako neki proizvod iz porudžbine u međuvremenu više nije dostupan, obavestićemo vas i taj deo porudžbine otkazati, bez ikakvih troškova za vas.
 
 ## Plaćanje
-Plaćanje je pouzećem: iznos porudžbine, sa troškovima dostave, plaćate gotovinom kuriru prilikom preuzimanja pošiljke. Fiskalni račun dobijate uz pošiljku.
+Plaćanje je pouzećem: iznos porudžbine, sa troškovima dostave, plaćate gotovinom kuriru prilikom preuzimanja pošiljke. Fiskalni račun stiže na e-mail koji ste uneli pri poručivanju.
 
 ## Isporuka
 Isporučujemo na teritoriji Republike Srbije, kurirskom službom, na adresu koju navedete u porudžbini. Rokovi i cena dostave opisani su na stranici Dostava i plaćanje.
@@ -139,7 +139,7 @@ Pošiljka stiže u roku od 2 do 5 radnih dana od porudžbine. Porudžbine primlj
 Dostava je besplatna za sve porudžbine. Cena dostave se prikazuje u korpi i u pregledu porudžbine, pre nego što porudžbinu pošaljete.
 
 ## Plaćanje
-Plaćanje je pouzećem: ukupan iznos (proizvodi i dostava) plaćate kuriru gotovinom prilikom preuzimanja pošiljke. Fiskalni račun dobijate uz pošiljku.
+Plaćanje je pouzećem: ukupan iznos (proizvodi i dostava) plaćate kuriru gotovinom prilikom preuzimanja pošiljke. Fiskalni račun stiže na e-mail koji ste uneli pri poručivanju.
 
 ## Praćenje pošiljke
 Kada pošiljka krene, dobijate email sa brojem pošiljke i linkom za praćenje.
