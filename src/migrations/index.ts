@@ -21,6 +21,7 @@ import * as migration_20261215_091156_search_colors from './20261215_091156_sear
 import * as migration_20261215_100000_povrat_i_kontakt from './20261215_100000_povrat_i_kontakt';
 import * as migration_20261215_104314_fiskalni_racun from './20261215_104314_fiskalni_racun';
 import * as migration_20261215_120000_racun_na_mejl from './20261215_120000_racun_na_mejl';
+import * as migration_20261215_130000_tezine_paketa from './20261215_130000_tezine_paketa';
 
 export const migrations = [
   {
@@ -137,5 +138,10 @@ export const migrations = [
     up: migration_20261215_120000_racun_na_mejl.up,
     down: migration_20261215_120000_racun_na_mejl.down,
     name: '20261215_120000_racun_na_mejl',
+  },
+  {
+    up: migration_20261215_130000_tezine_paketa.up,
+    down: migration_20261215_130000_tezine_paketa.down,
+    name: '20261215_130000_tezine_paketa',
   },
 ];

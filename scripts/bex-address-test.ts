@@ -2,6 +2,8 @@
  * Proba uparivanja adresa sa BEX adresarom (samo čita, ne najavljuje pošiljke).
  * Pokretanje: npm run payload -- run scripts/bex-address-test.ts
  */
+import config from '@payload-config'
+import { getPayload } from 'payload'
 import { resolveAddress } from '@/lib/bex'
 
 const CASES = [
@@ -51,7 +53,7 @@ if (process.env.BODY) {
     },
     lineItems: [{ title: 'Muške čarape (12 pari)', quantity: 3 }],
   }
-  const r = await shipmentRequest(order as never)
+  const r = await shipmentRequest(order as never, await getPayload({ config }))
   console.log(JSON.stringify(r.body, null, 1), r.warnings)
 }
 process.exit(0)

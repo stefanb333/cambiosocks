@@ -51,13 +51,13 @@ export async function autoAnnounce(
       )
       return 'preskocena'
     }
-    const { warnings } = await shipmentRequest(order)
+    const { warnings } = await shipmentRequest(order, payload)
     const blocking = warnings.filter((w) => !HARMLESS.test(w))
     if (blocking.length) {
       await note(`BEX automatska najava preskočena, proveriti ručno: ${blocking.join(' ')}`)
       return 'preskocena'
     }
-    const shipmentId = await createShipment(order)
+    const shipmentId = await createShipment(order, payload)
     await payload.update({
       collection: 'orders',
       id: order.id,

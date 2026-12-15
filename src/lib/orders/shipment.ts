@@ -1,4 +1,5 @@
 import type { Order } from '@/payload-types'
+import type { Payload } from 'payload'
 
 /**
  * Podaci za kurirsku službu (BEX) iz porudžbine (D-079): primalac, adresa, telefon, otkupnina,
@@ -19,24 +20,70 @@ export type Shipment = {
   cod: number
   /** Vrednost pošiljke (ukupno sa dostavom). */
   value: number
+  /** Broj pakovanja (jedno pakovanje je 12 pari). */
+  packs: number
   pairs: number
-  /** Procena mase u kg: oko 50 g po paru i 100 g pakovanje. */
+  /** Masa u kg: zbir težina pakovanja iz varijanti, a gde težina nije uneta procena. */
   weightKg: number
+  weightEstimated: boolean
   contents: string
   note: string
 }
 
 const PAIRS_PER_PACK = 12
 
-/** Broj pari u stavci: paket od 12 pari ili pojedinačan par (prema nazivu proizvoda). */
-const pairsOf = (title: string, quantity: number) =>
-  quantity * (/\(12 pari\)|12 pari/i.test(title) ? PAIRS_PER_PACK : 1)
+/** Težina pakovanja kad u varijanti nije uneta (g): prosek izmerenih pakovanja. */
+const DEFAULT_PACK_GRAMS = 550
 
-export function shipmentFromOrder(order: Order): Shipment {
+/** Težine varijanti u gramima, po ID-u varijante. */
+export type VariantGrams = Map<number, number>
+
+const variantIdOf = (v: unknown): number | null =>
+  typeof v === 'number'
+    ? v
+    : v && typeof v === 'object'
+      ? ((v as { id?: number }).id ?? null)
+      : null
+
+/** Učitava težine (g) varijanti iz porudžbina, da adresnica i BEX dobiju tačnu masu. */
+export async function variantGrams(payload: Payload, orders: Order[]): Promise<VariantGrams> {
+  const ids = [
+    ...new Set(
+      orders
+        .flatMap((o) => (o.lineItems ?? []).map((l) => variantIdOf(l.variant)))
+        .filter((id): id is number => id !== null),
+    ),
+  ]
+  const grams: VariantGrams = new Map()
+  if (!ids.length) return grams
+  const { docs } = await payload.find({
+    collection: 'variants',
+    where: { id: { in: ids } },
+    limit: ids.length,
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { weight: true },
+  })
+  for (const v of docs) if (v.weight) grams.set(v.id, v.weight)
+  return grams
+}
+
+const plural = (n: number, one: string, many: string) =>
+  n % 10 === 1 && n % 100 !== 11 ? one : many
+
+export function shipmentFromOrder(order: Order, grams: VariantGrams = new Map()): Shipment {
   const a = order.shippingAddress ?? {}
   const lines = order.lineItems ?? []
-  const pairs = lines.reduce((n, l) => n + pairsOf(l.title ?? '', l.quantity ?? 0), 0)
-  const items = lines.reduce((n, l) => n + (l.quantity ?? 0), 0)
+  const packs = lines.reduce((n, l) => n + (l.quantity ?? 0), 0)
+  const pairs = packs * PAIRS_PER_PACK
+  let totalGrams = 0
+  let weightEstimated = false
+  for (const l of lines) {
+    const g = grams.get(variantIdOf(l.variant) ?? -1)
+    if (!g) weightEstimated = true
+    totalGrams += (g ?? DEFAULT_PACK_GRAMS) * (l.quantity ?? 0)
+  }
   const cod =
     order.paymentMethod === 'cod' && order.paymentStatus !== 'paid' ? (order.total ?? 0) : 0
   return {
@@ -50,9 +97,11 @@ export function shipmentFromOrder(order: Order): Shipment {
     email: order.email ?? '',
     cod,
     value: order.total ?? 0,
+    packs,
     pairs,
-    weightKg: Math.round((pairs * 0.05 + 0.1) * 100) / 100,
-    contents: `Čarape, ${pairs} ${pairs === 1 ? 'par' : 'pari'} (${items} ${items === 1 ? 'artikal' : 'artikla'})`,
+    weightKg: Math.round(totalGrams) / 1000,
+    weightEstimated,
+    contents: `Čarape, ${packs} ${plural(packs, 'pakovanje', 'pakovanja')} (${pairs} pari)`,
     note: order.customerNote ?? '',
   }
 }
@@ -66,7 +115,7 @@ export function shipmentText(s: Shipment): string {
     `Mesto: ${s.postalCode} ${s.city}`,
     `Otkupnina: ${s.cod ? `${s.cod} RSD` : 'nema (plaćeno)'}`,
     `Sadržaj: ${s.contents}`,
-    `Masa (procena): ${s.weightKg} kg`,
+    `Masa${s.weightEstimated ? ' (procena)' : ''}: ${s.weightKg} kg`,
     `Referenca: ${s.reference}`,
     ...(s.note ? [`Napomena kupca: ${s.note}`] : []),
   ].join('\n')

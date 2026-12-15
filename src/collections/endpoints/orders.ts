@@ -17,6 +17,7 @@ import {
   SHIPMENT_CSV_HEADERS,
   shipmentCsvRow,
   shipmentFromOrder,
+  variantGrams,
   shipmentText,
   type Shipment,
 } from '@/lib/orders/shipment'
@@ -83,7 +84,7 @@ function labelCard(s: Shipment): string {
   <div class="cod"><small>Otkupnina</small>${s.cod ? `${s.cod} RSD` : 'NEMA (plaćeno)'}</div>
   <div class="meta">
     ${row('Sadržaj', s.contents)}
-    ${row('Masa (procena)', `${s.weightKg} kg`)}
+    ${row(s.weightEstimated ? 'Masa (procena)' : 'Masa', `${s.weightKg} kg`)}
     ${row('Napomena', s.note)}
   </div>
   <div class="ref">${esc(s.reference)}</div>
@@ -180,9 +181,10 @@ export const orderEndpoints: Endpoint[] = [
         depth: 0,
         overrideAccess: true,
       })
+      const grams = await variantGrams(req.payload, docs)
       const csv = toCsv(
         SHIPMENT_CSV_HEADERS,
-        docs.map((o) => shipmentCsvRow(shipmentFromOrder(o))),
+        docs.map((o) => shipmentCsvRow(shipmentFromOrder(o, grams))),
       )
       return new Response(csv, {
         headers: {
@@ -213,7 +215,8 @@ export const orderEndpoints: Endpoint[] = [
           { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } },
         )
       }
-      return new Response(labelDocument(docs.map(shipmentFromOrder)), {
+      const grams = await variantGrams(req.payload, docs)
+      return new Response(labelDocument(docs.map((o) => shipmentFromOrder(o, grams))), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
       })
     },
@@ -225,7 +228,7 @@ export const orderEndpoints: Endpoint[] = [
       if (!isStaff({ req })) return forbidden()
       const order = await orderById(req)
       if (!order) return Response.json({ message: 'Porudžbina nije pronađena.' }, { status: 404 })
-      const shipment = shipmentFromOrder(order)
+      const shipment = shipmentFromOrder(order, await variantGrams(req.payload, [order]))
       return Response.json(
         { shipment, text: shipmentText(shipment) },
         { headers: { 'cache-control': 'no-store' } },
@@ -239,7 +242,8 @@ export const orderEndpoints: Endpoint[] = [
       if (!isStaff({ req })) return forbidden()
       const order = await orderById(req)
       if (!order) return new Response('Porudžbina nije pronađena.', { status: 404 })
-      return new Response(labelDocument([shipmentFromOrder(order)]), {
+      const grams = await variantGrams(req.payload, [order])
+      return new Response(labelDocument([shipmentFromOrder(order, grams)]), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
       })
     },
@@ -257,7 +261,7 @@ export const orderEndpoints: Endpoint[] = [
       const shipmentId = bexId(order)
       if (shipmentId) return Response.json({ configured: true, shipmentId }, { headers })
       try {
-        const { address, warnings, cod } = await shipmentRequest(order)
+        const { address, warnings, cod } = await shipmentRequest(order, req.payload)
         return Response.json(
           { configured: true, shipmentId: null, address, warnings, cod },
           { headers },
@@ -279,7 +283,7 @@ export const orderEndpoints: Endpoint[] = [
       if (order.status === 'otkazana')
         return Response.json({ message: 'Porudžbina je otkazana.' }, { status: 409 })
       try {
-        const shipmentId = await createShipment(order)
+        const shipmentId = await createShipment(order, req.payload)
         await req.payload.update({
           collection: 'orders',
           id: order.id,

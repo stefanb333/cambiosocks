@@ -1,6 +1,7 @@
+import type { Payload } from 'payload'
 import { norm } from '@/lib/bex-labels'
 import { COMPANY } from '@/lib/company'
-import { shipmentFromOrder } from '@/lib/orders/shipment'
+import { shipmentFromOrder, variantGrams } from '@/lib/orders/shipment'
 import type { Order } from '@/payload-types'
 
 /**
@@ -263,8 +264,8 @@ function splitName(full: string) {
   return { first: parts.slice(0, -1).join(' '), last: parts[parts.length - 1] }
 }
 
-export async function shipmentRequest(order: Order) {
-  const s = shipmentFromOrder(order)
+export async function shipmentRequest(order: Order, payload: Payload) {
+  const s = shipmentFromOrder(order, await variantGrams(payload, [order]))
   const address = await resolveAddress(order.shippingAddress ?? {})
   const { first, last } = splitName(s.recipient)
   const cod = Math.round(s.cod)
@@ -274,7 +275,7 @@ export async function shipmentRequest(order: Order) {
     serviceSpeed: num(process.env.BEX_SERVICE_SPEED, 1),
     shipmentType: 1,
     shipmentCategory: num(process.env.BEX_SHIPMENT_CATEGORY, 1),
-    shipmentWeight: 0,
+    shipmentWeight: s.weightKg,
     totalPackages: 1,
     invoiceAmount: 0,
     // Šifra iz BEX šifarnika (bexexpress.rs/api/ShipmentContents): 11 = "Garderoba" (čarape).
@@ -333,8 +334,8 @@ type PostResult = {
 }
 
 /** Najavljuje pošiljku i vraća BEX broj pošiljke. */
-export async function createShipment(order: Order): Promise<number> {
-  const { body } = await shipmentRequest(order)
+export async function createShipment(order: Order, payload: Payload): Promise<number> {
+  const { body } = await shipmentRequest(order, payload)
   const res = await bex<PostResult>(`${SHIP_API}/postShipments`, {
     method: 'POST',
     body: JSON.stringify(body),
