@@ -16,6 +16,7 @@ import * as migration_20261202_093726_newsletter_popup from './20261202_093726_n
 import * as migration_20261202_100450_popup_tab_label from './20261202_100450_popup_tab_label';
 import * as migration_20261205_121857_label_printed from './20261205_121857_label_printed';
 import * as migration_20261206_105127_card_tag from './20261206_105127_card_tag';
+import * as migration_20261214_230000_seo_sadrzaj from './20261214_230000_seo_sadrzaj';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261206_105127_card_tag.up,
     down: migration_20261206_105127_card_tag.down,
-    name: '20261206_105127_card_tag'
+    name: '20261206_105127_card_tag',
+  },
+  {
+    up: migration_20261214_230000_seo_sadrzaj.up,
+    down: migration_20261214_230000_seo_sadrzaj.down,
+    name: '20261214_230000_seo_sadrzaj',
   },
 ];
