@@ -62,6 +62,30 @@ function variantLabel(product: Product, variant: Variant) {
   return parts.join(', ')
 }
 
+/** Isto pravilo kao na stranici proizvoda: bez vezanih slika galerija se deli redom boja. */
+async function colorImage(payload: Payload, product: Product, variant: Variant) {
+  const options = product.options ?? []
+  const colorIndex = options.findIndex((o) => o.kind === 'color')
+  if (colorIndex < 0) return null
+  const colors = (options[colorIndex].values ?? []).map((v) => v.value)
+  const gallery = new Map<number, Media>()
+  for (const item of product.gallery ?? []) {
+    if (typeof item.image === 'object' && item.image) gallery.set(item.image.id, item.image)
+  }
+  const images = [...gallery.values()]
+  if (!colors.length || !images.length || images.length % colors.length !== 0) return null
+  const value = [variant.option1, variant.option2, variant.option3][colorIndex]
+  const i = colors.indexOf(value ?? '')
+  if (i < 0) return null
+  const linked = await payload.count({
+    collection: 'variants',
+    where: { and: [{ product: { equals: product.id } }, { image: { exists: true } }] },
+    overrideAccess: true,
+  })
+  if (linked.totalDocs) return null
+  return images[i * (images.length / colors.length)]
+}
+
 export async function priceCart(
   payload: Payload,
   input: CartInputLine[],
@@ -107,6 +131,7 @@ export async function priceCart(
       const quantity = tracked ? Math.min(requested, stock) : requested
       const media =
         (typeof variant.image === 'object' && variant.image ? (variant.image as Media) : null) ??
+        (await colorImage(payload, product, variant)) ??
         (typeof product.gallery?.[0]?.image === 'object'
           ? (product.gallery?.[0]?.image as Media)
           : null)

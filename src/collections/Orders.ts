@@ -2,6 +2,7 @@ import crypto from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres'
 import { adminOnly, staffOnly } from '@/access'
 import { dbOf } from '@/lib/db-session'
+import { lineImages } from '@/lib/email/line-images'
 import { sendEmail } from '@/lib/email/send'
 import { orderShippedEmail } from '@/lib/email/templates'
 import { fiscalEnabled, fiscalizeOrder } from '@/lib/fiskal/tezga'
@@ -555,7 +556,7 @@ export const Orders: CollectionConfig = {
         }
         if (context.skipEmails) return doc
         if (doc.status === 'poslata' && previousDoc?.status !== 'poslata') {
-          const mail = orderShippedEmail(doc)
+          const mail = orderShippedEmail(doc, await lineImages(req.payload, doc))
           const result = await sendEmail({ to: doc.email, ...mail })
           if (!result.ok)
             req.payload.logger.error(`Email o slanju za ${doc.name} nije poslat: ${result.error}`)

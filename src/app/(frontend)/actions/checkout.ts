@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { autoAnnounce } from '@/lib/bex-auto'
 import { clientIp } from '@/lib/client-ip'
 import { notifyRecipients, sendEmail } from '@/lib/email/send'
+import { lineImages } from '@/lib/email/line-images'
 import { orderConfirmationEmail, orderNotificationEmail } from '@/lib/email/templates'
 import { getPayload } from '@/lib/payload'
 import { getProvider } from '@/lib/payments'
@@ -299,11 +300,13 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     depth: 0,
     overrideAccess: true,
   })
+  const images = await lineImages(payload, order)
   const confirmation = orderConfirmationEmail(
     order,
     settings.deliveryEstimate || '2 do 5 radnih dana',
+    images,
   )
-  const notification = orderNotificationEmail(order)
+  const notification = orderNotificationEmail(order, images)
   const to = await notifyRecipients(settings.notifyEmails)
   if (!to.length)
     payload.logger.warn(

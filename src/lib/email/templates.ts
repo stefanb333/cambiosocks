@@ -1,4 +1,5 @@
 import { companyLine } from '@/lib/company'
+import { lineImage, type LineImages } from '@/lib/email/line-images'
 import { formatPrice } from '@/lib/money'
 import { SITE_URL } from '@/lib/seo'
 import type { Order } from '@/payload-types'
@@ -28,13 +29,19 @@ function legalNote() {
   return `<p style="font-size:13px;line-height:20px;color:#6b6b66;margin:28px 0 0">Imate pravo da odustanete od kupovine u roku od 14 dana od prijema proizvoda, bez navođenja razloga. Postupak i obrazac za odustanak: <a href="${site()}/reklamacije" style="${a}">Reklamacije i odustanak</a>. Porudžbina je zaključena prema <a href="${site()}/uslovi-koriscenja" style="${a}">Uslovima korišćenja i kupovine</a>; sačuvajte ovaj email kao potvrdu.</p>`
 }
 
-function itemsTable(order: Order) {
+function itemImage(src: string | undefined, alt: string) {
+  if (!src) return ''
+  return `<img src="${esc(src)}" alt="${esc(alt)}" width="96" style="display:block;width:96px;height:auto;border:0;border-radius:12px">`
+}
+
+function itemsTable(order: Order, images?: LineImages) {
   const rows = (order.lineItems ?? [])
-    .map(
-      (i) => `<tr>
-<td style="padding:10px 0;border-bottom:1px solid #f3f3f3;font-size:14px;line-height:20px"><strong style="color:#0462cd">${esc(i.title)}</strong><br><span style="color:#444">${esc(i.variantTitle ?? '')}</span> × ${i.quantity}</td>
-<td align="right" style="padding:10px 0;border-bottom:1px solid #f3f3f3;font-size:14px;white-space:nowrap">${formatPrice(i.lineTotal ?? i.unitPrice * i.quantity)}</td></tr>`,
-    )
+    .map((i) => {
+      const img = itemImage(lineImage(images, i.image), i.title)
+      return `<tr>
+<td style="padding:10px 0;border-bottom:1px solid #f3f3f3;font-size:14px;line-height:20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${img ? `<td width="96" valign="top" style="padding-right:12px">${img}</td>` : ''}<td valign="top" style="font-size:14px;line-height:20px"><strong style="color:#0462cd">${esc(i.title)}</strong><br><span style="color:#444">${esc(i.variantTitle ?? '')}</span> × ${i.quantity}</td></tr></table></td>
+<td align="right" style="padding:10px 0;border-bottom:1px solid #f3f3f3;font-size:14px;white-space:nowrap">${formatPrice(i.lineTotal ?? i.unitPrice * i.quantity)}</td></tr>`
+    })
     .join('')
   const line = (label: string, value: string, strong = false) =>
     `<tr><td style="padding:6px 0;font-size:${strong ? 16 : 13}px;color:${strong ? '#0f0f0f' : '#444'}${strong ? ';font-weight:700' : ''}">${label}</td><td align="right" style="padding:6px 0;font-size:${strong ? 16 : 13}px${strong ? ';font-weight:700' : ''}">${value}</td></tr>`
@@ -65,13 +72,17 @@ function addressBlock(order: Order) {
 const shippingLabel = (order: Order) =>
   order.shippingTotal ? formatPrice(order.shippingTotal) : 'Besplatna'
 
-export function orderConfirmationEmail(order: Order, deliveryEstimate: string) {
+export function orderConfirmationEmail(
+  order: Order,
+  deliveryEstimate: string,
+  images?: LineImages,
+) {
   const link = `${site()}/porucivanje/potvrda/${order.accessToken}`
   const html = layout(
     `Porudžbina ${order.name}`,
     `<h1 style="font-family:Inter,Arial,sans-serif;font-size:28px;line-height:34px;letter-spacing:-1px;margin:0 0 8px">Hvala na porudžbini!</h1>
 <p style="font-size:15px;line-height:23px;color:#444;margin:0 0 24px">Primili smo porudžbinu <strong>${esc(order.name ?? '')}</strong>. Javićemo vam se kada pošiljka krene. Očekivani rok isporuke: ${esc(deliveryEstimate)}.</p>
-${itemsTable(order)}
+${itemsTable(order, images)}
 <h2 style="font-family:Inter,Arial,sans-serif;font-size:18px;margin:28px 0 8px">Dostava</h2>${addressBlock(order)}
 <h2 style="font-family:Inter,Arial,sans-serif;font-size:18px;margin:28px 0 8px">Plaćanje</h2>
 <p style="font-size:14px;line-height:21px;color:#444;margin:0 0 28px">Pouzećem: plaćate <strong>${formatPrice(order.total ?? 0)}</strong> kuriru prilikom preuzimanja.</p>
@@ -89,13 +100,13 @@ ${legalNote()}`,
   return { subject: `Porudžbina ${order.name} je primljena`, html, text }
 }
 
-export function orderNotificationEmail(order: Order) {
+export function orderNotificationEmail(order: Order, images?: LineImages) {
   const link = `${site()}/admin/collections/orders/${order.id}`
   const html = layout(
     `Nova porudžbina ${order.name}`,
     `<h1 style="font-family:Inter,Arial,sans-serif;font-size:26px;margin:0 0 8px">Nova porudžbina ${esc(order.name ?? '')}</h1>
 <p style="font-size:14px;color:#444;margin:0 0 20px">${esc(order.email)} · ${esc(order.phone)}</p>
-${itemsTable(order)}
+${itemsTable(order, images)}
 <h2 style="font-family:Inter,Arial,sans-serif;font-size:18px;margin:24px 0 8px">Dostava</h2>${addressBlock(order)}
 ${order.customerNote ? `<h2 style="font-family:Inter,Arial,sans-serif;font-size:18px;margin:24px 0 8px">Napomena kupca</h2><p style="font-size:14px;color:#444">${esc(order.customerNote)}</p>` : ''}
 <p style="margin-top:28px"><a href="${link}" style="display:inline-block;background:#0f0f0f;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:14px 24px;border-radius:99px">Otvori u adminu</a></p>`,
@@ -104,7 +115,7 @@ ${order.customerNote ? `<h2 style="font-family:Inter,Arial,sans-serif;font-size:
   return { subject: `Nova porudžbina ${order.name} (${formatPrice(order.total ?? 0)})`, html, text }
 }
 
-export function orderShippedEmail(order: Order) {
+export function orderShippedEmail(order: Order, images?: LineImages) {
   const tracking = order.trackingUrl
     ? `<a href="${esc(order.trackingUrl)}" style="color:#0462cd">${esc(order.trackingNumber || order.trackingUrl)}</a>`
     : esc(order.trackingNumber ?? '')
@@ -112,7 +123,7 @@ export function orderShippedEmail(order: Order) {
     `Porudžbina ${order.name} je poslata`,
     `<h1 style="font-family:Inter,Arial,sans-serif;font-size:28px;line-height:34px;letter-spacing:-1px;margin:0 0 8px">Vaša pošiljka je krenula!</h1>
 <p style="font-size:15px;line-height:23px;color:#444;margin:0 0 20px">Porudžbina <strong>${esc(order.name ?? '')}</strong> je predata kurirskoj službi.${tracking ? ` Broj pošiljke: ${tracking}.` : ''}</p>
-${itemsTable(order)}
+${itemsTable(order, images)}
 <p style="font-size:14px;line-height:21px;color:#444;margin:24px 0 0">Iznos za plaćanje kuriru: <strong>${formatPrice(order.total ?? 0)}</strong>.</p>`,
   )
   const text = `Porudžbina ${order.name} je poslata.${order.trackingNumber ? ` Broj pošiljke: ${order.trackingNumber}.` : ''}${order.trackingUrl ? ` Praćenje: ${order.trackingUrl}` : ''}\nZa plaćanje kuriru: ${formatPrice(order.total ?? 0)}`
