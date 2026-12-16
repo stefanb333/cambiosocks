@@ -26,14 +26,19 @@ export function fiscalExternalId(order: Pick<Order, 'orderNumber'>): string {
 
 function receiptBody(order: Order) {
   const rate = process.env.TEZGA_TAX_RATE
-  const items = (order.lineItems ?? []).map((item) => ({
-    naziv: [item.title, item.variantTitle].filter(Boolean).join(' - ') || 'Čarape',
-    ...(item.sku ? { sifra: item.sku } : {}),
-    kolicina: item.quantity,
-    cenaSaPdv: item.unitPrice,
-    jedinicaMere: 'kom',
-    ...(rate ? { poreskaStopa: rate } : {}),
-  }))
+  const items = (order.lineItems ?? []).map((item) => {
+    const full = Math.max(item.compareAtPrice ?? 0, item.unitPrice)
+    const rowDiscount = Math.round((full - item.unitPrice) * item.quantity * 100) / 100
+    return {
+      naziv: [item.title, item.variantTitle].filter(Boolean).join(' - ') || 'Čarape',
+      ...(item.sku ? { sifra: item.sku } : {}),
+      kolicina: item.quantity,
+      cenaSaPdv: full,
+      ...(rowDiscount > 0 ? { popustRsd: rowDiscount } : {}),
+      jedinicaMere: 'kom',
+      ...(rate ? { poreskaStopa: rate } : {}),
+    }
+  })
   if ((order.shippingTotal ?? 0) > 0)
     items.push({
       naziv: 'Dostava',
