@@ -24,6 +24,22 @@ export function fiscalExternalId(order: Pick<Order, 'orderNumber'>): string {
   return `CAMBIO-${order.orderNumber}`
 }
 
+function rsd(value: number) {
+  return `${value.toLocaleString('sr-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} RSD`
+}
+
+function receiptNote(
+  order: Order,
+  items: { kolicina: number; cenaSaPdv: number; popustRsd?: number }[],
+) {
+  const title = `Porudžbina ${order.name ?? ''}`.trim()
+  const full = items.reduce((sum, item) => sum + item.kolicina * item.cenaSaPdv, 0)
+  const discount =
+    items.reduce((sum, item) => sum + (item.popustRsd ?? 0), 0) + (order.discountTotal ?? 0)
+  if (discount <= 0) return title
+  return `${title}. Cena bez popusta: ${rsd(full)}. Popust: ${rsd(discount)}. Za uplatu: ${rsd(full - discount)}.`
+}
+
 function receiptBody(order: Order) {
   const rate = process.env.TEZGA_TAX_RATE
   const items = (order.lineItems ?? []).map((item) => {
@@ -53,7 +69,7 @@ function receiptBody(order: Order) {
     nacinPlacanja: 'Pouzeće',
     cenaIzZahteva: true,
     posaljiMejl: process.env.TEZGA_SEND_EMAIL !== 'false',
-    napomena: `Porudžbina ${order.name ?? ''}`.trim(),
+    napomena: receiptNote(order, items),
     kupac: {
       naziv: order.shippingAddress?.name || 'Kupac',
       email: order.email,
