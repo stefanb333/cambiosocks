@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { OverviewLink } from './OverviewLink'
 import type { CSSProperties } from 'react'
 
 /**
@@ -25,9 +26,14 @@ export function Icon() {
 /** Logo na vrhu bočne navigacije (bela traka, custom.scss). */
 export function NavBrand() {
   return (
-    <Link href="/admin" className="cambio-nav-brand" aria-label="Cambio admin, kontrolni panel">
-      <span style={{ ...mark('/figma/logo-dark.svg', 94, 44), backgroundColor: 'currentColor' }} />
-      <span className="cambio-nav-brand__tag">Admin</span>
-    </Link>
+    <>
+      <Link href="/admin" className="cambio-nav-brand" aria-label="Cambio admin, kontrolni panel">
+        <span
+          style={{ ...mark('/figma/logo-dark.svg', 94, 44), backgroundColor: 'currentColor' }}
+        />
+        <span className="cambio-nav-brand__tag">Admin</span>
+      </Link>
+      <OverviewLink />
+    </>
   )
 }
